@@ -140,6 +140,13 @@ namespace DiceBear
                     field["notEqualTo"] = ToArray(notEqualTo);
                 }
 
+                var minContrast = hasColor ? color.MinContrastNode() : null;
+
+                if (minContrast is not null && minContrast.Count > 0)
+                {
+                    field["minContrast"] = minContrast;
+                }
+
                 descriptor[name + "Color"] = field;
                 descriptor[name + "ColorFill"] = new JsonObject
                 {

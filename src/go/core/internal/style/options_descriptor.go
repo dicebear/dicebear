@@ -1,6 +1,9 @@
 package style
 
-import "sort"
+import (
+	"maps"
+	"sort"
+)
 
 // The two values of the per-color ${name}ColorOrder option.
 const (
@@ -74,6 +77,9 @@ func (d *OptionsDescriptor) ToJSON() map[string]any {
 			}
 			if len(cd.NotEqualTo) > 0 {
 				field["notEqualTo"] = append([]string(nil), cd.NotEqualTo...)
+			}
+			if len(cd.MinContrast) > 0 {
+				field["minContrast"] = maps.Clone(cd.MinContrast)
 			}
 		}
 

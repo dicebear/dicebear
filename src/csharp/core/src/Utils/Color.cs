@@ -92,9 +92,7 @@ namespace DiceBear.Internal
             return candidates
                 .Select(candidate =>
                 {
-                    var luminance = Luminance(candidate);
-                    var ratio = (Math.Max(luminance, refLuminance) + 0.05)
-                        / (Math.Min(luminance, refLuminance) + 0.05);
+                    var ratio = ContrastRatio(Luminance(candidate), refLuminance);
 
                     return new { Color = candidate, Ratio = ratio };
                 })
@@ -116,6 +114,68 @@ namespace DiceBear.Internal
 
             return filtered.Count > 0 ? filtered : candidates.ToList();
         }
+
+        /// <summary>
+        /// Returns a new list with the candidates that reach the minimum
+        /// contrast ratio to every reference color, in their given order.
+        /// </summary>
+        /// <remarks>
+        /// When no candidate does, each one is rated by the reference it misses
+        /// by the most (the lowest contrast relative to the required minimum),
+        /// and the candidates with the best rating are returned.
+        /// </remarks>
+        internal static IReadOnlyList<string> FilterMinContrast(
+            IReadOnlyList<string> candidates,
+            IReadOnlyList<(string Color, double Ratio)> references)
+        {
+            var refs = references
+                .Select(reference => (Luminance: Luminance(reference.Color), reference.Ratio))
+                .ToList();
+
+            var passing = new List<string>();
+            var closest = new List<string>();
+            var best = 0.0;
+
+            foreach (var candidate in candidates)
+            {
+                var luminance = Luminance(candidate);
+                var passes = true;
+                var score = double.PositiveInfinity;
+
+                foreach (var reference in refs)
+                {
+                    var contrast = ContrastRatio(luminance, reference.Luminance);
+
+                    passes = passes && contrast >= reference.Ratio;
+                    score = Math.Min(score, contrast / reference.Ratio);
+                }
+
+                if (passes)
+                {
+                    passing.Add(candidate);
+                }
+
+                if (score > best)
+                {
+                    best = score;
+                    closest.Clear();
+                }
+
+                if (score == best)
+                {
+                    closest.Add(candidate);
+                }
+            }
+
+            return passing.Count > 0 ? passing : closest;
+        }
+
+        /// <summary>
+        /// WCAG 2.1 contrast ratio between two relative luminances, from 1 to
+        /// 21.
+        /// </summary>
+        private static double ContrastRatio(double a, double b) =>
+            (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
 
         /// <summary>
         /// Reads one 8-bit channel out of a normalized hex body, falling back

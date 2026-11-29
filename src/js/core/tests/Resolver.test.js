@@ -978,25 +978,26 @@ describe('Resolver', () => {
       );
     });
 
-    it('should resolve a color again after a circular reference', () => {
+    it('should not leave names on the stack after a circular reference', () => {
       const style = styleWith({
-        a: { values: ['#000000'], minContrast: { a: 2 } },
-        b: { values: ['#ffffff'] },
+        a: { values: ['#000000'], minContrast: { b: 2 } },
+        b: { values: ['#ffffff'], minContrast: { a: 2 } },
       });
       const resolver = makeResolver(style, { seed: 'circular' });
 
-      for (let i = 0; i < 2; i++) {
+      for (const [name, chain] of [
+        ['a', ['a', 'b', 'a']],
+        ['b', ['b', 'a', 'b']],
+      ]) {
         assert.throws(
-          () => resolver.color('a'),
+          () => resolver.color(name),
           (e) => {
-            assert.deepEqual(e.chain, ['a', 'a']);
+            assert.deepEqual(e.chain, chain);
 
             return true;
           },
         );
       }
-
-      assert.deepEqual(resolver.color('b'), ['#ffffff']);
     });
 
     it('should only add the options of the referenced colors to the resolved options', () => {

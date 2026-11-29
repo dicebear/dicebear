@@ -371,14 +371,15 @@ class Resolver {
       _prng.boolean('${name}Probability', _probability(component));
 
   /// Resolves a named color to its final stop list, applying contrast sorting
-  /// and `notEqualTo` filtering from the style definition. Detects circular
-  /// references between colors and throws [CircularColorReferenceError].
+  /// and the `notEqualTo` and `minContrast` filters from the style definition.
+  /// Detects circular references between colors and throws
+  /// [CircularColorReferenceError].
   ///
   /// A user-set `${name}ColorOrder: 'fixed'` pins the candidates to their
   /// given order, whether they come from the option or from the style's
-  /// palette: the shuffle and the contrast sort are skipped (`notEqualTo`
-  /// filtering still applies), and the gradient stop count defaults to the
-  /// number of candidates instead of 2.
+  /// palette: the shuffle and the contrast sort are skipped (the
+  /// `notEqualTo` and `minContrast` filters still apply), and the gradient stop
+  /// count defaults to the number of candidates instead of 2.
   List<String> _resolveColor(String name) {
     final userColors = _options.color(name);
     final styleColor = _style.colors[name];
@@ -425,15 +426,34 @@ class Resolver {
 
         candidates = Color.filterNotEqualTo(candidates, excluded);
       }
+
+      // Skip the shuffle when sorted by contrast, to preserve that ordering.
+      final ordered =
+          contrastTo != null ? candidates : _order(name, candidates, fixed);
+
+      // Filtered after the shuffle, so that a color only changes where it
+      // broke the rule: a shorter list would be shuffled differently.
+      final references = _minContrastReferences(styleColor.minContrast());
+
+      return _takeN(Color.filterMinContrast(ordered, references), stops);
     } finally {
       _colorResolving.removeLast();
     }
+  }
 
-    // Skip the shuffle when sorted by contrast, to preserve that ordering.
-    final ordered =
-        contrastTo != null ? candidates : _order(name, candidates, fixed);
+  /// Resolves the colors a `minContrast` object refers to and pairs every stop
+  /// with the minimum of its group. The names are resolved in sorted order, so
+  /// the order of the keys never decides which circular reference is reported.
+  List<({String color, num ratio})> _minContrastReferences(
+    Map<String, num> minContrast,
+  ) {
+    final names = minContrast.keys.toList()..sort();
 
-    return _takeN(ordered, stops);
+    return [
+      for (final name in names)
+        for (final stop in color(name))
+          (color: stop, ratio: minContrast[name]!),
+    ];
   }
 
   /// Applies `${name}ColorOrder` to the candidate list. `random` shuffles via

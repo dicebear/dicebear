@@ -44,6 +44,10 @@ def _full_style() -> Style:
                     "contrastTo": "skin",
                     "notEqualTo": ["skin"],
                 },
+                "brows": {
+                    "values": ["#111111", "#eeeeee"],
+                    "minContrast": {"skin": 1.4, "hair": 2},
+                },
             },
         }
     )
@@ -166,6 +170,25 @@ def test_exposes_not_equal_to_on_color_fields() -> None:
         "notEqualTo": ["skin"],
     }
     assert "notEqualTo" not in schema["skinColor"]
+
+
+def test_exposes_min_contrast_on_color_fields() -> None:
+    descriptor = OptionsDescriptor(_full_style())
+    schema = descriptor.to_json()
+    assert schema["browsColor"] == {
+        "type": "color",
+        "list": True,
+        "minContrast": {"skin": 1.4, "hair": 2},
+    }
+    assert isinstance(schema["browsColor"]["minContrast"]["hair"], int)
+    assert "minContrast" not in schema["skinColor"]
+    assert "minContrast" not in schema["backgroundColor"]
+
+
+def test_does_not_hand_out_the_min_contrast_of_the_definition() -> None:
+    style = _full_style()
+    OptionsDescriptor(style).to_json()["browsColor"]["minContrast"]["skin"] = 21
+    assert style.colors()["brows"].min_contrast()["skin"] == 1.4
 
 
 # ---------------------------------------------------------------------------

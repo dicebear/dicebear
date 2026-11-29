@@ -159,4 +159,49 @@ class ColorTest extends TestCase
 
         $this->assertSame(['#00ff00'], $result);
     }
+
+    // filterMinContrast
+
+    public function testMinContrastKeepsPassingCandidatesInOrder(): void
+    {
+        $result = Color::filterMinContrast(
+            ['#ffffff', '#222222', '#eeeeee', '#111111', '#222222'],
+            [['color' => '#ffffff', 'ratio' => 3]],
+        );
+
+        $this->assertSame(['#222222', '#111111', '#222222'], $result);
+    }
+
+    public function testMinContrastKeepsCandidateExactlyOnTheMinimum(): void
+    {
+        $result = Color::filterMinContrast(['#ffffff', '#000000'], [['color' => '#ffffff', 'ratio' => 21]]);
+
+        $this->assertSame(['#000000'], $result);
+    }
+
+    public function testMinContrastKeepsTheClosestCandidatesWhenNonePasses(): void
+    {
+        $result = Color::filterMinContrast(
+            ['#dddddd', '#bbbbbb', '#eeeeee', 'bbbbbb'],
+            [['color' => '#ffffff', 'ratio' => 3]],
+        );
+
+        $this->assertSame(['#bbbbbb', 'bbbbbb'], $result);
+    }
+
+    public function testMinContrastLetsTheWeakestReferenceDecideWhenNonePasses(): void
+    {
+        $result = Color::filterMinContrast(
+            ['#333333', '#777777', '#cccccc'],
+            [['color' => '#ffffff', 'ratio' => 10], ['color' => '#000000', 'ratio' => 10]],
+        );
+
+        $this->assertSame(['#777777'], $result);
+    }
+
+    public function testMinContrastKeepsAllWithoutReferences(): void
+    {
+        $this->assertSame(['#ff0000', '#00ff00'], Color::filterMinContrast(['#ff0000', '#00ff00'], []));
+        $this->assertSame([], Color::filterMinContrast([], [['color' => '#ffffff', 'ratio' => 3]]));
+    }
 }

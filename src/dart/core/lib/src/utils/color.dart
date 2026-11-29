@@ -1,6 +1,6 @@
 /// Color helpers used by the renderer and the option resolver: hex
-/// normalization, WCAG relative luminance, contrast sorting, and exclusion
-/// filtering.
+/// normalization, WCAG relative luminance, contrast sorting, and exclusion and
+/// minimum contrast filtering.
 library;
 
 import 'dart:math' as math;
@@ -75,9 +75,7 @@ abstract final class Color {
 
     final withRatio = <({int index, String color, double ratio})>[];
     for (var i = 0; i < candidates.length; i++) {
-      final lum = luminance(candidates[i]);
-      final ratio =
-          (math.max(lum, refLum) + 0.05) / (math.min(lum, refLum) + 0.05);
+      final ratio = _contrastRatio(luminance(candidates[i]), refLum);
 
       withRatio.add((index: i, color: candidates[i], ratio: ratio));
     }
@@ -109,6 +107,58 @@ abstract final class Color {
 
     return filtered.isNotEmpty ? filtered : List.of(candidates);
   }
+
+  /// Returns a new list with the candidates that reach the minimum contrast
+  /// ratio to every reference color, in their given order.
+  ///
+  /// When no candidate does, each one is rated by the reference it misses by
+  /// the most (the lowest contrast relative to the required minimum), and the
+  /// candidates with the best rating are returned.
+  static List<String> filterMinContrast(
+    List<String> candidates,
+    List<({String color, num ratio})> references,
+  ) {
+    final refs = [
+      for (final ref in references)
+        (luminance: luminance(ref.color), ratio: ref.ratio),
+    ];
+
+    final passing = <String>[];
+    final closest = <String>[];
+    var best = 0.0;
+
+    for (final color in candidates) {
+      final lum = luminance(color);
+      var passes = true;
+      var score = double.infinity;
+
+      for (final ref in refs) {
+        final contrast = _contrastRatio(lum, ref.luminance);
+
+        passes = passes && contrast >= ref.ratio;
+        score = math.min(score, contrast / ref.ratio);
+      }
+
+      if (passes) {
+        passing.add(color);
+      }
+
+      if (score > best) {
+        best = score;
+        closest.clear();
+      }
+
+      if (score == best) {
+        closest.add(color);
+      }
+    }
+
+    return passing.isNotEmpty ? passing : closest;
+  }
+
+  /// WCAG 2.1 contrast ratio between two relative luminances, from 1 to 21.
+  static double _contrastRatio(double a, double b) =>
+      (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
 
   /// Parses two hex digits at [start] into a channel value, falling back to
   /// `0` like the Go and Rust ports. JS `parseInt` instead prefix-parses

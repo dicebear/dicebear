@@ -96,6 +96,7 @@ class OptionsDescriptor
             $colorField = ['type' => 'color', 'list' => true];
             $contrastTo = isset($colors[$name]) ? $colors[$name]->contrastTo() : null;
             $notEqualTo = isset($colors[$name]) ? $colors[$name]->notEqualTo() : [];
+            $minContrast = isset($colors[$name]) ? $colors[$name]->minContrast() : [];
 
             if ($contrastTo !== null) {
                 $colorField['contrastTo'] = $contrastTo;
@@ -103,6 +104,10 @@ class OptionsDescriptor
 
             if ($notEqualTo !== []) {
                 $colorField['notEqualTo'] = $notEqualTo;
+            }
+
+            if ($minContrast !== []) {
+                $colorField['minContrast'] = $minContrast;
             }
 
             $result["{$name}Color"] = $colorField;

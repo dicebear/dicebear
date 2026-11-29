@@ -100,7 +100,8 @@ void main() {
       },
       "colors": {
         "fill": { "values": ["#000000"] },
-        "outline": { "values": ["#111111", "#eeeeee"], "contrastTo": "fill", "notEqualTo": ["fill"] }
+        "outline": { "values": ["#111111", "#eeeeee"], "contrastTo": "fill", "notEqualTo": ["fill"] },
+        "brows": { "values": ["#111111", "#eeeeee"], "minContrast": { "fill": 1.4, "outline": 2 } }
       }
     }
     '''));
@@ -136,6 +137,17 @@ void main() {
     });
     expect(fillColor.containsKey('contrastTo'), isFalse);
     expect(fillColor.containsKey('notEqualTo'), isFalse);
+    expect(descriptor['browsColor'], {
+      'type': 'color',
+      'list': true,
+      'minContrast': {'fill': 1.4, 'outline': 2},
+    });
+    expect(
+      jsonEncode((descriptor['browsColor'] as Map)['minContrast']),
+      '{"fill":1.4,"outline":2}',
+    );
+    expect(fillColor.containsKey('minContrast'), isFalse);
+    expect(backgroundColor.containsKey('minContrast'), isFalse);
   });
 
   test('circular color reference is reported', () {

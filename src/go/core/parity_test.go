@@ -260,6 +260,15 @@ func TestColorParity(t *testing.T) {
 			Excluded   []string `json:"excluded"`
 			Result     []string `json:"result"`
 		} `json:"filterNotEqualTo"`
+		FilterMinContrast []struct {
+			ID         string   `json:"id"`
+			Candidates []string `json:"candidates"`
+			References []struct {
+				Color string  `json:"color"`
+				Ratio float64 `json:"ratio"`
+			} `json:"references"`
+			Result []string `json:"result"`
+		} `json:"filterMinContrast"`
 	}
 	readFixture(t, "colors.json", &f)
 
@@ -297,6 +306,19 @@ func TestColorParity(t *testing.T) {
 	for _, c := range f.FilterNotEqualTo {
 		if got := color.FilterNotEqualTo(c.Candidates, c.Excluded); !equalStrings(got, c.Result) {
 			t.Errorf("FilterNotEqualTo(%v, %v) = %v, want %v", c.Candidates, c.Excluded, got, c.Result)
+		}
+	}
+
+	if len(f.FilterMinContrast) == 0 {
+		t.Error("colors.json holds no filterMinContrast cases")
+	}
+	for _, c := range f.FilterMinContrast {
+		references := make([]color.MinContrast, len(c.References))
+		for i, ref := range c.References {
+			references[i] = color.MinContrast{Color: ref.Color, Ratio: ref.Ratio}
+		}
+		if got := color.FilterMinContrast(c.Candidates, references); !equalStrings(got, c.Result) {
+			t.Errorf("FilterMinContrast %s = %v, want %v", c.ID, got, c.Result)
 		}
 	}
 }

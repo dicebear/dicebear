@@ -1,6 +1,8 @@
 package render
 
 import (
+	"sort"
+
 	"github.com/dicebear/dicebear-go/v11/internal/color"
 	"github.com/dicebear/dicebear-go/v11/internal/errs"
 	"github.com/dicebear/dicebear-go/v11/internal/prng"
@@ -524,16 +526,16 @@ func (r *resolver) isVisible(name string, comp *style.Component) bool {
 }
 
 // resolveColor resolves a named color to its final stop list, applying
-// contrast sorting and notEqualTo filtering from the style definition.
-// Circular references between colors (e.g. a.contrastTo = b, b.contrastTo = a)
+// contrast sorting and the notEqualTo and minContrast filters from the style
+// definition. Circular references between colors (e.g. a.contrastTo = b, b.contrastTo = a)
 // are detected via the colorResolving stack and reported as a
 // CircularColorReferenceError.
 //
 // A user-set ${name}ColorOrder: "fixed" pins the candidates to their given
 // order, whether they come from the ${name}Color option or from the style's
-// palette: the shuffle and the contrast sort are skipped (notEqualTo filtering
-// still applies), and the gradient stop count defaults to the number of
-// candidates instead of 2.
+// palette: the shuffle and the contrast sort are skipped (the notEqualTo and
+// minContrast filters still apply), and the gradient stop count defaults to the
+// number of candidates instead of 2.
 func (r *resolver) resolveColor(name string) ([]string, error) {
 	styleColor, hasStyleColor := r.style.Colors()[name]
 
@@ -574,16 +576,10 @@ func (r *resolver) resolveColor(name string) ([]string, error) {
 	}
 
 	r.colorResolving = append(r.colorResolving, name)
-	err := r.applyColorConstraints(styleColor, &candidates, fixed)
+	ordered, err := r.applyColorConstraints(name, styleColor, candidates, fixed)
 	r.colorResolving = r.colorResolving[:len(r.colorResolving)-1]
 	if err != nil {
 		return nil, err
-	}
-
-	// Skip the shuffle when sorted by contrast, to preserve that ordering.
-	ordered := candidates
-	if styleColor.ContrastTo == "" {
-		ordered = r.orderColors(name, candidates, fixed)
 	}
 
 	return takeN(ordered, stops), nil
@@ -599,14 +595,14 @@ func (r *resolver) orderColors(name string, candidates []string, fixed bool) []s
 	return r.rng.Shuffle(name+"Color", candidates)
 }
 
-func (r *resolver) applyColorConstraints(styleColor style.ColorDef, candidates *[]string, fixed bool) error {
+func (r *resolver) applyColorConstraints(name string, styleColor style.ColorDef, candidates []string, fixed bool) ([]string, error) {
 	if styleColor.ContrastTo != "" && !fixed {
 		refColors, err := r.color(styleColor.ContrastTo)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		if len(refColors) > 0 {
-			*candidates = color.SortByContrast(*candidates, refColors[0])
+			candidates = color.SortByContrast(candidates, refColors[0])
 		}
 	}
 
@@ -615,14 +611,52 @@ func (r *resolver) applyColorConstraints(styleColor style.ColorDef, candidates *
 		for _, ref := range styleColor.NotEqualTo {
 			cols, err := r.color(ref)
 			if err != nil {
-				return err
+				return nil, err
 			}
 			excluded = append(excluded, cols...)
 		}
-		*candidates = color.FilterNotEqualTo(*candidates, excluded)
+		candidates = color.FilterNotEqualTo(candidates, excluded)
 	}
 
-	return nil
+	// Skip the shuffle when sorted by contrast, to preserve that ordering.
+	ordered := candidates
+	if styleColor.ContrastTo == "" {
+		ordered = r.orderColors(name, candidates, fixed)
+	}
+
+	// Filtered after the shuffle, so that a color only changes where it broke
+	// the rule: a shorter list would be shuffled differently.
+	references, err := r.minContrastReferences(styleColor.MinContrast)
+	if err != nil {
+		return nil, err
+	}
+
+	return color.FilterMinContrast(ordered, references), nil
+}
+
+// minContrastReferences resolves the colors a minContrast object refers to and
+// pairs every stop with the minimum of its group. The names are resolved in
+// sorted order, so the same circular reference is reported every time and in
+// every port.
+func (r *resolver) minContrastReferences(minContrast map[string]float64) ([]color.MinContrast, error) {
+	names := make([]string, 0, len(minContrast))
+	for name := range minContrast {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+
+	var references []color.MinContrast
+	for _, name := range names {
+		cols, err := r.color(name)
+		if err != nil {
+			return nil, err
+		}
+		for _, c := range cols {
+			references = append(references, color.MinContrast{Color: c, Ratio: minContrast[name]})
+		}
+	}
+
+	return references, nil
 }
 
 func (r *resolver) colorFillStops(name string, fallback int) int {

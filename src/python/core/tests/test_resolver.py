@@ -692,6 +692,92 @@ def test_circular_contrast_to_throws() -> None:
     assert "a → b → a" in str(exc_info.value)
 
 
+_PALETTE = ["#241d22", "#b48c50", "#f1d792", "#dfb868", "#9b3025"]
+
+
+def _hair_over(
+    colors: dict[str, Any], options: dict[str, Any] | None = None
+) -> list[str]:
+    """Colors of ``hair`` over several seeds, as a sorted list of unique values."""
+    style = Style(
+        {"canvas": {"width": 100, "height": 100, "elements": []}, "colors": colors}
+    )
+    picked: set[str] = set()
+
+    for i in range(60):
+        data = {"seed": f"min-contrast-{i}", **(options or {})}
+        picked.update(_make_resolver(style, data).color("hair"))
+
+    return sorted(picked)
+
+
+def _hair_on_skin(*skin: str) -> dict[str, Any]:
+    return {
+        "skin": {"values": list(skin)},
+        "hair": {"values": _PALETTE, "minContrast": {"skin": 1.4}},
+    }
+
+
+def test_min_contrast_picks_among_the_colors_that_pass() -> None:
+    assert _hair_over(_hair_on_skin("#f4d7c3")) == ["#241d22", "#9b3025", "#b48c50"]
+
+
+def test_min_contrast_compares_against_every_stop_of_the_reference() -> None:
+    colors = _hair_on_skin("#f4d7c3", "#3b2219")
+    assert _hair_over(colors, {"skinColorFill": "linear"}) == ["#9b3025", "#b48c50"]
+
+
+def test_min_contrast_uses_the_closest_color_when_none_passes() -> None:
+    options = {"hairColor": ["#f8e0c8", "#ffe8d0"]}
+    assert _hair_over(_hair_on_skin("#f4d7c3"), options) == ["#ffe8d0"]
+
+
+@pytest.mark.parametrize("ref", ["background", "unknown"])
+def test_min_contrast_has_no_effect_when_the_reference_has_no_colors(ref: str) -> None:
+    colors = {"hair": {"values": _PALETTE, "minContrast": {ref: 21}}}
+    assert _hair_over(colors) == sorted(_PALETTE)
+
+
+def test_min_contrast_applies_to_a_background_set_by_the_user() -> None:
+    colors = {"hair": {"values": _PALETTE, "minContrast": {"background": 4.5}}}
+    options = {"backgroundColor": "#f4d7c3"}
+    assert _hair_over(colors, options) == ["#241d22", "#9b3025"]
+
+
+@pytest.mark.parametrize(
+    "min_contrast", [{"skin": 1.4, "shirt": 3}, {"shirt": 3, "skin": 1.4}]
+)
+def test_min_contrast_requires_the_minimum_of_every_reference(
+    min_contrast: dict[str, float],
+) -> None:
+    colors = {
+        "skin": {"values": ["#f4d7c3"]},
+        "shirt": {"values": ["#241d22"]},
+        "hair": {"values": _PALETTE, "minContrast": min_contrast},
+    }
+    assert _hair_over(colors) == ["#b48c50"]
+
+
+def test_circular_min_contrast_throws_for_the_name_that_sorts_first() -> None:
+    style = Style(
+        {
+            "canvas": {"width": 100, "height": 100, "elements": []},
+            "colors": {
+                "a": {"values": ["#000000"], "minContrast": {"c": 2, "b": 2}},
+                "b": {"values": ["#ffffff"], "notEqualTo": ["a"]},
+                "c": {"values": ["#ffffff"], "notEqualTo": ["a"]},
+            },
+        }
+    )
+    resolver = _make_resolver(style, {"seed": "circular-min-contrast-test"})
+
+    # Both: the failed attempt must not leave names on the stack.
+    for name, chain in (("a", ["a", "b", "a"]), ("b", ["b", "a", "b"])):
+        with pytest.raises(CircularColorReferenceError) as exc_info:
+            resolver.color(name)
+        assert exc_info.value.chain == chain
+
+
 def test_circular_not_equal_to_throws() -> None:
     style = Style(
         {

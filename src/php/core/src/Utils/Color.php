@@ -85,8 +85,7 @@ class Color
     {
         $refLum = self::luminance($refColor);
         $withRatio = array_map(function (string $color) use ($refLum) {
-            $lum = self::luminance($color);
-            $ratio = (max($lum, $refLum) + 0.05) / (min($lum, $refLum) + 0.05);
+            $ratio = self::contrastRatio(self::luminance($color), $refLum);
 
             return ['color' => $color, 'ratio' => $ratio];
         }, $candidates);
@@ -118,6 +117,65 @@ class Color
         ));
 
         return count($filtered) > 0 ? $filtered : $candidates;
+    }
+
+    /**
+     * Returns a new array with the candidates that reach the minimum contrast
+     * ratio to every reference color, in their given order.
+     *
+     * When no candidate does, each one is rated by the reference it misses by
+     * the most (the lowest contrast relative to the required minimum), and the
+     * candidates with the best rating are returned.
+     *
+     * @param list<string> $candidates
+     * @param list<array{color: string, ratio: int|float}> $references
+     *
+     * @return list<string>
+     */
+    public static function filterMinContrast(array $candidates, array $references): array
+    {
+        $refs = array_map(
+            fn(array $ref) => ['luminance' => self::luminance($ref['color']), 'ratio' => $ref['ratio']],
+            $references,
+        );
+
+        $passing = [];
+        $closest = [];
+        $best = 0.0;
+
+        foreach ($candidates as $color) {
+            $luminance = self::luminance($color);
+            $passes = true;
+            $score = INF;
+
+            foreach ($refs as $ref) {
+                $contrast = self::contrastRatio($luminance, $ref['luminance']);
+
+                $passes = $passes && $contrast >= $ref['ratio'];
+                $score = min($score, $contrast / $ref['ratio']);
+            }
+
+            if ($passes) {
+                $passing[] = $color;
+            }
+
+            if ($score > $best) {
+                $best = $score;
+                $closest = [$color];
+            } elseif ($score === $best) {
+                $closest[] = $color;
+            }
+        }
+
+        return count($passing) > 0 ? $passing : $closest;
+    }
+
+    /**
+     * WCAG 2.1 contrast ratio between two relative luminances, from 1 to 21.
+     */
+    private static function contrastRatio(float $a, float $b): float
+    {
+        return (max($a, $b) + 0.05) / (min($a, $b) + 0.05);
     }
 
     /**

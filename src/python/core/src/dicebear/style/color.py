@@ -22,3 +22,10 @@ class Color:
     def contrast_to(self) -> str | None:
         """Return the name of a color to contrast against, or ``None``."""
         return cast("str | None", self._data.get("contrastTo"))
+
+    def min_contrast(self) -> dict[str, float]:
+        """Return the minimum contrast ratios to other colors, keyed by their names.
+
+        The result is empty when the field is unset.
+        """
+        return cast("dict[str, float]", self._data.get("minContrast", {}))

@@ -137,3 +137,42 @@ def test_filter_multiple_exclusions() -> None:
         ["#ff0000", "#00ff00", "#0000ff"], ["#ff0000", "#0000ff"]
     )
     assert result == ["#00ff00"]
+
+
+# ---------------------------------------------------------------------------
+# filter_min_contrast
+# ---------------------------------------------------------------------------
+
+
+def test_min_contrast_keeps_passing_candidates_in_order() -> None:
+    result = Color.filter_min_contrast(
+        ["#ffffff", "#222222", "#eeeeee", "#111111", "#222222"], [("#ffffff", 3)]
+    )
+    assert result == ["#222222", "#111111", "#222222"]
+
+
+def test_min_contrast_keeps_a_candidate_exactly_on_the_minimum() -> None:
+    result = Color.filter_min_contrast(["#ffffff", "#000000"], [("#ffffff", 21)])
+    assert result == ["#000000"]
+
+
+def test_min_contrast_keeps_the_closest_when_none_passes() -> None:
+    result = Color.filter_min_contrast(
+        ["#dddddd", "#bbbbbb", "#eeeeee", "bbbbbb"], [("#ffffff", 3)]
+    )
+    assert result == ["#bbbbbb", "bbbbbb"]
+
+
+def test_min_contrast_lets_the_weakest_reference_decide_when_none_passes() -> None:
+    result = Color.filter_min_contrast(
+        ["#333333", "#777777", "#cccccc"], [("#ffffff", 10), ("#000000", 10)]
+    )
+    assert result == ["#777777"]
+
+
+def test_min_contrast_keeps_all_without_references() -> None:
+    assert Color.filter_min_contrast(["#ff0000", "#00ff00"], []) == [
+        "#ff0000",
+        "#00ff00",
+    ]
+    assert Color.filter_min_contrast([], [("#ffffff", 3)]) == []

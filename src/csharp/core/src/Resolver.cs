@@ -441,16 +441,17 @@ namespace DiceBear.Internal
 
         /// <summary>
         /// Resolves a named color to its final stop list, applying contrast
-        /// sorting and <c>notEqualTo</c> filtering from the style definition.
-        /// Detects circular references between colors and throws
+        /// sorting and the <c>notEqualTo</c> and <c>minContrast</c> filters
+        /// from the style definition. Detects circular references between colors and throws
         /// <see cref="CircularColorReferenceException"/>.
         /// </summary>
         /// <remarks>
         /// A user-set <c>{name}ColorOrder: "fixed"</c> pins the candidates to
         /// their given order, whether they come from the option or from the
         /// style's palette: the shuffle and the contrast sort are skipped
-        /// (<c>notEqualTo</c> filtering still applies), and the gradient stop
-        /// count defaults to the number of candidates instead of 2.
+        /// (the <c>notEqualTo</c> and <c>minContrast</c> filters still apply),
+        /// and the gradient stop count defaults to the number of candidates
+        /// instead of 2.
         /// </remarks>
         private IReadOnlyList<string> ResolveColor(string name)
         {
@@ -506,18 +507,48 @@ namespace DiceBear.Internal
 
                     candidates = DiceBear.Internal.Color.FilterNotEqualTo(candidates, excluded).ToList();
                 }
+
+                // Skip the shuffle when sorted by contrast, to preserve the ordering
+                var ordered = !string.IsNullOrEmpty(contrastTo)
+                    ? candidates
+                    : Order(name, candidates, isFixed);
+
+                // Filtered after the shuffle, so that a color only changes
+                // where it broke the rule: a shorter list would be shuffled
+                // differently.
+                var filtered = DiceBear.Internal.Color.FilterMinContrast(
+                    ordered,
+                    MinContrastReferences(styleColor));
+
+                return Take(filtered, stops);
             }
             finally
             {
                 _colorResolving.RemoveAt(_colorResolving.Count - 1);
             }
+        }
 
-            // Skip the shuffle when sorted by contrast, to preserve the ordering
-            var ordered = !string.IsNullOrEmpty(contrastTo)
-                ? candidates
-                : Order(name, candidates, isFixed);
+        /// <summary>
+        /// Resolves the colors a <c>minContrast</c> object refers to and pairs
+        /// every stop with the minimum of its group.
+        /// </summary>
+        /// <remarks>
+        /// The names are resolved in sorted order, so the order of the keys
+        /// never decides which circular reference is reported.
+        /// </remarks>
+        private IReadOnlyList<(string Color, double Ratio)> MinContrastReferences(StyleColor styleColor)
+        {
+            var references = new List<(string Color, double Ratio)>();
 
-            return Take(ordered, stops);
+            foreach (var minimum in styleColor.MinContrast())
+            {
+                foreach (var stop in Color(minimum.Key))
+                {
+                    references.Add((stop, minimum.Value));
+                }
+            }
+
+            return references;
         }
 
         /// <summary>

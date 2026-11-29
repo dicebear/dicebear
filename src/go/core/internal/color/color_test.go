@@ -59,3 +59,27 @@ func TestFiltersExcludedAndFallsBack(t *testing.T) {
 		t.Errorf("FilterNotEqualTo (all excluded) = %v, want %v", got, candidates)
 	}
 }
+
+func TestKeepsTheCandidatesThatReachEveryMinimum(t *testing.T) {
+	candidates := []string{"#ffffff", "#808080", "#000000", "#808080"}
+	references := []MinContrast{{"#ffffff", 3}, {"#000000", 3}}
+
+	if got, want := FilterMinContrast(candidates, references), []string{"#808080", "#808080"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("FilterMinContrast = %v, want %v", got, want)
+	}
+	if got := FilterMinContrast(candidates, nil); !reflect.DeepEqual(got, candidates) {
+		t.Errorf("FilterMinContrast (no references) = %v, want %v", got, candidates)
+	}
+	if got := FilterMinContrast(nil, references); len(got) != 0 {
+		t.Errorf("FilterMinContrast (no candidates) = %v, want none", got)
+	}
+}
+
+func TestKeepsTheClosestCandidatesWhenNonePasses(t *testing.T) {
+	candidates := []string{"#333333", "#777777", "#cccccc", "777777"}
+	references := []MinContrast{{"#ffffff", 10}, {"#000000", 10}}
+
+	if got, want := FilterMinContrast(candidates, references), []string{"#777777", "777777"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("FilterMinContrast = %v, want %v", got, want)
+	}
+}

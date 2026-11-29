@@ -266,6 +266,18 @@ def test_color_filter_not_equal_to(entry: dict[str, Any]) -> None:
     assert result == entry["result"]
 
 
+@pytest.mark.parametrize(
+    "entry", _COLORS["filterMinContrast"], ids=lambda entry: entry["id"]
+)
+def test_color_filter_min_contrast(entry: dict[str, Any]) -> None:
+    result = Color.filter_min_contrast(
+        entry["candidates"],
+        [(ref["color"], ref["ratio"]) for ref in entry["references"]],
+    )
+
+    assert result == entry["result"]
+
+
 # ---------------------------------------------------------------------------
 # Validation
 # ---------------------------------------------------------------------------

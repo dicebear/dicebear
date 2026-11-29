@@ -11,6 +11,7 @@ class ColorDefinition {
   final Map<String, Object?> _data;
   List<String>? _values;
   List<String>? _notEqualTo;
+  Map<String, num>? _minContrast;
 
   ColorDefinition(Map<String, Object?> data) : _data = data;
 
@@ -28,4 +29,11 @@ class ColorDefinition {
   /// Returns the name of another color that this one should contrast
   /// against, or `null` when no contrast constraint is defined.
   String? contrastTo() => _data['contrastTo'] as String?;
+
+  /// Returns the minimum contrast ratios this color should keep to other
+  /// colors, keyed by their names, or an empty map when the field is unset.
+  Map<String, num> minContrast() => _minContrast ??= Map.unmodifiable(
+        (_data['minContrast'] as Map<String, Object?>? ?? const {})
+            .cast<String, num>(),
+      );
 }
