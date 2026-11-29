@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, toRef } from 'vue';
-import { capitalCase, kebabCase } from 'change-case';
+import { kebabCase } from 'change-case';
+import { styleDisplayName } from '@theme/utils/styleName';
 import { useAvatarStyleMeta } from '@theme/composables/avatar';
 import { formatLicenseName } from '@theme/utils/format';
 import { safeHttpUrl } from '@theme/utils/url';
@@ -19,7 +20,7 @@ const licenseUrl = computed(() =>
   safeHttpUrl(avatarStyleMeta.value?.license?.url),
 );
 
-const displayName = computed(() => capitalCase(props.styleName));
+const displayName = computed(() => styleDisplayName(props.styleName));
 const styleLink = computed(() => `/styles/${kebabCase(props.styleName)}/`);
 </script>
 

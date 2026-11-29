@@ -6,7 +6,8 @@
  * of them.
  */
 import { computed, ref } from 'vue';
-import { capitalCase, kebabCase } from 'change-case';
+import { kebabCase } from 'change-case';
+import { styleDisplayName } from '@theme/utils/styleName';
 import type { StyleRankingRow } from '@theme/utils/statsTrends';
 import { getStyleCardSeeds } from '@theme/config/previewRowSeeds';
 import SiteAvatar from './SiteAvatar.vue';
@@ -41,7 +42,7 @@ const list = computed(() => {
 
   if (q) {
     return props.rows.filter((row) =>
-      capitalCase(row.name).toLowerCase().includes(q),
+      styleDisplayName(row.name).toLowerCase().includes(q),
     );
   }
 
@@ -82,7 +83,7 @@ function seed(name: string): string {
           sticker
           :style-name="kebabCase(step.row.name)"
           :options="{ seed: seed(step.row.name) }"
-          :alt="`${capitalCase(step.row.name)} avatar`"
+          :alt="`${styleDisplayName(step.row.name)} avatar`"
         />
         <a
           :href="`/styles/${kebabCase(step.row.name)}/`"
@@ -93,7 +94,7 @@ function seed(name: string): string {
             share(step.row.share)
           }}</span>
           <span class="site-stats-rankings-step-name"
-            >{{ step.place }}. {{ capitalCase(step.row.name) }}</span
+            >{{ step.place }}. {{ styleDisplayName(step.row.name) }}</span
           >
           <span class="site-stats-rankings-step-sites"
             >{{ step.row.websites.toLocaleString('en-US') }} websites</span
@@ -114,10 +115,10 @@ function seed(name: string): string {
           :style-name="kebabCase(row.name)"
           :options="{ seed: seed(row.name) }"
           :size="52"
-          :alt="`${capitalCase(row.name)} avatar`"
+          :alt="`${styleDisplayName(row.name)} avatar`"
         />
         <span class="site-stats-rankings-name">{{
-          capitalCase(row.name)
+          styleDisplayName(row.name)
         }}</span>
         <span class="site-stats-rankings-track" aria-hidden="true">
           <span :style="{ width: `${(row.share / top) * 100}%` }"></span>

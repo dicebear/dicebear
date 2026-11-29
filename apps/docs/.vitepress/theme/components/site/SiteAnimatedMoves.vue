@@ -6,7 +6,7 @@
  */
 import { computed, ref } from 'vue';
 import { useData } from 'vitepress';
-import { capitalCase } from 'change-case';
+import { styleDisplayName } from '@theme/utils/styleName';
 import type { ThemeOptions } from '@theme/types';
 import { getStyleCardSeeds } from '@theme/config/previewRowSeeds';
 import StyleOptionsCodePanel from '../styles/StyleOptionsCodePanel.vue';
@@ -17,7 +17,7 @@ import SiteSection from './SiteSection.vue';
 const { theme } = useData<ThemeOptions>();
 
 const styleName = 'critters';
-const title = capitalCase(styleName);
+const title = styleDisplayName(styleName);
 const seed = getStyleCardSeeds(styleName)[1] ?? 'Felix';
 
 const animatedCount = computed(

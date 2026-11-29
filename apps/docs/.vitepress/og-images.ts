@@ -30,7 +30,7 @@ import {
   type RenderedImage,
   type ResvgRenderOptions,
 } from '@resvg/resvg-js';
-import { capitalCase } from 'change-case';
+import { styleDisplayName } from './theme/utils/styleName.ts';
 import sharp from 'sharp';
 import { createRequire } from 'node:module';
 import * as fs from 'node:fs/promises';
@@ -266,7 +266,7 @@ function creditFor(styleName: string): string | undefined {
     return undefined;
   }
 
-  const sourceName = meta.title ?? capitalCase(styleName);
+  const sourceName = meta.title ?? styleDisplayName(styleName);
   const creator = meta.creator;
 
   if (!creator) {
@@ -692,7 +692,7 @@ export async function generateOgImages(
         logo,
         normalizeMaskType,
         measure,
-        title: capitalCase(styleName),
+        title: styleDisplayName(styleName),
         subtitle: 'Avatar style · free and open source',
         credit: creditFor(styleName),
         sourceUrl: avatarStyles[styleName].meta.source,

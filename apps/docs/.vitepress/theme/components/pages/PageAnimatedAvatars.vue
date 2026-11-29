@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { capitalCase } from 'change-case';
+import { styleDisplayName } from '@theme/utils/styleName';
 import { getStyleCardSeeds } from '@theme/config/previewRowSeeds';
 import {
   SiteAnimatedHead,
@@ -25,7 +25,7 @@ const closing = [
 ].map((styleName, index) => ({
   styleName,
   seed: getStyleCardSeeds(styleName)[index % 4] ?? 'Felix',
-  alt: `Animated ${capitalCase(styleName)} avatar`,
+  alt: `Animated ${styleDisplayName(styleName)} avatar`,
 }));
 </script>
 

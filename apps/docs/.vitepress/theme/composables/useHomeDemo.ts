@@ -13,7 +13,7 @@ import {
 } from 'vue';
 import { useData } from 'vitepress';
 import type { ThemeOptions } from '@theme/types';
-import { styleDisplayName } from '@theme/utils/styleMeta';
+import { styleDisplayName } from '@theme/utils/styleName';
 
 /** The names the die lands on. Short, so they fit the seed field. */
 export const DEMO_NAMES = [

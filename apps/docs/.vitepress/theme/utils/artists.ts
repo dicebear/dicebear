@@ -12,7 +12,7 @@ import {
 } from '@theme/config/styleCategories';
 import { attributionKind, attributionPrefix } from './license';
 import { formatLicenseName } from './format';
-import { styleDisplayName } from './styleMeta';
+import { styleDisplayName } from './styleName';
 import { safeHttpUrl } from './url';
 
 export type ArtistLinkKind =

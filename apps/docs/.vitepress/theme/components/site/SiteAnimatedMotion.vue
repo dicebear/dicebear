@@ -5,7 +5,7 @@
  * frame while it is on. The switch starts in the state the system is in.
  */
 import { computed, onMounted, ref } from 'vue';
-import { capitalCase } from 'change-case';
+import { styleDisplayName } from '@theme/utils/styleName';
 import { getStyleCardSeeds } from '@theme/config/previewRowSeeds';
 import SiteAvatar from './SiteAvatar.vue';
 import SiteSwitch from './SiteSwitch.vue';
@@ -22,7 +22,7 @@ const picks = ['critters', 'squircles', 'clay', 'blobs'];
 const tiles = computed(() =>
   picks.map((styleName) => {
     const seed = getStyleCardSeeds(styleName)[1] ?? 'Felix';
-    const title = capitalCase(styleName);
+    const title = styleDisplayName(styleName);
     return {
       styleName,
       options: reduce.value ? { seed } : { seed, animation: true },

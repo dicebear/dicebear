@@ -6,7 +6,8 @@
  */
 import { computed } from 'vue';
 import { useData } from 'vitepress';
-import { capitalCase, kebabCase } from 'change-case';
+import { kebabCase } from 'change-case';
+import { styleDisplayName } from '@theme/utils/styleName';
 import type { ThemeOptions } from '@theme/types';
 import { getStyleCardSeeds } from '@theme/config/previewRowSeeds';
 import SiteAvatar from './SiteAvatar.vue';
@@ -19,7 +20,7 @@ const styles = computed(() =>
     .map(([styleName, style]) => ({
       styleName,
       slug: kebabCase(styleName),
-      title: capitalCase(styleName),
+      title: styleDisplayName(styleName),
       seed: getStyleCardSeeds(kebabCase(styleName))[0] ?? 'Felix',
       moves: (style.animations ?? []).join(' · '),
     }))
