@@ -94,7 +94,7 @@ const minContrast = computed(() =>
 const minContrastBy = computed(() =>
   color.value
     ? entries.colors.value
-        .filter((c) => color.value!.name in c.minContrast)
+        .filter((c) => Object.hasOwn(c.minContrast, color.value!.name))
         .map((c) => c.name)
     : [],
 );

@@ -216,20 +216,26 @@ const contrastHref = computed(() =>
   contrastTo.value ? `#${anchorId(`${contrastTo.value}Color`)}` : '',
 );
 
-// The groups this color keeps a minimum contrast to, as links.
-const minContrast = computed(() =>
-  fieldType.value === 'color'
-    ? Object.entries(props.value.minContrast ?? {}).map(
-        ([name, ratio], index, all) => ({
-          name,
-          ratio,
-          label: capitalCase(name),
-          href: `#${anchorId(`${name}Color`)}`,
-          separator: listSeparator(index, all.length),
-        }),
-      )
-    : [],
-);
+// The groups this color keeps a minimum contrast to, as links. The schema
+// allows unknown names, the core ignores them.
+const minContrast = computed(() => {
+  if (fieldType.value !== 'color') {
+    return [];
+  }
+
+  return Object.entries(props.value.minContrast ?? {})
+    .filter(
+      ([name]) =>
+        name === 'background' || Object.hasOwn(styleColors.value, name),
+    )
+    .map(([name, ratio], index, all) => ({
+      name,
+      ratio,
+      label: capitalCase(name),
+      href: `#${anchorId(`${name}Color`)}`,
+      separator: listSeparator(index, all.length),
+    }));
+});
 
 function anchorId(name: string): string {
   return `options-${name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;

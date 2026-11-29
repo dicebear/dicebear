@@ -472,7 +472,9 @@ function topoSortColorGroups(
   for (const [name, group] of Object.entries(groups)) {
     incoming.set(
       name,
-      new Set(colorReferences(group).filter((ref) => groups[ref])),
+      new Set(
+        colorReferences(group).filter((ref) => Object.hasOwn(groups, ref)),
+      ),
     );
   }
 
