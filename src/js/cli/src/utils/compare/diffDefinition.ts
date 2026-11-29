@@ -258,6 +258,13 @@ export function diffDefinition(
         withDefault(to.notEqualTo, []),
       );
       changed('color', name, 'contrastTo', from.contrastTo, to.contrastTo);
+
+      // Compared through `canonical`: the order of the keys has no effect.
+      if (
+        canonical(from.minContrast ?? {}) !== canonical(to.minContrast ?? {})
+      ) {
+        changed('color', name, 'minContrast', from.minContrast, to.minContrast);
+      }
     },
   );
 

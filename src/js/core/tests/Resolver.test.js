@@ -772,6 +772,258 @@ describe('Resolver', () => {
     });
   });
 
+  describe('minContrast', () => {
+    const palette = ['#241d22', '#b48c50', '#f1d792', '#dfb868', '#9b3025'];
+    const passing = ['#241d22', '#b48c50', '#9b3025'];
+
+    const styleWith = (colors) =>
+      new Style({ canvas: { width: 100, height: 100, elements: [] }, colors });
+
+    const hairStyle = styleWith({
+      skin: { values: ['#f4d7c3'] },
+      hair: { values: palette, minContrast: { skin: 1.4 } },
+    });
+
+    const hairOver = (count, data = {}, style = hairStyle) =>
+      Array.from({ length: count }, (_, i) =>
+        makeResolver(style, { seed: `min-contrast-${i}`, ...data }).color(
+          'hair',
+        ),
+      );
+
+    it('should pick at random among the colors that reach the minimum', () => {
+      const picked = new Set(hairOver(60).flat());
+
+      assert.deepEqual([...picked].sort(), [...passing].sort());
+    });
+
+    it('should not change a pick that reaches the minimum', () => {
+      const unfiltered = hairOver(
+        60,
+        {},
+        styleWith({
+          skin: { values: ['#f4d7c3'] },
+          hair: { values: palette },
+        }),
+      );
+      const filtered = hairOver(60);
+
+      for (const [i, [color]] of unfiltered.entries()) {
+        if (passing.includes(color)) {
+          assert.deepEqual(filtered[i], [color]);
+        } else {
+          assert.ok(passing.includes(filtered[i][0]));
+        }
+      }
+    });
+
+    it('should filter user-supplied colors', () => {
+      const colors = hairOver(10, {
+        hairColor: ['#f8e0c8', '#ffffff', '#204060'],
+      });
+
+      assert.deepEqual(new Set(colors.flat()), new Set(['#204060']));
+    });
+
+    it('should use the closest color when none reaches the minimum', () => {
+      const colors = hairOver(10, { hairColor: ['#f8e0c8', '#ffe8d0'] });
+
+      assert.deepEqual(new Set(colors.flat()), new Set(['#ffe8d0']));
+    });
+
+    it('should keep a single user-supplied color', () => {
+      const colors = hairOver(1, { hairColor: '#f4d7c3' });
+
+      assert.deepEqual(colors, [['#f4d7c3']]);
+    });
+
+    it('should compare against every stop of the reference', () => {
+      const colors = hairOver(60, {
+        skinColor: ['#f4d7c3', '#3b2219'],
+        skinColorFill: 'linear',
+      });
+
+      assert.deepEqual(
+        new Set(colors.flat()),
+        new Set(['#b48c50', '#9b3025']),
+      );
+    });
+
+    it('should shorten a gradient when too few colors reach the minimum', () => {
+      const colors = hairOver(1, {
+        hairColor: ['#241d22', '#f8e0c8', '#ffffff'],
+        hairColorFill: 'linear',
+        hairColorFillStops: 3,
+      });
+
+      assert.deepEqual(colors, [['#241d22']]);
+    });
+
+    it('should apply with a fixed order and count the stops before filtering', () => {
+      const colors = hairOver(1, {
+        hairColor: ['#f8e0c8', '#ffffff', '#204060', '#9b3025'],
+        hairColorFill: 'linear',
+        hairColorOrder: 'fixed',
+      });
+
+      assert.deepEqual(colors, [['#204060', '#9b3025']]);
+    });
+
+    it('should have no effect when the reference has no colors', () => {
+      for (const ref of ['background', 'unknown']) {
+        const style = styleWith({
+          hair: { values: palette, minContrast: { [ref]: 21 } },
+        });
+        const picked = new Set(hairOver(80, {}, style).flat());
+
+        assert.deepEqual(picked, new Set(palette));
+      }
+    });
+
+    it('should apply to a background set by the user', () => {
+      const style = styleWith({
+        hair: { values: palette, minContrast: { background: 4.5 } },
+      });
+      const colors = hairOver(60, { backgroundColor: '#f4d7c3' }, style);
+
+      assert.deepEqual(
+        new Set(colors.flat()),
+        new Set(['#241d22', '#9b3025']),
+      );
+    });
+
+    it('should require the minimum of every reference, in any key order', () => {
+      for (const minContrast of [
+        { skin: 1.4, shirt: 3 },
+        { shirt: 3, skin: 1.4 },
+      ]) {
+        const style = styleWith({
+          skin: { values: ['#f4d7c3'] },
+          shirt: { values: ['#241d22'] },
+          hair: { values: palette, minContrast },
+        });
+
+        assert.deepEqual(
+          new Set(hairOver(10, {}, style).flat()),
+          new Set(['#b48c50']),
+        );
+      }
+    });
+
+    it('should run after notEqualTo and its fallback', () => {
+      const style = styleWith({
+        skin: { values: ['#f4d7c3'] },
+        shirt: { values: ['#241d22'] },
+        hair: {
+          values: ['#241d22', '#f1d792'],
+          notEqualTo: ['shirt'],
+          minContrast: { skin: 4 },
+        },
+      });
+
+      assert.deepEqual(hairOver(1, {}, style), [['#f1d792']]);
+    });
+
+    it('should keep the highest contrast that passes with contrastTo', () => {
+      const style = styleWith({
+        skin: { values: ['#f4d7c3'] },
+        panel: { values: ['#606060'] },
+        hair: {
+          values: ['#ffffff', '#202020', '#111111'],
+          contrastTo: 'panel',
+          minContrast: { skin: 3 },
+        },
+      });
+
+      assert.deepEqual(hairOver(1, {}, style), [['#111111']]);
+    });
+
+    it('should report a circular reference, mixed with the other rules', () => {
+      for (const b of [
+        { minContrast: { a: 2 } },
+        { notEqualTo: ['a'] },
+        { contrastTo: 'a' },
+      ]) {
+        const style = styleWith({
+          a: { values: ['#000000'], minContrast: { b: 2 } },
+          b: { values: ['#ffffff'], ...b },
+        });
+
+        assert.throws(
+          () => makeResolver(style, { seed: 'circular' }).color('a'),
+          (e) => {
+            assert.ok(e instanceof CircularColorReferenceError);
+            assert.deepEqual(e.chain, ['a', 'b', 'a']);
+
+            return true;
+          },
+        );
+      }
+    });
+
+    it('should report the cycle over the name that sorts first', () => {
+      const style = styleWith({
+        a: { values: ['#000000'], minContrast: { c: 2, b: 2 } },
+        b: { values: ['#ffffff'], notEqualTo: ['a'] },
+        c: { values: ['#ffffff'], notEqualTo: ['a'] },
+      });
+
+      assert.throws(
+        () => makeResolver(style, { seed: 'circular' }).color('a'),
+        (e) => {
+          assert.deepEqual(e.chain, ['a', 'b', 'a']);
+
+          return true;
+        },
+      );
+    });
+
+    it('should resolve a color again after a circular reference', () => {
+      const style = styleWith({
+        a: { values: ['#000000'], minContrast: { a: 2 } },
+        b: { values: ['#ffffff'] },
+      });
+      const resolver = makeResolver(style, { seed: 'circular' });
+
+      for (let i = 0; i < 2; i++) {
+        assert.throws(
+          () => resolver.color('a'),
+          (e) => {
+            assert.deepEqual(e.chain, ['a', 'a']);
+
+            return true;
+          },
+        );
+      }
+
+      assert.deepEqual(resolver.color('b'), ['#ffffff']);
+    });
+
+    it('should only add the options of the referenced colors to the resolved options', () => {
+      const resolved = (hair) => {
+        const resolver = makeResolver(
+          styleWith({ skin: { values: ['#f4d7c3'] }, hair }),
+          { seed: 'resolved' },
+        );
+
+        resolver.color('hair');
+
+        return Object.keys(resolver.resolved()).sort();
+      };
+
+      const plain = resolved({ values: palette });
+      const notEqualTo = resolved({ values: palette, notEqualTo: ['skin'] });
+      const minContrast = resolved({
+        values: palette,
+        minContrast: { skin: 1.4 },
+      });
+
+      assert.ok(!plain.includes('skinColor'));
+      assert.ok(minContrast.includes('skinColor'));
+      assert.deepEqual(minContrast, notEqualTo);
+    });
+  });
+
   describe('resolved()', () => {
     it('should include consumed values', () => {
       const resolver = makeResolver(minimalStyle, {

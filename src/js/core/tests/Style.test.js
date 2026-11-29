@@ -66,6 +66,7 @@ const full = {
     hair: {
       values: ['#2c1b18', '#b55239'],
       notEqualTo: ['skin'],
+      minContrast: { skin: 1.4 },
     },
     background: {
       values: ['#ffffff', '#000000'],
@@ -531,6 +532,22 @@ describe('Style', () => {
 
       assert.ok(bg);
       assert.equal(bg.contrastTo(), 'skin');
+    });
+
+    it('should return minContrast', () => {
+      const style = new Style(full);
+      const hair = style.colors().get('hair');
+
+      assert.ok(hair);
+      assert.deepEqual(hair.minContrast(), { skin: 1.4 });
+    });
+
+    it('should return an empty minContrast when the field is unset', () => {
+      const style = new Style(full);
+      const skin = style.colors().get('skin');
+
+      assert.ok(skin);
+      assert.deepEqual(skin.minContrast(), {});
     });
 
     it('should return empty Map when no colors', () => {

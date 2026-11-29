@@ -68,9 +68,7 @@ export class Color {
   ): string[] {
     const refLum = this.luminance(refColor);
     const withRatio = candidates.map((c) => {
-      const lum = this.luminance(c);
-      const ratio =
-        (Math.max(lum, refLum) + 0.05) / (Math.min(lum, refLum) + 0.05);
+      const ratio = this.#contrastRatio(this.luminance(c), refLum);
 
       return { color: c, ratio };
     });
@@ -94,6 +92,58 @@ export class Color {
     );
 
     return filtered.length > 0 ? filtered : Array.from(candidates);
+  }
+
+  /**
+   * Returns a new array with the candidates that reach the minimum contrast
+   * ratio to every reference color, in their given order.
+   *
+   * When no candidate does, each one is rated by the reference it misses by
+   * the most (the lowest contrast relative to the required minimum), and the
+   * candidates with the best rating are returned.
+   */
+  static filterMinContrast(
+    candidates: readonly string[],
+    references: readonly { readonly color: string; readonly ratio: number }[],
+  ): string[] {
+    const refs = references.map(({ color, ratio }) => ({
+      luminance: this.luminance(color),
+      ratio,
+    }));
+
+    const rated = candidates.map((color) => {
+      const luminance = this.luminance(color);
+      let passes = true;
+      let score = Infinity;
+
+      for (const ref of refs) {
+        const contrast = this.#contrastRatio(luminance, ref.luminance);
+
+        passes &&= contrast >= ref.ratio;
+        score = Math.min(score, contrast / ref.ratio);
+      }
+
+      return { color, passes, score };
+    });
+
+    const passing = rated.filter((entry) => entry.passes);
+
+    if (passing.length > 0) {
+      return passing.map((entry) => entry.color);
+    }
+
+    const best = rated.reduce((max, entry) => Math.max(max, entry.score), 0);
+
+    return rated
+      .filter((entry) => entry.score === best)
+      .map((entry) => entry.color);
+  }
+
+  /**
+   * WCAG 2.1 contrast ratio between two relative luminances, from 1 to 21.
+   */
+  static #contrastRatio(a: number, b: number): number {
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   }
 
   /**

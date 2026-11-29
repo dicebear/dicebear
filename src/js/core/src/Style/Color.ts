@@ -32,4 +32,12 @@ export class Color {
   contrastTo(): string | undefined {
     return this.#data.contrastTo;
   }
+
+  /**
+   * Returns the minimum contrast ratio this color should keep to other colors,
+   * keyed by their names, or an empty object when the field is unset.
+   */
+  minContrast(): Readonly<Record<string, number>> {
+    return this.#data.minContrast ?? {};
+  }
 }

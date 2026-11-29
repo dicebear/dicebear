@@ -144,6 +144,7 @@ export interface StyleDefinitionColor {
   readonly values: readonly string[];
   readonly notEqualTo?: readonly string[];
   readonly contrastTo?: string;
+  readonly minContrast?: Readonly<Record<string, number>>;
 }
 
 /**

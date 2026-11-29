@@ -58,6 +58,10 @@ const fullStyle = new Style({
       contrastTo: 'skin',
       notEqualTo: ['skin'],
     },
+    brows: {
+      values: ['#111111', '#eeeeee'],
+      minContrast: { skin: 1.4, hair: 2 },
+    },
   },
 });
 
@@ -187,6 +191,27 @@ describe('OptionsDescriptor', () => {
         notEqualTo: ['skin'],
       });
       assert.ok(!('notEqualTo' in schema.skinColor));
+    });
+
+    it('should expose minContrast on color fields when set', () => {
+      const schema = new OptionsDescriptor(fullStyle).toJSON();
+
+      assert.deepEqual(schema.browsColor, {
+        type: 'color',
+        list: true,
+        minContrast: { skin: 1.4, hair: 2 },
+      });
+      assert.ok(!('minContrast' in schema.skinColor));
+      assert.ok(!('minContrast' in schema.backgroundColor));
+    });
+
+    it('should not hand out the minContrast object of the definition', () => {
+      const descriptor = new OptionsDescriptor(fullStyle);
+
+      descriptor.toJSON().browsColor.minContrast.skin = 21;
+
+      assert.equal(descriptor.toJSON().browsColor.minContrast.skin, 1.4);
+      assert.equal(fullStyle.colors().get('brows').minContrast().skin, 1.4);
     });
   });
 
