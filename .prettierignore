@@ -4,7 +4,7 @@ LICENSE
 tests
 
 # Build output and installed dependencies. The `prettier` script globs
-# `{src,apps}/**/*.{js,ts,vue,json,md}`, which otherwise reaches into compiled
+# `{src,apps}/**/*.{js,ts,tsx,vue,json,md}`, which otherwise reaches into compiled
 # libraries, Composer's vendor tree and Cargo's fingerprint JSON. Prettier does
 # not read the nested .gitignore files that already exclude these from git.
 **/lib/
@@ -16,6 +16,7 @@ src/csharp/**/obj/
 **/.dart_tool/
 **/.pytest_cache/
 apps/docs/.vitepress/cache/
+apps/studio/src/ui/generated/
 src/js/core/src/Validator/*.js
 
 # Generated, but tracked. Both are rewritten by their generator on every run, so

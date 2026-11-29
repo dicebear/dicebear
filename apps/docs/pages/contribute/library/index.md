@@ -37,6 +37,8 @@ separately in [`dicebear/schema`](https://github.com/dicebear/schema), see its
 
 ## DiceBear Studio (plugin for Figma)
 
-The plugin for Figma that produces new avatar style definitions lives in
-[`dicebear/studio`](https://github.com/dicebear/studio), see its
-[`CONTRIBUTING.md`](https://github.com/dicebear/studio/blob/main/CONTRIBUTING.md).
+The plugin for Figma that produces new avatar style definitions lives in the
+monorepo under
+[`apps/studio`](https://github.com/dicebear/dicebear/tree/11.x/apps/studio), see
+its
+[`CONTRIBUTING.md`](https://github.com/dicebear/dicebear/blob/11.x/apps/studio/CONTRIBUTING.md).
