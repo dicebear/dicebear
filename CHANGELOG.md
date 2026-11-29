@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [40] - 2026-11-25
+
 ### Added
 
 - Generate avatars. The new Generate tab fills the selected layers with avatars as image fills, which keeps their shape,
@@ -21,8 +23,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   options that differ from the style's defaults, the `api.dicebear.com` URL as SVG, PNG, JPG or WebP, and the JavaScript
   that renders the same avatar with `@dicebear/core`. Each of them has a copy button. Selecting a frame or group lists
   every avatar inside it.
-- An About dialog behind the info icon in the rail, with the plugin's version and license, the license notices of every
-  package it ships, and links to the documentation, the privacy policy and the legal notice.
+- An About dialog behind the info icon in the rail, with the plugin's license, the license notices of every package it
+  ships, and links to the documentation, the privacy policy and the legal notice.
 - The plugin window follows Figma's light and dark theme and can be resized from the corner. Its size and the last tab
   are remembered.
 - Export for DiceBear 11.x, the line that plays animations.
@@ -35,7 +37,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Round-trip `currentColor`, reference colors, and opacity of component references.
 - A License page on import. It holds one card with the license line of the definition and the source, designer and
   license rows, linked where the definition names a URL. Definitions without a license get a warning instead.
-
 - Show the export progress. The loading screen names the component that is being exported and counts the steps on a
   progress bar, and the export gives the window a turn between components so it stays responsive.
 
@@ -47,9 +48,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- Render with the released `@dicebear/core` 11.0.0 (was a release candidate).
-- Reference `@dicebear/schema@3.0.0` in exported definition files (was `2.0.1`). Version 3 belongs to DiceBear 11; for
-  definitions it only adds the stricter rules of 2.0.2 on where `animations` may sit.
+- Render with `@dicebear/core` 11.0.0 (was `10.7.0`).
+- Reference `@dicebear/schema@3.0.0` in exported definition files (was `1.5.1`). Version 3 belongs to DiceBear 11.
 - The window is a React app on shadcn/ui and Tailwind CSS instead of Vue and PrimeVue. PrimeVue 5 requires a license
   key, which a plugin that is handed to everyone cannot carry.
 - The sandbox no longer bundles `@dicebear/core`. The window computes what the renderer picks for the thumbnail seeds
@@ -81,7 +81,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A fill or stroke with a blend mode of its own keeps it as `mix-blend-mode` on its element. The export dropped it and
   only carried the layer's blend mode.
 - The `$comment` of an exported definition says exported instead of generated, the file may be edited by hand.
-- Reference `@dicebear/schema@2.0.1` in definition files.
 - Keep definitions stable across an import and the following export: circles that Figma turned into paths are rebuilt,
   the precision comes from the imported file, and the export ends with a newline.
 - Export layers bound to the background palette like any other layer. Version 39 dropped them from the definition, which
