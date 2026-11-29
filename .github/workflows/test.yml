@@ -29,11 +29,11 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm ci
-      - run: npx turbo run build --filter='!@dicebear/docs' --filter='!@dicebear/editor'
+      - run: npx turbo run build --filter='!@dicebear/docs' --filter='!@dicebear/editor' --filter='!@dicebear/studio'
       # Same filters as the build above: `test` depends on `build`, so without
-      # them turbo pulls the two apps back in and builds them here, even though
-      # neither has a test script.
-      - run: npx turbo run test --filter='!@dicebear/docs' --filter='!@dicebear/editor'
+      # them turbo pulls the apps back in and builds them here. Docs and editor
+      # have no test script, Studio is tested in test-studio.yml.
+      - run: npx turbo run test --filter='!@dicebear/docs' --filter='!@dicebear/editor' --filter='!@dicebear/studio'
       # The release and workspace helpers under tests/scripts are not a turbo
       # package. They also pin the Go module path to the workspace major.
       - run: npm run test:scripts
@@ -70,7 +70,10 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npx turbo run type-check
+      # Studio is checked in test-studio.yml. The publish and deploy workflows
+      # call this file, and a plugin that does not build must not stop a release
+      # of the libraries.
+      - run: npx turbo run type-check --filter='!@dicebear/studio'
 
   # Every language that ships a formatter, gathered into one job. Like lint-js it
   # only reports: a violation is its own red check, but the run stays green, so

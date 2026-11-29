@@ -1,4 +1,3 @@
-// @ts-ignore
 import { optimize } from 'svgo/browser';
 import { Export } from '../types';
 import { normalizeName } from '../utils/normalizeName';
@@ -18,7 +17,9 @@ export async function createTemplateString(
   try {
     result = await serialize(node);
   } catch (e) {
-    // The name tells the user which of a few hundred variants failed.
+    // The name tells the user which of a few hundred variants failed. Figma's
+    // sandbox compiles against ES2020, whose Error takes no cause.
+    // eslint-disable-next-line preserve-caught-error
     throw new Error(`Error while exporting ${node.name}: ${e instanceof Error ? e.message : String(e)}`);
   }
 

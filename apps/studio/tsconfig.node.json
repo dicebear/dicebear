@@ -6,14 +6,8 @@
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
     "noEmit": true
   },
-  "include": [
-    "vite.config.ts",
-    "vite.config.code.ts",
-    "vitest.config.ts"
-  ]
+  "include": ["vite.config.ts", "vite.config.code.ts", "vitest.config.ts"]
 }

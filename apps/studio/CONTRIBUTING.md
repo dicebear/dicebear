@@ -14,16 +14,20 @@ Thanks for taking the time to contribute to DiceBear Studio, the DiceBear plugin
 
 ## Requirements
 
-- [Node.js](https://nodejs.org/) 20.19 or newer
+- [Node.js](https://nodejs.org/) 22 or newer
 - The [Figma desktop app](https://www.figma.com/downloads/) (required to load local plugins)
 
 ## Local setup
 
 ```sh
-git clone https://github.com/dicebear/studio.git
-cd studio
+git clone https://github.com/dicebear/dicebear.git
+cd dicebear
 npm install
+npm run build --workspace @dicebear/core
 ```
+
+The plugin is a workspace of the monorepo and renders with the core next to it, so the core has to be built once. Run
+the scripts below in `apps/studio/`.
 
 ## Load the plugin in Figma
 
@@ -65,7 +69,7 @@ src/
 └── ui/          # React app shown in the plugin window
     ├── components/   # Shared components, `ui/` holds the shadcn/ui sources
     ├── features/     # One folder per tab: generate, inspect, style
-    ├── generated/    # Third-party license notices, written by `npm run notices` after every install (not committed)
+    ├── generated/    # Third-party license notices, written by `npm run notices` (not committed)
     ├── lib/          # Bridge, API client, catalog cache, rendering
     └── store/        # zustand stores
 public/manifest.json  # plugin manifest
@@ -112,6 +116,14 @@ Then smoke-test the change in the Figma desktop app. The basics to check:
 - Inspect: select a filled layer, an inserted avatar and a group holding both. Every avatar is listed, the API URL opens
   the same avatar in the browser, and the copy buttons work in the plugin window.
 - Offline: an uncached style shows an error with a retry, a cached one still renders.
+
+## Releasing (maintainers only)
+
+The version numbers in the changelog are those Figma assigns when the plugin is published. They are independent of the
+DiceBear releases, so `package.json` has no version.
+
+Publish only from a release of the core. On any other commit the plugin ships an unreleased core and may draw an avatar
+differently from the API and the libraries.
 
 ## Code style
 

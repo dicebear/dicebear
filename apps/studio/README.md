@@ -36,12 +36,12 @@ The other direction has its own guide, from picking a definition file to exporti
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/dicebear/studio/blob/main/CONTRIBUTING.md) for local development, build
-scripts, and how to load the plugin in Figma from source.
+See [CONTRIBUTING.md](https://github.com/dicebear/dicebear/blob/11.x/apps/studio/CONTRIBUTING.md) for local development,
+build scripts, and how to load the plugin in Figma from source.
 
 ## License
 
-[MIT](https://github.com/dicebear/studio/blob/main/LICENSE).
+[MIT](https://github.com/dicebear/dicebear/blob/11.x/apps/studio/LICENSE).
 
 ## Sponsors
 

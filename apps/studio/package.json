@@ -1,26 +1,27 @@
 {
   "name": "@dicebear/studio",
-  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
+    "predev": "npm run notices",
     "dev": "run-p dev:ui dev:code",
     "dev:ui": "vite build --watch",
     "dev:code": "vite build --config vite.config.code.ts --watch",
-    "build": "run-s notices type-check build-ui build-code",
+    "build": "run-s type-check build-ui build-code",
     "build-ui": "vite build",
     "build-code": "vite build --config vite.config.code.ts",
     "analyze": "vite build --mode analyze",
+    "pretype-check": "npm run notices",
     "type-check": "tsc -b",
+    "pretest": "npm run notices",
     "test": "vitest run",
-    "notices": "node scripts/third-party-notices.mjs",
-    "postinstall": "npm run notices"
+    "notices": "node scripts/third-party-notices.mjs"
   },
   "dependencies": {
-    "@dicebear/core": "^11.0.0",
+    "@dicebear/core": "11.0.0",
     "change-case": "^5.4.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

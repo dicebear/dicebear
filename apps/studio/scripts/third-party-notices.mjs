@@ -4,8 +4,8 @@
  * MIT and BSD licenses ask for the notice to travel with every copy.
  *
  * Writes src/ui/generated/third-party-notices.json from the production
- * dependency tree. Runs after every install and before every build, and can
- * be run on its own with `npm run notices`. The file is not committed.
+ * dependency tree. Runs before every build, type check and test, and can be
+ * run on its own with `npm run notices`. The file is not committed.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -23,6 +23,15 @@ const tree = JSON.parse(
   }),
 );
 
+// npm lists the tree from the root of the monorepo, with this workspace as a
+// dependency of it.
+const { name } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const workspace = tree.dependencies?.[name];
+
+if (!workspace) {
+  throw new Error(`npm ls does not list the workspace ${name}.`);
+}
+
 const packages = new Map();
 
 function walk(dependencies) {
@@ -35,7 +44,7 @@ function walk(dependencies) {
   }
 }
 
-walk(tree.dependencies);
+walk(workspace.dependencies);
 
 function licenseFile(dir) {
   if (!dir || !existsSync(dir)) {

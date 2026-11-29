@@ -79,15 +79,14 @@ with Figma or from scratch.
 
 This monorepo contains the seven core libraries, the CLI, the SVG-to-raster
 converter, the documentation site ([dicebear.com](https://www.dicebear.com)),
-and the editor. Related projects live in their own repositories:
+the editor, and [DiceBear Studio](./apps/studio), the plugin for Figma. Related
+projects live in their own repositories:
 
 - [`dicebear/styles`](https://github.com/dicebear/styles): the official avatar
   style definitions
 - [`dicebear/schema`](https://github.com/dicebear/schema): the JSON Schema
   behind definitions and options
 - [`dicebear/api`](https://github.com/dicebear/api): the self-hostable HTTP API
-- [`dicebear/studio`](https://github.com/dicebear/studio): DiceBear Studio, the
-  plugin for Figma for style authors
 
 Contributions are welcome; [CONTRIBUTING.md](./CONTRIBUTING.md) explains the
 setup and where each kind of change belongs.
