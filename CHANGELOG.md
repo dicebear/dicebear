@@ -17,6 +17,12 @@ and this project adheres to
   rejected there and may fail while rendering. The package root checks
   everything as before.
 
+### Removed
+
+- **Editor:** The standalone editor is gone from this repository. The editor
+  view of the [Playground](https://www.dicebear.com/playground/?mode=editor)
+  replaces it, with more styles and download formats.
+
 ### Fixed
 
 - **Core:** A component that renders itself, directly, through other components

@@ -80,7 +80,7 @@ test("updatePackageJson updates internal devDependencies", () => {
 
 test("updatePackageJson leaves wildcard dependencies unchanged", () => {
   const raw = JSON.stringify({
-    name: "@dicebear/editor",
+    name: "@dicebear/docs",
     version: "1.0.0",
     dependencies: { "@dicebear/core": "*" },
   }, null, "  ") + "\n";

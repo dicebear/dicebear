@@ -20,10 +20,10 @@ Most styles are drawn in Figma and exported with the
 [DiceBear Studio](/create-styles/with-figma/) plugin, so the workflow there is
 not the usual "edit a JSON file" loop.
 
-## Core library, CLI, documentation, editor
+## Core library, CLI, documentation
 
-The seven language cores, the CLI, the VitePress documentation (including the
-Playground), and the standalone editor all live in the
+The seven language cores, the CLI, and the VitePress documentation (including
+the Playground and its editor) all live in the
 [`dicebear/dicebear`](https://github.com/dicebear/dicebear) monorepo. Its
 [`CONTRIBUTING.md`](https://github.com/dicebear/dicebear/blob/11.x/CONTRIBUTING.md)
 covers the monorepo layout, the per-package workflow, the parity tests across

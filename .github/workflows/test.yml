@@ -29,11 +29,11 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm ci
-      - run: npx turbo run build --filter='!@dicebear/docs' --filter='!@dicebear/editor' --filter='!@dicebear/studio'
+      - run: npx turbo run build --filter='!@dicebear/docs' --filter='!@dicebear/studio'
       # Same filters as the build above: `test` depends on `build`, so without
-      # them turbo pulls the apps back in and builds them here. Docs and editor
-      # have no test script, Studio is tested in test-studio.yml.
-      - run: npx turbo run test --filter='!@dicebear/docs' --filter='!@dicebear/editor' --filter='!@dicebear/studio'
+      # them turbo pulls the apps back in and builds them here. Docs has no test
+      # script, Studio is tested in test-studio.yml.
+      - run: npx turbo run test --filter='!@dicebear/docs' --filter='!@dicebear/studio'
       # The release and workspace helpers under tests/scripts are not a turbo
       # package. They also pin the Go module path to the workspace major.
       - run: npm run test:scripts
@@ -56,8 +56,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
 
-  # The two Vue apps are excluded from the build above, so their `.vue` files
-  # are only ever type-checked here. Result does not vary by Node version.
+  # The docs are excluded from the build above, so their `.vue` files are only
+  # ever type-checked here. Result does not vary by Node version.
   type-check-js:
     runs-on: ubuntu-latest
 
