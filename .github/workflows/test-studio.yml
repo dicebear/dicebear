@@ -1,0 +1,29 @@
+name: Test Studio
+
+# Kept apart from test.yml, which the publish and deploy workflows call: a
+# plugin that does not build must not stop a release of the libraries.
+on:
+  push:
+    branches:
+      - '*.x'
+  pull_request:
+    branches:
+      - '*.x'
+permissions:
+  contents: read
+
+jobs:
+  test-studio:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      # Builds the core first, the plugin renders with the one of this branch.
+      - run: npx turbo run build test --filter='@dicebear/studio'

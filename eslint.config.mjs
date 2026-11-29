@@ -5,6 +5,7 @@ import {
   defineConfigWithVueTs,
   vueTsConfigs,
 } from '@vue/eslint-config-typescript';
+import pluginReactHooks from 'eslint-plugin-react-hooks';
 import pluginVue from 'eslint-plugin-vue';
 import globals from 'globals';
 
@@ -36,6 +37,17 @@ export default defineConfigWithVueTs(
         'error',
         { ignoreRestSiblings: true },
       ],
+    },
+  },
+  {
+    // The sandbox code has no React. `useTransform` there reads a <use> element.
+    files: ['apps/studio/src/ui/**/*.{ts,tsx}'],
+    plugins: {
+      'react-hooks': pluginReactHooks,
+    },
+    rules: {
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'error',
     },
   },
   prettier,

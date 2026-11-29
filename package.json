@@ -16,8 +16,8 @@
     "fixtures:parity": "node tests/fixtures/parity/generate.mjs",
     "lint": "eslint . --cache",
     "lint:fix": "eslint . --cache --fix",
-    "prettier": "prettier --write \"{src,apps}/**/*.{js,ts,vue,json,md}\" \"*.md\"",
-    "prettier:check": "prettier --check \"{src,apps}/**/*.{js,ts,vue,json,md}\" \"*.md\""
+    "prettier": "prettier --write \"{src,apps}/**/*.{js,ts,tsx,vue,json,md}\" \"*.md\"",
+    "prettier:check": "prettier --check \"{src,apps}/**/*.{js,ts,tsx,vue,json,md}\" \"*.md\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -25,6 +25,7 @@
     "@vue/eslint-config-typescript": "^14.9.0",
     "eslint": "^10.9.1",
     "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-vue": "^10.10.0",
     "globals": "^17.12.0",
     "prettier": "^3.9.6",

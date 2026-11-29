@@ -3,10 +3,10 @@
 Thanks for your interest in contributing to DiceBear.
 
 This is the main monorepo: the JavaScript, PHP, Python, Rust, Go, Dart, and C#
-core libraries, the CLI, the docs site, and the editor all live here.
-Repositories covering the JSON Schema, the avatar style definitions, the HTTP
-API, and DiceBear Studio (the plugin for Figma) are separate and each have their
-own `CONTRIBUTING.md`:
+core libraries, the CLI, the docs site, the editor, and DiceBear Studio (the
+plugin for Figma) all live here. Repositories covering the JSON Schema, the
+avatar style definitions, and the HTTP API are separate and each have their own
+`CONTRIBUTING.md`:
 
 - [`dicebear/schema`](https://github.com/dicebear/schema/blob/main/CONTRIBUTING.md):
   JSON Schema for definitions and options
@@ -14,8 +14,6 @@ own `CONTRIBUTING.md`:
   Official avatar style definitions
 - [`dicebear/api`](https://github.com/dicebear/api/blob/4.x/CONTRIBUTING.md):
   Self-hostable HTTP API
-- [`dicebear/studio`](https://github.com/dicebear/studio/blob/main/CONTRIBUTING.md):
-  DiceBear Studio (plugin for Figma)
 
 If your contribution belongs to one of those repos, read its file first. The
 instructions below only cover this monorepo.
@@ -110,7 +108,8 @@ src/
 └── csharp/          # C# port (NuGet package `DiceBear.Core`)
 apps/
 ├── docs/            # VitePress documentation site (dicebear.com), including the Playground
-└── editor/          # The in-browser editor (editor.dicebear.com)
+├── editor/          # The in-browser editor (editor.dicebear.com)
+└── studio/          # DiceBear Studio, the plugin for Figma
 tests/
 └── fixtures/parity/ # Cross-language parity fixtures (see below)
 scripts/
@@ -329,6 +328,12 @@ The editor is the standalone app served at
 npm run dev --workspace @dicebear/editor
 npm run build --workspace @dicebear/editor
 ```
+
+## Studio changes (`apps/studio/`)
+
+DiceBear Studio is the plugin for Figma. It has a
+[`CONTRIBUTING.md`](./apps/studio/CONTRIBUTING.md) and a changelog of its own,
+and it is not published to npm.
 
 ## Code style
 
