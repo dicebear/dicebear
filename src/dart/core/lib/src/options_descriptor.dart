@@ -81,6 +81,8 @@ class OptionsDescriptor {
     for (final name in [..._style.colors.keys, 'background']) {
       final contrastTo = _style.colors[name]?.contrastTo();
       final notEqualTo = _style.colors[name]?.notEqualTo() ?? const <String>[];
+      final minContrast =
+          _style.colors[name]?.minContrast() ?? const <String, num>{};
 
       result['${name}Color'] = {
         'type': 'color',
@@ -89,6 +91,8 @@ class OptionsDescriptor {
         if (contrastTo != null && contrastTo.isNotEmpty)
           'contrastTo': contrastTo,
         if (notEqualTo.isNotEmpty) 'notEqualTo': List<String>.of(notEqualTo),
+        if (minContrast.isNotEmpty)
+          'minContrast': Map<String, num>.of(minContrast),
       };
       result['${name}ColorFill'] = {
         'type': 'enum',

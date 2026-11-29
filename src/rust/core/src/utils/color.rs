@@ -57,8 +57,7 @@ pub fn sort_by_contrast(candidates: &[String], ref_color: &str) -> Vec<String> {
     let mut with_ratio: Vec<(&String, f64)> = candidates
         .iter()
         .map(|c| {
-            let lum = luminance(c);
-            let ratio = (lum.max(ref_lum) + 0.05) / (lum.min(ref_lum) + 0.05);
+            let ratio = contrast_ratio(luminance(c), ref_lum);
             (c, ratio)
         })
         .collect();
@@ -85,6 +84,61 @@ pub fn filter_not_equal_to(candidates: &[String], excluded: &[String]) -> Vec<St
     } else {
         filtered
     }
+}
+
+/// Returns the candidates that reach the minimum contrast ratio to every
+/// reference color, in their given order. `references` holds pairs of a color
+/// and its minimum.
+///
+/// When no candidate does, each one is rated by the reference it misses by the
+/// most (the lowest contrast relative to the required minimum), and the
+/// candidates with the best rating are returned.
+pub fn filter_min_contrast(candidates: &[String], references: &[(String, f64)]) -> Vec<String> {
+    let refs: Vec<(f64, f64)> = references
+        .iter()
+        .map(|(color, ratio)| (luminance(color), *ratio))
+        .collect();
+
+    let mut passing: Vec<String> = Vec::new();
+    let mut closest: Vec<String> = Vec::new();
+    let mut best = 0.0;
+
+    for color in candidates {
+        let lum = luminance(color);
+        let mut passes = true;
+        let mut score = f64::INFINITY;
+
+        for &(ref_lum, ratio) in &refs {
+            let contrast = contrast_ratio(lum, ref_lum);
+
+            passes = passes && contrast >= ratio;
+            score = score.min(contrast / ratio);
+        }
+
+        if passes {
+            passing.push(color.clone());
+        }
+
+        if score > best {
+            best = score;
+            closest.clear();
+        }
+
+        if score == best {
+            closest.push(color.clone());
+        }
+    }
+
+    if passing.is_empty() {
+        closest
+    } else {
+        passing
+    }
+}
+
+/// WCAG 2.1 contrast ratio between two relative luminances, from 1 to 21.
+fn contrast_ratio(a: f64, b: f64) -> f64 {
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
 }
 
 /// Parses two hex digits at `start` into a channel value, falling back to `0`.
@@ -229,6 +283,26 @@ mod tests {
                 "filterNotEqualTo {c}"
             );
         }
+
+        for c in f["filterMinContrast"].as_array().unwrap() {
+            let candidates = strings(&c["candidates"]);
+            let references: Vec<(String, f64)> = c["references"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|r| {
+                    (
+                        r["color"].as_str().unwrap().to_string(),
+                        r["ratio"].as_f64().unwrap(),
+                    )
+                })
+                .collect();
+            assert_eq!(
+                filter_min_contrast(&candidates, &references),
+                strings(&c["result"]),
+                "filterMinContrast {c}"
+            );
+        }
     }
 
     #[test]
@@ -272,6 +346,34 @@ mod tests {
         assert_eq!(
             filter_not_equal_to(&candidates, &["#ff0000".into(), "#00ff00".into()]),
             candidates
+        );
+    }
+
+    #[test]
+    fn keeps_the_candidates_that_reach_every_minimum() {
+        let candidates: Vec<String> = ["#ffffff", "#808080", "#000000", "#808080"]
+            .map(String::from)
+            .to_vec();
+        let references = [("#ffffff".into(), 3.0), ("#000000".into(), 3.0)];
+
+        assert_eq!(
+            filter_min_contrast(&candidates, &references),
+            vec!["#808080", "#808080"]
+        );
+        assert_eq!(filter_min_contrast(&candidates, &[]), candidates);
+        assert!(filter_min_contrast(&[], &references).is_empty());
+    }
+
+    #[test]
+    fn keeps_the_closest_candidates_when_none_passes() {
+        let candidates: Vec<String> = ["#333333", "#777777", "#cccccc", "777777"]
+            .map(String::from)
+            .to_vec();
+        let references = [("#ffffff".into(), 10.0), ("#000000".into(), 10.0)];
+
+        assert_eq!(
+            filter_min_contrast(&candidates, &references),
+            vec!["#777777", "777777"]
         );
     }
 }

@@ -5,6 +5,7 @@ import {
   DefinitionFile,
   FrameSettings,
 } from '../types';
+import { fromDefinitionConstraints } from '../settings/colorConstraints';
 import { setColorGroupSettings } from '../settings/setColorGroupSettings';
 import { setComponentGroupSettings } from '../settings/setComponentGroupSettings';
 import { setFrameSettings } from '../settings/setFrameSettings';
@@ -1160,16 +1161,7 @@ export async function importDefinition(
   }
 
   for (const [groupName, group] of Object.entries(definition.colors ?? {})) {
-    const notEqualTo: Record<string, boolean> = {};
-
-    for (const other of group.notEqualTo ?? []) {
-      notEqualTo[other] = true;
-    }
-
-    setColorGroupSettings(frame, groupName, {
-      notEqualTo,
-      contrastTo: group.contrastTo ?? null,
-    });
+    setColorGroupSettings(frame, groupName, fromDefinitionConstraints(group));
   }
 
   await postProgress('Building the thumbnail');

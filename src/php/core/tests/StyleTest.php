@@ -76,6 +76,7 @@ class StyleTest extends TestCase
                 'hair' => [
                     'values' => ['#2c1b18', '#b55239'],
                     'notEqualTo' => ['skin'],
+                    'minContrast' => ['skin' => 1.4],
                 ],
                 'background' => [
                     'values' => ['#ffffff', '#000000'],
@@ -367,6 +368,13 @@ class StyleTest extends TestCase
         $style = new Style(self::full());
         $hair = $style->colors()['hair'];
         $this->assertSame(['skin'], $hair->notEqualTo());
+    }
+
+    public function testColorMinContrast(): void
+    {
+        $colors = (new Style(self::full()))->colors();
+        $this->assertSame(['skin' => 1.4], $colors['hair']->minContrast());
+        $this->assertSame([], $colors['skin']->minContrast());
     }
 
     public function testColorContrastTo(): void

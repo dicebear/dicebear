@@ -33,6 +33,7 @@ interface ColorField {
   readonly list?: true;
   readonly contrastTo?: string;
   readonly notEqualTo?: readonly string[];
+  readonly minContrast?: Readonly<Record<string, number>>;
 }
 
 interface RangeField {
@@ -127,6 +128,7 @@ export class OptionsDescriptor {
       const color = this.#style.colors().get(name);
       const contrastTo = color?.contrastTo();
       const notEqualTo = color?.notEqualTo() ?? [];
+      const minContrast = color?.minContrast() ?? {};
 
       result[`${name}Color`] = {
         type: 'color',
@@ -134,6 +136,9 @@ export class OptionsDescriptor {
         ...(contrastTo ? { contrastTo } : {}),
         ...(notEqualTo.length > 0
           ? { notEqualTo: Array.from(notEqualTo) }
+          : {}),
+        ...(Object.keys(minContrast).length > 0
+          ? { minContrast: { ...minContrast } }
           : {}),
       };
       result[`${name}ColorFill`] = {

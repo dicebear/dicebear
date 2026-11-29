@@ -445,14 +445,15 @@ export class Resolver<D = unknown> {
 
   /**
    * Resolves a named color to its final stop list, applying contrast sorting
-   * and `notEqualTo` filtering from the style definition. Detects circular
-   * references between colors and throws {@link CircularColorReferenceError}.
+   * and the `notEqualTo` and `minContrast` filters from the style definition.
+   * Detects circular references between colors and throws
+   * {@link CircularColorReferenceError}.
    *
    * A user-set `${name}ColorOrder: 'fixed'` pins the candidates to their
    * given order, whether they come from the option or from the style's
-   * palette: the shuffle and the contrast sort are skipped (`notEqualTo`
-   * filtering still applies), and the gradient stop count defaults to the
-   * number of candidates instead of 2.
+   * palette: the shuffle and the contrast sort are skipped (the `notEqualTo`
+   * and `minContrast` filters still apply), and the gradient stop count
+   * defaults to the number of candidates instead of 2.
    */
   #resolveColor(name: string): readonly string[] {
     const userColors = this.#options.color(name);
@@ -500,16 +501,36 @@ export class Resolver<D = unknown> {
 
         candidates = Color.filterNotEqualTo(candidates, excluded);
       }
+
+      // Skip shuffle when sorted by contrast to preserve the ordering
+      const ordered = contrastTo
+        ? candidates
+        : this.#order(name, candidates, fixed);
+
+      // Filtered after the shuffle, so that a color only changes where it
+      // broke the rule: a shorter list would be shuffled differently.
+      return Color.filterMinContrast(
+        ordered,
+        this.#minContrastReferences(styleColor.minContrast()),
+      ).slice(0, stops);
     } finally {
       this.#colorResolving.pop();
     }
+  }
 
-    // Skip shuffle when sorted by contrast to preserve the ordering
-    const ordered = contrastTo
-      ? candidates
-      : this.#order(name, candidates, fixed);
-
-    return ordered.slice(0, stops);
+  /**
+   * Resolves the colors a `minContrast` object refers to and pairs every stop
+   * with the minimum of its group. The names are resolved in sorted order, so
+   * the order of the keys never decides which circular reference is reported.
+   */
+  #minContrastReferences(
+    minContrast: Readonly<Record<string, number>>,
+  ): { color: string; ratio: number }[] {
+    return Object.keys(minContrast)
+      .sort()
+      .flatMap((ref) =>
+        this.color(ref).map((color) => ({ color, ratio: minContrast[ref] })),
+      );
   }
 
   /**

@@ -6,11 +6,13 @@ import { createTemplateString } from './createTemplateString';
 import { getLicenseAsText } from '../utils/getLicenseAsText';
 import { parse } from 'svgson';
 import { convertSvgsonToDefinition } from '../utils/convertSvgsonToDefinition';
+import { BACKGROUND_GROUP, createColorGraph, findCycle } from '@shared/colorCycles';
 import { SCHEMA_URL } from '@shared/schemaVersion';
 import { postProgress } from '../utils/postProgress';
 import { createSerializer } from '../serializer/serializeNode';
+import { toDefinitionConstraints } from '../settings/colorConstraints';
+import { byCodepoint } from '../utils/byCodepoint';
 
-const byCodepoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const byEntryKey = ([a]: [string, unknown], [b]: [string, unknown]): number => byCodepoint(a, b);
 
 const toSortedHexValues = (collection: Record<string, ExportColor>): string[] =>
@@ -91,11 +93,19 @@ export async function createExportDefinition(exportData: Export, warn: (message:
   }
 
   // Collect background color
-  if (exportData.frame.settings.backgroundColorGroupName) {
-    const colorGroup = exportData.colors[exportData.frame.settings.backgroundColorGroupName];
+  const { backgroundColorGroupName } = exportData.frame.settings;
+  const isExported = (group: string) => exportData.colors[group]?.isUsedByComponents ?? false;
+
+  if (backgroundColorGroupName) {
+    const colorGroup = exportData.colors[backgroundColorGroupName];
 
     if (colorGroup) {
-      colors['background'] = {
+      colors[BACKGROUND_GROUP] = {
+        // The rules of another palette that serves as the background stay with
+        // that palette.
+        ...(backgroundColorGroupName === BACKGROUND_GROUP
+          ? toDefinitionConstraints(colorGroup.settings, isExported)
+          : {}),
         values: toSortedHexValues(colorGroup.collection),
       };
     }
@@ -107,27 +117,21 @@ export async function createExportDefinition(exportData: Export, warn: (message:
       continue;
     }
 
-    const notEqualToCollection = colorGroupValue.settings.notEqualTo;
-    const contrastTo = colorGroupValue.settings.contrastTo;
-    const notEqualTo = Object.entries(notEqualToCollection)
-      .filter(([key, value]) => {
-        if (key === 'background' || exportData.colors[key]?.isUsedByComponents) {
-          return value;
-        }
-
-        return false;
-      })
-      .map(([key]) => key)
-      .sort(byCodepoint);
-
     colors[colorGroupKey] = {
-      notEqualTo: notEqualTo.length > 0 ? notEqualTo : undefined,
-      contrastTo:
-        contrastTo === 'background' || (contrastTo && exportData.colors[contrastTo]?.isUsedByComponents)
-          ? contrastTo
-          : undefined,
+      ...toDefinitionConstraints(colorGroupValue.settings, isExported),
       values: toSortedHexValues(colorGroupValue.collection),
     };
+  }
+
+  // The panel does not offer rules that close a circle, but an imported file
+  // or one from an older version can hold them.
+  const cycle = findCycle(createColorGraph(exportData));
+
+  if (cycle) {
+    warn(
+      `The color rules go in a circle (${cycle.join(' → ')}), so DiceBear cannot render this style. ` +
+        `Remove one of these rules in the settings of the color groups.`,
+    );
   }
 
   // Create definition

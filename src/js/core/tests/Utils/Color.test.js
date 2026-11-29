@@ -129,4 +129,67 @@ describe('Color', () => {
       assert.deepEqual(result, ['#00ff00']);
     });
   });
+
+  describe('filterMinContrast', () => {
+    const white = (ratio) => ({ color: '#ffffff', ratio });
+    const black = (ratio) => ({ color: '#000000', ratio });
+
+    it('should keep the candidates that reach the minimum, in their order', () => {
+      const result = Color.filterMinContrast(['#ffffff', '#222222', '#eeeeee', '#111111', '#222222'], [white(3)]);
+
+      assert.deepEqual(result, ['#222222', '#111111', '#222222']);
+    });
+
+    it('should keep a candidate that is exactly on the minimum', () => {
+      assert.deepEqual(Color.filterMinContrast(['#ffffff', '#000000'], [white(21)]), ['#000000']);
+    });
+
+    it('should require the minimum of every reference', () => {
+      const result = Color.filterMinContrast(['#000000', '#808080', '#ffffff'], [white(3), black(3)]);
+
+      assert.deepEqual(result, ['#808080']);
+    });
+
+    it('should keep the best candidates when none reaches the minimum', () => {
+      const result = Color.filterMinContrast(['#dddddd', '#bbbbbb', '#eeeeee', 'bbbbbb'], [white(3)]);
+
+      assert.deepEqual(result, ['#bbbbbb', 'bbbbbb']);
+    });
+
+    it('should let the weakest reference decide when none reaches all minimums', () => {
+      // #333333 meets the minimum to white, #777777 meets neither but misses
+      // both by less than #333333 misses the one to black.
+      const result = Color.filterMinContrast(['#333333', '#777777', '#cccccc'], [white(10), black(10)]);
+
+      assert.deepEqual(result, ['#777777']);
+    });
+
+    it('should rate a contrast relative to its minimum', () => {
+      const result = Color.filterMinContrast(['#606060', '#999999'], [white(2), black(14)]);
+
+      assert.deepEqual(result, ['#999999']);
+    });
+
+    it('should ignore the alpha channel', () => {
+      const result = Color.filterMinContrast(['#00000000', '#ffffffff'], [{ color: '#ffffff80', ratio: 3 }]);
+
+      assert.deepEqual(result, ['#00000000']);
+    });
+
+    it('should keep all candidates without references', () => {
+      assert.deepEqual(Color.filterMinContrast(['#ff0000', '#00ff00'], []), ['#ff0000', '#00ff00']);
+    });
+
+    it('should return an empty list without candidates', () => {
+      assert.deepEqual(Color.filterMinContrast([], [white(3)]), []);
+    });
+
+    it('should not change the given lists', () => {
+      const candidates = Object.freeze(['#ffffff', '#000000']);
+      const references = Object.freeze([Object.freeze(white(3))]);
+
+      assert.deepEqual(Color.filterMinContrast(candidates, references), ['#000000']);
+      assert.deepEqual(candidates, ['#ffffff', '#000000']);
+    });
+  });
 });

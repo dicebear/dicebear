@@ -499,15 +499,15 @@ class Resolver
 
     /**
      * Resolves a named color to its final stop list, applying contrast
-     * sorting and `notEqualTo` filtering from the style definition. Detects
-     * circular references between colors and throws
+     * sorting and the `notEqualTo` and `minContrast` filters from the style
+     * definition. Detects circular references between colors and throws
      * {@see CircularColorReferenceError}.
      *
      * A user-set `${name}ColorOrder: 'fixed'` pins the candidates to their
      * given order, whether they come from the option or from the style's
-     * palette: the shuffle and the contrast sort are skipped (`notEqualTo`
-     * filtering still applies), and the gradient stop count defaults to the
-     * number of candidates instead of 2.
+     * palette: the shuffle and the contrast sort are skipped (the `notEqualTo`
+     * and `minContrast` filters still apply), and the gradient stop count
+     * defaults to the number of candidates instead of 2.
      *
      * @return list<string>
      */
@@ -556,16 +556,47 @@ class Resolver
 
                 $candidates = ColorUtil::filterNotEqualTo($candidates, $excluded);
             }
+
+            // Skip shuffle when sorted by contrast to preserve the ordering
+            $ordered = $contrastTo !== null
+                ? $candidates
+                : $this->order($name, $candidates, $fixed);
+
+            // Filtered after the shuffle, so that a color only changes where it
+            // broke the rule: a shorter list would be shuffled differently.
+            $filtered = ColorUtil::filterMinContrast(
+                $ordered,
+                $this->minContrastReferences($styleColor->minContrast()),
+            );
+
+            return array_slice($filtered, 0, $stops);
         } finally {
             array_pop($this->colorResolving);
         }
+    }
 
-        // Skip shuffle when sorted by contrast to preserve the ordering
-        $ordered = $contrastTo !== null
-            ? $candidates
-            : $this->order($name, $candidates, $fixed);
+    /**
+     * Resolves the colors a `minContrast` object refers to and pairs every stop
+     * with the minimum of its group. The names are resolved in sorted order, so
+     * the order of the keys never decides which circular reference is reported.
+     *
+     * @param array<string, int|float> $minContrast
+     *
+     * @return list<array{color: string, ratio: int|float}>
+     */
+    private function minContrastReferences(array $minContrast): array
+    {
+        ksort($minContrast, SORT_STRING);
 
-        return array_slice($ordered, 0, $stops);
+        $references = [];
+
+        foreach ($minContrast as $ref => $ratio) {
+            foreach ($this->color($ref) as $color) {
+                $references[] = ['color' => $color, 'ratio' => $ratio];
+            }
+        }
+
+        return $references;
     }
 
     /**

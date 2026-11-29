@@ -56,6 +56,10 @@ export async function prepareExport(frameSelection: FrameNode): Promise<Export> 
       exportColorGroup.settings.notEqualTo = {};
     }
 
+    if (typeof exportColorGroup.settings.minContrast !== 'object' || exportColorGroup.settings.minContrast === null) {
+      exportColorGroup.settings.minContrast = {};
+    }
+
     exportColorGroup.settings.contrastTo ??= null;
   }
 

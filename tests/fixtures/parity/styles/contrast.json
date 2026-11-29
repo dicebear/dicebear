@@ -1,0 +1,396 @@
+{
+  "canvas": {
+    "width": 100,
+    "height": 100,
+    "elements": [
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "0",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "skin"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "5",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "shirt"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "10",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "scarf"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "15",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "panel"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "20",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "hair"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "25",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "cap"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "30",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "wig"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "35",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "hat"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "40",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "brows"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "45",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "lashes"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "50",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "ink"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "55",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "pen"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "60",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "base"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "65",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "middle"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "70",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "top"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "75",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "rim"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "80",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "seam"
+          }
+        }
+      }
+    ]
+  },
+  "colors": {
+    "skin": {
+      "values": [
+        "#f4d7c3"
+      ]
+    },
+    "shirt": {
+      "values": [
+        "#241d22"
+      ]
+    },
+    "scarf": {
+      "values": [
+        "#9b3025"
+      ]
+    },
+    "panel": {
+      "values": [
+        "#606060"
+      ]
+    },
+    "hair": {
+      "values": [
+        "#241d22",
+        "#b48c50",
+        "#f1d792",
+        "#dfb868",
+        "#9b3025"
+      ],
+      "minContrast": {
+        "skin": 1.4
+      }
+    },
+    "cap": {
+      "values": [
+        "#241d22",
+        "#b48c50",
+        "#f1d792",
+        "#dfb868",
+        "#9b3025"
+      ],
+      "minContrast": {
+        "skin": 1.4,
+        "shirt": 3
+      }
+    },
+    "wig": {
+      "values": [
+        "#241d22",
+        "#b48c50",
+        "#f1d792",
+        "#dfb868",
+        "#9b3025"
+      ],
+      "minContrast": {
+        "background": 4.5
+      }
+    },
+    "hat": {
+      "values": [
+        "#241d22",
+        "#b48c50",
+        "#f1d792",
+        "#dfb868",
+        "#9b3025"
+      ],
+      "minContrast": {
+        "nothing": 4.5
+      }
+    },
+    "brows": {
+      "values": [
+        "#241d22",
+        "#b48c50",
+        "#f1d792",
+        "#dfb868",
+        "#9b3025"
+      ],
+      "notEqualTo": [
+        "scarf"
+      ],
+      "minContrast": {
+        "skin": 4
+      }
+    },
+    "lashes": {
+      "values": [
+        "#241d22",
+        "#f1d792"
+      ],
+      "notEqualTo": [
+        "shirt"
+      ],
+      "minContrast": {
+        "skin": 4
+      }
+    },
+    "ink": {
+      "values": [
+        "#ffffff",
+        "#202020",
+        "#111111"
+      ],
+      "contrastTo": "panel",
+      "minContrast": {
+        "skin": 3
+      }
+    },
+    "pen": {
+      "values": [
+        "#ffffff",
+        "#202020",
+        "#000000"
+      ],
+      "contrastTo": "skin",
+      "minContrast": {
+        "skin": 3
+      }
+    },
+    "base": {
+      "values": [
+        "#ffffff",
+        "#f0f0f0"
+      ]
+    },
+    "middle": {
+      "values": [
+        "#eeeeee",
+        "#777777"
+      ],
+      "minContrast": {
+        "base": 3
+      }
+    },
+    "top": {
+      "values": [
+        "#808080",
+        "#101010"
+      ],
+      "minContrast": {
+        "middle": 3
+      }
+    },
+    "rim": {
+      "values": [
+        "#333333",
+        "#777777",
+        "#cccccc"
+      ],
+      "minContrast": {
+        "skin": 10,
+        "shirt": 10
+      }
+    },
+    "seam": {
+      "values": [
+        "#241d22",
+        "#b48c50",
+        "#f1d792",
+        "#dfb868",
+        "#9b3025"
+      ],
+      "minContrast": {
+        "skin": 2
+      }
+    }
+  }
+}

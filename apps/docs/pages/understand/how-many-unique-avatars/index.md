@@ -30,7 +30,8 @@ The estimate follows the choices the renderer makes:
   much finer, but those extra values are invisible.
 - A color group only counts when the avatar shows something in that color. A hat
   color changes nothing on an avatar without a hat. The background always
-  counts. `notEqualTo` removes the colors the referenced groups picked, and a
+  counts. `notEqualTo` removes the colors the referenced groups picked,
+  `minContrast` removes those with too little contrast to them, and a
   `contrastTo` group adds no choice of its own.
 - In styles that draw initials from the seed, each letter can be any of about
   140,000 Unicode letters, with up to two letters per avatar.

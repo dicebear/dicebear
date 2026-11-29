@@ -2,7 +2,7 @@ name: dicebear_core
 description: >-
   Unique avatars from dozens of styles — deterministic, customizable,
   vector-based.
-version: 11.0.0
+version: 11.1.0-rc.1
 repository: https://github.com/dicebear/dicebear
 homepage: https://www.dicebear.com
 topics:
@@ -17,7 +17,7 @@ environment:
 dependencies:
   # The shared draft-07 JSON Schemas (style definition format and avatar
   # options), shipped as a pure-data package.
-  dicebear_schema: ^3.0.0
+  dicebear_schema: ^3.1.0-rc.1
   # Runtime validation of style definitions and options against those schemas,
   # matching the Ajv/opis/jsonschema-rs/santhosh-tekuri validators used by the
   # other language ports.

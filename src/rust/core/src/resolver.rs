@@ -10,7 +10,7 @@
 use std::cell::{OnceCell, RefCell};
 use std::collections::{HashMap, HashSet};
 
-use serde_json::Value;
+use serde_json::{Number, Value};
 
 use crate::error::Error;
 use crate::options::{Options, COLOR_ORDER_FIXED, COLOR_ORDER_RANDOM};
@@ -495,15 +495,15 @@ impl<'a> Resolver<'a> {
     }
 
     /// Resolves a named color to its final stop list, applying contrast sorting
-    /// and `notEqualTo` filtering from the style definition. Returns
-    /// [`Error::CircularColorReference`] when colors reference each other in a
-    /// cycle.
+    /// and the `notEqualTo` and `minContrast` filters from the style definition.
+    /// Returns [`Error::CircularColorReference`] when colors reference each other
+    /// in a cycle.
     ///
     /// A user-set `${name}ColorOrder: 'fixed'` pins the candidates to their
     /// given order, whether they come from the option or from the style's
-    /// palette: the shuffle and the contrast sort are skipped (`notEqualTo`
-    /// filtering still applies), and the gradient stop count defaults to the
-    /// number of candidates instead of 2.
+    /// palette: the shuffle and the contrast sort are skipped (the
+    /// `notEqualTo` and `minContrast` filters still apply), and the gradient stop
+    /// count defaults to the number of candidates instead of 2.
     fn resolve_color(&self, name: &str) -> Result<Vec<String>, Error> {
         let style_color = self.style.colors().get(name);
         let user_colors = self.options.color(name);
@@ -512,7 +512,7 @@ impl<'a> Resolver<'a> {
             .or_else(|| style_color.map(|c| c.values().to_vec()))
             .unwrap_or_default();
 
-        let mut candidates: Vec<String> = source.iter().map(|c| color::to_hex(c)).collect();
+        let candidates: Vec<String> = source.iter().map(|c| color::to_hex(c)).collect();
         let fill = self.color_fill(name);
         let stops = if fill == "solid" {
             1
@@ -533,30 +533,23 @@ impl<'a> Resolver<'a> {
 
         self.color_resolving.borrow_mut().push(name.to_string());
         // Apply constraints, then always pop the stack (even on error).
-        let outcome = self.apply_color_constraints(style_color, &mut candidates, fixed);
+        let outcome = self.apply_color_constraints(name, style_color, candidates, fixed);
         self.color_resolving.borrow_mut().pop();
-        outcome?;
 
-        // Skip the shuffle when sorted by contrast, to preserve that ordering.
-        let ordered = if style_color.contrast_to().is_some() {
-            candidates
-        } else {
-            self.order(name, candidates, fixed)
-        };
-
-        Ok(ordered.into_iter().take(stops).collect())
+        Ok(outcome?.into_iter().take(stops).collect())
     }
 
     fn apply_color_constraints(
         &self,
+        name: &str,
         style_color: &Color,
-        candidates: &mut Vec<String>,
+        mut candidates: Vec<String>,
         fixed: bool,
-    ) -> Result<(), Error> {
+    ) -> Result<Vec<String>, Error> {
         if let Some(reference) = style_color.contrast_to() {
             if !fixed {
                 if let Some(ref_color) = self.color(reference)?.into_iter().next() {
-                    *candidates = color::sort_by_contrast(candidates, &ref_color);
+                    candidates = color::sort_by_contrast(&candidates, &ref_color);
                 }
             }
         }
@@ -566,10 +559,40 @@ impl<'a> Resolver<'a> {
             for reference in style_color.not_equal_to() {
                 excluded.extend(self.color(reference)?);
             }
-            *candidates = color::filter_not_equal_to(candidates, &excluded);
+            candidates = color::filter_not_equal_to(&candidates, &excluded);
         }
 
-        Ok(())
+        // Skip the shuffle when sorted by contrast, to preserve that ordering.
+        let ordered = if style_color.contrast_to().is_some() {
+            candidates
+        } else {
+            self.order(name, candidates, fixed)
+        };
+
+        // Filtered after the shuffle, so that a color only changes where it
+        // broke the rule: a shorter list would be shuffled differently.
+        let references = self.min_contrast_references(style_color)?;
+
+        Ok(color::filter_min_contrast(&ordered, &references))
+    }
+
+    /// Resolves the colors a `minContrast` object refers to and pairs every stop
+    /// with the minimum of its group. The names are resolved in sorted order, so
+    /// the order of the keys never decides which circular reference is reported.
+    fn min_contrast_references(&self, style_color: &Color) -> Result<Vec<(String, f64)>, Error> {
+        let mut minimums: Vec<(&String, &Number)> = style_color.min_contrast().iter().collect();
+        minimums.sort_by_key(|&(name, _)| name);
+
+        let mut references = Vec::new();
+        for (name, minimum) in minimums {
+            // `as_f64` only fails for numbers the schema rejects.
+            let ratio = minimum.as_f64().unwrap_or(1.0);
+            for color in self.color(name)? {
+                references.push((color, ratio));
+            }
+        }
+
+        Ok(references)
     }
 
     /// Applies `${name}ColorOrder` to the candidate list. `random` shuffles via
@@ -625,6 +648,7 @@ mod tests {
     use serde_json::{json, Value};
 
     use super::Resolver;
+    use crate::error::Error;
     use crate::options::Options;
     use crate::style::Style;
 
@@ -766,6 +790,130 @@ mod tests {
 
         assert_eq!(resolve(&style, options, "background"), vec!["#ffffff"]);
         assert_eq!(resolve(&style, fixed, "background"), vec!["#111111"]);
+    }
+
+    const PALETTE: [&str; 5] = ["#241d22", "#b48c50", "#f1d792", "#dfb868", "#9b3025"];
+
+    /// Colors of `hair` over several seeds, as a sorted list of unique values.
+    fn hair_over(colors: Value, options: Value) -> Vec<String> {
+        let definition = json!({
+            "canvas": { "width": 100, "height": 100, "elements": [] },
+            "colors": colors,
+        });
+        let style = Style::from_str(&definition.to_string()).unwrap();
+        let mut picked = std::collections::BTreeSet::new();
+
+        for i in 0..60 {
+            let mut options = options.clone();
+            options["seed"] = json!(format!("min-contrast-{i}"));
+            picked.extend(resolve(&style, options, "hair"));
+        }
+
+        picked.into_iter().collect()
+    }
+
+    fn hair_on_skin(skin: Value) -> Value {
+        json!({
+            "skin": { "values": skin },
+            "hair": { "values": PALETTE, "minContrast": { "skin": 1.4 } },
+        })
+    }
+
+    #[test]
+    fn min_contrast_picks_among_the_colors_that_pass() {
+        assert_eq!(
+            hair_over(hair_on_skin(json!(["#f4d7c3"])), json!({})),
+            vec!["#241d22", "#9b3025", "#b48c50"]
+        );
+    }
+
+    #[test]
+    fn min_contrast_compares_against_every_stop_of_the_reference() {
+        assert_eq!(
+            hair_over(
+                hair_on_skin(json!(["#f4d7c3", "#3b2219"])),
+                json!({ "skinColorFill": "linear" })
+            ),
+            vec!["#9b3025", "#b48c50"]
+        );
+    }
+
+    #[test]
+    fn min_contrast_uses_the_closest_color_when_none_passes() {
+        assert_eq!(
+            hair_over(
+                hair_on_skin(json!(["#f4d7c3"])),
+                json!({ "hairColor": ["#f8e0c8", "#ffe8d0"] })
+            ),
+            vec!["#ffe8d0"]
+        );
+    }
+
+    #[test]
+    fn min_contrast_has_no_effect_when_the_reference_has_no_colors() {
+        let mut all = PALETTE;
+        all.sort_unstable();
+
+        for reference in ["background", "unknown"] {
+            let colors =
+                json!({ "hair": { "values": PALETTE, "minContrast": { (reference): 21 } } });
+
+            assert_eq!(hair_over(colors, json!({})), all);
+        }
+    }
+
+    #[test]
+    fn min_contrast_applies_to_a_background_set_by_the_user() {
+        assert_eq!(
+            hair_over(
+                json!({ "hair": { "values": PALETTE, "minContrast": { "background": 4.5 } } }),
+                json!({ "backgroundColor": "#f4d7c3" })
+            ),
+            vec!["#241d22", "#9b3025"]
+        );
+    }
+
+    #[test]
+    fn min_contrast_requires_the_minimum_of_every_reference() {
+        for minimums in [
+            json!({ "skin": 1.4, "shirt": 3 }),
+            json!({ "shirt": 3, "skin": 1.4 }),
+        ] {
+            let colors = json!({
+                "skin": { "values": ["#f4d7c3"] },
+                "shirt": { "values": ["#241d22"] },
+                "hair": { "values": PALETTE, "minContrast": minimums },
+            });
+
+            assert_eq!(hair_over(colors, json!({})), vec!["#b48c50"]);
+        }
+    }
+
+    #[test]
+    fn circular_min_contrast_reports_the_name_that_sorts_first() {
+        let style = Style::from_str(
+            r##"{
+                "canvas": { "width": 100, "height": 100, "elements": [] },
+                "colors": {
+                    "a": { "values": ["#000000"], "minContrast": { "c": 2, "b": 2 } },
+                    "b": { "values": ["#ffffff"], "notEqualTo": ["a"] },
+                    "c": { "values": ["#ffffff"], "notEqualTo": ["a"] }
+                }
+            }"##,
+        )
+        .unwrap();
+        let options = Options::new(json!({ "seed": "circular-min-contrast-test" }));
+        let resolver = Resolver::new(&style, &options);
+
+        // Both: the failed attempt must not leave names on the stack.
+        for (name, expected) in [("a", ["a", "b", "a"]), ("b", ["b", "a", "b"])] {
+            match resolver.color(name) {
+                Err(Error::CircularColorReference(chain)) => {
+                    assert_eq!(chain, expected);
+                }
+                _ => panic!("expected a circular color reference error"),
+            }
+        }
     }
 
     #[test]

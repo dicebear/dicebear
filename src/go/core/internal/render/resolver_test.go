@@ -2,10 +2,12 @@ package render
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"slices"
 	"testing"
 
+	"github.com/dicebear/dicebear-go/v11/internal/errs"
 	"github.com/dicebear/dicebear-go/v11/internal/style"
 )
 
@@ -150,6 +152,115 @@ func TestColorOrderFixedSkipsContrastSorting(t *testing.T) {
 	}
 	if got := mustColor(t, fixed, "background"); !slices.Equal(got, []string{"#111111"}) {
 		t.Errorf("fixed color(background) = %v, want [#111111]", got)
+	}
+}
+
+const minContrastPalette = `["#241d22", "#b48c50", "#f1d792", "#dfb868", "#9b3025"]`
+
+// hairOver returns the colors of "hair" over several seeds, sorted and unique.
+func hairOver(t *testing.T, colors string, options map[string]any) []string {
+	t.Helper()
+
+	var picked []string
+	for i := 0; i < 60; i++ {
+		data := map[string]any{"seed": fmt.Sprintf("min-contrast-%d", i)}
+		for key, value := range options {
+			data[key] = value
+		}
+		raw, err := json.Marshal(data)
+		if err != nil {
+			t.Fatalf("marshal options: %v", err)
+		}
+
+		styleJSON := `{"canvas":{"width":100,"height":100,"elements":[]},"colors":` + colors + `}`
+		picked = append(picked, mustColor(t, makeResolver(t, styleJSON, string(raw)), "hair")...)
+	}
+
+	slices.Sort(picked)
+	return slices.Compact(picked)
+}
+
+func TestMinContrast(t *testing.T) {
+	onSkin := func(skin string) string {
+		return `{"skin":{"values":` + skin + `},"hair":{"values":` + minContrastPalette + `,"minContrast":{"skin":1.4}}}`
+	}
+	hairOnly := func(minContrast string) string {
+		return `{"hair":{"values":` + minContrastPalette + `,"minContrast":` + minContrast + `}}`
+	}
+	all := []string{"#241d22", "#9b3025", "#b48c50", "#dfb868", "#f1d792"}
+
+	cases := []struct {
+		name    string
+		colors  string
+		options map[string]any
+		want    []string
+	}{
+		{
+			"picks among the colors that pass",
+			onSkin(`["#f4d7c3"]`),
+			nil,
+			[]string{"#241d22", "#9b3025", "#b48c50"},
+		},
+		{
+			"compares against every stop of the reference",
+			onSkin(`["#f4d7c3", "#3b2219"]`),
+			map[string]any{"skinColorFill": "linear"},
+			[]string{"#9b3025", "#b48c50"},
+		},
+		{
+			"uses the closest color when none passes",
+			onSkin(`["#f4d7c3"]`),
+			map[string]any{"hairColor": []string{"#f8e0c8", "#ffe8d0"}},
+			[]string{"#ffe8d0"},
+		},
+		{"no effect with an unset background", hairOnly(`{"background":21}`), nil, all},
+		{"no effect with an unknown reference", hairOnly(`{"unknown":21}`), nil, all},
+		{
+			"applies to a background set by the user",
+			hairOnly(`{"background":4.5}`),
+			map[string]any{"backgroundColor": "#f4d7c3"},
+			[]string{"#241d22", "#9b3025"},
+		},
+		{
+			"requires the minimum of every reference",
+			`{"skin":{"values":["#f4d7c3"]},"shirt":{"values":["#241d22"]},"hair":{"values":` +
+				minContrastPalette + `,"minContrast":{"skin":1.4,"shirt":3}}}`,
+			nil,
+			[]string{"#b48c50"},
+		},
+	}
+
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := hairOver(t, c.colors, c.options); !slices.Equal(got, c.want) {
+				t.Errorf("color(hair) = %v, want %v", got, c.want)
+			}
+		})
+	}
+}
+
+func TestCircularMinContrastReportsTheNameThatSortsFirst(t *testing.T) {
+	styleJSON := `{
+		"canvas": { "width": 100, "height": 100, "elements": [] },
+		"colors": {
+			"a": { "values": ["#000000"], "minContrast": { "c": 2, "b": 2 } },
+			"b": { "values": ["#ffffff"], "notEqualTo": ["a"] },
+			"c": { "values": ["#ffffff"], "notEqualTo": ["a"] }
+		}
+	}`
+
+	// Repeated, because Go iterates over a map in random order.
+	for i := 0; i < 50; i++ {
+		r := makeResolver(t, styleJSON, `{"seed":"circular-min-contrast-test"}`)
+
+		// Both: the failed attempt must not leave names on the stack.
+		for _, want := range [][]string{{"a", "b", "a"}, {"b", "a", "b"}} {
+			_, err := r.color(want[0])
+			var circular *errs.CircularColorReferenceError
+			if !errors.As(err, &circular) || !slices.Equal(circular.Chain, want) {
+				t.Fatalf("color(%s) error = %v, want the chain %v", want[0], err, want)
+			}
+		}
 	}
 }
 

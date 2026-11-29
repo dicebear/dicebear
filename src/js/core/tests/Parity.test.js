@@ -193,6 +193,15 @@ describe('Parity / Color', () => {
       );
     });
   }
+
+  for (const entry of colors.filterMinContrast) {
+    it(`filterMinContrast ${entry.id}`, () => {
+      assert.deepEqual(
+        Color.filterMinContrast(entry.candidates, entry.references),
+        entry.result,
+      );
+    });
+  }
 });
 
 describe('Parity / Validation', () => {

@@ -8,8 +8,24 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [11.1.0-rc.1] - 2026-11-29
+
+### Added
+
+- **Core:** `minContrast` on the color groups of a style definition. It maps the
+  names of other color groups to the minimum WCAG 2.1 contrast ratio to keep to
+  them. The color is still picked at random, but only from the colors that reach
+  every minimum, whether they come from the palette or from the user. If none
+  does, the one that comes closest is used. Definitions without the field render
+  the same avatars as before.
+- **Core:** `OptionsDescriptor` reports `minContrast` on color options.
+- **CLI:** `dicebear compare` reports changes to `minContrast`.
+
 ### Changed
 
+- **Core:** Every core requires schema 3.1.0. A style that uses `minContrast`
+  needs core 11.1 in every language: core 11.0 rejects the definition, or
+  ignores the field and renders other colors if schema 3.1 is installed.
 - **JavaScript:** `@dicebear/core/lite` now runs no validator at all. It used to
   skip only the schemas and still checked that every alias points at a base
   component, that no component renders itself and that keyframes are in order. A
@@ -38,8 +54,8 @@ and this project adheres to
   rendering with a `TypeError`. It is now rejected as an unknown component, as
   in the other languages.
 - **Go, Dart:** Validation errors named the schemas by a URI with version
-  `3.0.0-rc.1`, although both cores use the released schema 3.0.0. They now name
-  `3.0.0`.
+  `3.0.0-rc.1`, although both cores used the released schema 3.0.0. They now
+  name the version they require.
 
 ## [11.0.0] - 2026-11-25
 
@@ -895,7 +911,9 @@ See the
 - **BREAKING:** Individual style packages (e.g. `@dicebear/initials`) have been
   removed in favor of `@dicebear/styles`.
 
-[Unreleased]: https://github.com/dicebear/dicebear/compare/v11.0.0...HEAD
+[Unreleased]: https://github.com/dicebear/dicebear/compare/v11.1.0-rc.1...HEAD
+[11.1.0-rc.1]:
+  https://github.com/dicebear/dicebear/compare/v11.0.0...v11.1.0-rc.1
 [11.0.0]: https://github.com/dicebear/dicebear/compare/v11.0.0-rc.4...v11.0.0
 [11.0.0-rc.4]:
   https://github.com/dicebear/dicebear/compare/v11.0.0-rc.3...v11.0.0-rc.4

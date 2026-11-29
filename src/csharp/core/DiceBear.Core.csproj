@@ -19,7 +19,7 @@
 
   <PropertyGroup>
     <PackageId>DiceBear.Core</PackageId>
-    <Version>11.0.0</Version>
+    <Version>11.1.0-rc.1</Version>
     <Authors>Florian Körner</Authors>
     <Description>Unique avatars from dozens of styles. Deterministic, customizable, vector-based.</Description>
     <PackageTags>avatar;identicon;avataaars;bottts;dicebear;svg</PackageTags>
@@ -50,7 +50,7 @@
       The shared draft-07 JSON Schemas (style definition format and avatar
       options), shipped as a pure-data package.
     -->
-    <PackageReference Include="DiceBear.Schema" Version="[3.0.0,4.0.0)" />
+    <PackageReference Include="DiceBear.Schema" Version="[3.1.0-rc.1,4.0.0)" />
     <!--
       Runtime validation against those schemas, matching the validators the
       other ports use.

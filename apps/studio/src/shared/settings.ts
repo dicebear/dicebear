@@ -15,6 +15,15 @@ export function isValidVariantTag(tag: string): boolean {
   return tag.length <= MAX_VARIANT_TAG_LENGTH && VARIANT_TAG_PATTERN.test(tag);
 }
 
+// Schema bounds for a minimum contrast ratio (definition.json). Every pair of
+// colors has a ratio of at least 1, so a minimum has to be above it.
+export const MIN_CONTRAST_ABOVE = 1;
+export const MAX_MIN_CONTRAST = 21;
+
+export function isValidMinContrast(value: unknown): value is number {
+  return typeof value === 'number' && value > MIN_CONTRAST_ABOVE && value <= MAX_MIN_CONTRAST;
+}
+
 function toFiniteNumber(v: unknown): number | null {
   const n = typeof v === 'number' ? v : Number(v);
 

@@ -28,7 +28,8 @@ fn options_descriptor_describes_components_and_colors() {
             },
             "colors": {
                 "fill": { "values": ["#000000"] },
-                "outline": { "values": ["#111111", "#eeeeee"], "contrastTo": "fill", "notEqualTo": ["fill"] }
+                "outline": { "values": ["#111111", "#eeeeee"], "contrastTo": "fill", "notEqualTo": ["fill"] },
+                "brows": { "values": ["#111111", "#eeeeee"], "minContrast": { "fill": 1.4, "outline": 2 } }
             }
         }"##,
     )
@@ -60,6 +61,13 @@ fn options_descriptor_describes_components_and_colors() {
     );
     assert!(descriptor["fillColor"].get("contrastTo").is_none());
     assert!(descriptor["fillColor"].get("notEqualTo").is_none());
+    // A minimum keeps the notation of the definition: `2` does not become `2.0`.
+    assert_eq!(
+        descriptor["browsColor"],
+        json!({ "type": "color", "list": true, "minContrast": { "fill": 1.4, "outline": 2 } })
+    );
+    assert!(descriptor["fillColor"].get("minContrast").is_none());
+    assert!(descriptor["backgroundColor"].get("minContrast").is_none());
 }
 
 #[test]

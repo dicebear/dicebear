@@ -45,6 +45,10 @@ class OptionsDescriptorTest extends TestCase
                     'contrastTo' => 'skin',
                     'notEqualTo' => ['skin'],
                 ],
+                'brows' => [
+                    'values' => ['#111111', '#eeeeee'],
+                    'minContrast' => ['skin' => 1.4, 'hair' => 2],
+                ],
             ],
         ]);
     }
@@ -153,6 +157,19 @@ class OptionsDescriptorTest extends TestCase
             'notEqualTo' => ['skin'],
         ], $schema['outlineColor']);
         $this->assertArrayNotHasKey('notEqualTo', $schema['skinColor']);
+    }
+
+    public function testExposesMinContrastOnColorFields(): void
+    {
+        $schema = (new OptionsDescriptor(self::fullStyle()))->toJSON();
+
+        $this->assertSame([
+            'type' => 'color',
+            'list' => true,
+            'minContrast' => ['skin' => 1.4, 'hair' => 2],
+        ], $schema['browsColor']);
+        $this->assertArrayNotHasKey('minContrast', $schema['skinColor']);
+        $this->assertArrayNotHasKey('minContrast', $schema['backgroundColor']);
     }
 
     // caching

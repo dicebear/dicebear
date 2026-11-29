@@ -85,6 +85,20 @@ const contrastedBy = computed(() =>
     : [],
 );
 
+// The minimums of the selected color, and the colors that keep one to it.
+const minContrast = computed(() =>
+  Object.entries(color.value?.minContrast ?? {})
+    .filter(([name]) => entries.colors.value.some((c) => c.name === name))
+    .map(([name, ratio]) => ({ name, ratio })),
+);
+const minContrastBy = computed(() =>
+  color.value
+    ? entries.colors.value
+        .filter((c) => Object.hasOwn(c.minContrast, color.value!.name))
+        .map((c) => c.name)
+    : [],
+);
+
 const general = computed(() =>
   selected.value?.kind === 'general' ? selected.value.id : undefined,
 );
@@ -152,6 +166,8 @@ function reset() {
           :has-order="color.hasOrder"
           :contrast-to="color.contrastTo"
           :contrasted-by="contrastedBy"
+          :min-contrast="minContrast"
+          :min-contrast-by="minContrastBy"
         />
 
         <div v-else-if="general === 'canvas'" class="pg-inspector-stack">

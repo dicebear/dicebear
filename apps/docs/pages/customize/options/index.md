@@ -86,5 +86,10 @@ With `{color}ColorOrder: 'fixed'`, the colors keep the order they are given in,
 from `{color}Color` or from the style's palette. Solid fills use the first
 color. Gradient fills use the colors as stops from first to last, with as many
 stops as colors unless you set `{color}ColorFillStops`. The style's `contrastTo`
-constraint is skipped, but `notEqualTo` still applies, so the result can still
-depend on the seed through the referenced color groups.
+constraint is skipped, but `notEqualTo` and `minContrast` still apply, so the
+result can still depend on the seed through the referenced color groups.
+
+A style can keep a minimum contrast between two color groups (`minContrast`).
+The rule also applies to the colors you pass: those with too little contrast are
+left out. If none has enough, the one that comes closest is used, so a single
+color is always used.

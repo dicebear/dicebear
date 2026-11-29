@@ -13,8 +13,8 @@ Every DiceBear avatar style is a JSON file that follows the
 everything needed to generate an avatar: the canvas size, the SVG elements, the
 components that can be randomized, the color palettes, and optional animations.
 The definition is purely declarative, and the rendering logic lives in the
-DiceBear Core. This page documents schema version 3.0.0, the version DiceBear 11
-uses. For a guided example, see
+DiceBear Core. This page documents schema version 3.1.0, the version DiceBear
+11.1 uses. For a guided example, see
 [Create an avatar style from scratch](/create-styles/from-scratch/).
 
 ## Top-level structure
@@ -561,16 +561,21 @@ Named color palettes. The PRNG picks a color from the palette based on the seed.
     "hair": {
       "values": ["#2c1b18", "#b58143", "#d6b370", "#724133"],
       "notEqualTo": ["skin"]
+    },
+    "beard": {
+      "values": ["#2c1b18", "#b58143", "#d6b370", "#724133"],
+      "minContrast": { "skin": 1.4 }
     }
   }
 }
 ```
 
-| Property     | Type     | Description                                                                                                                                                                       |
-| ------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `values`     | string[] | **Required.** Hex colors in `#RGB`, `#RGBA`, `#RRGGBB`, or `#RRGGBBAA` form (1 to 128 entries). With `*ColorOrder: 'fixed'` and no user colors, the palette is used in this order |
-| `contrastTo` | string   | Optional. Pick the color with highest contrast to this group's selection                                                                                                          |
-| `notEqualTo` | string[] | Optional. Filter out colors already picked by these groups (up to 64 refs)                                                                                                        |
+| Property      | Type     | Description                                                                                                                                                                       |
+| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `values`      | string[] | **Required.** Hex colors in `#RGB`, `#RGBA`, `#RRGGBB`, or `#RRGGBBAA` form (1 to 128 entries). With `*ColorOrder: 'fixed'` and no user colors, the palette is used in this order |
+| `contrastTo`  | string   | Optional. Pick the color with highest contrast to this group's selection                                                                                                          |
+| `notEqualTo`  | string[] | Optional. Filter out colors already picked by these groups (up to 64 refs)                                                                                                        |
+| `minContrast` | object   | Optional. Minimum contrast ratio to keep to these groups, more than 1 and up to 21 (up to 64 refs)                                                                                |
 
 A definition may declare up to 512 color groups.
 
@@ -586,6 +591,32 @@ useful for ensuring text readability.
 referenced color groups. This prevents adjacent parts from having the same
 color. Comparison is done on the RGB hex (alpha stripped). If the filter would
 leave the candidate list empty, the renderer falls back to the unfiltered list.
+
+**`minContrast`** keeps the random selection, but only among the colors that
+have enough contrast. The keys are the names of other color groups, the values
+the minimum
+[WCAG 2.1 contrast ratio](https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio) to
+each of them:
+
+- With several groups, a color has to reach all of the minimums. Every further
+  group leaves fewer colors.
+- If no color reaches all of them, the one that comes closest is used. The
+  weakest group decides: a high contrast to one group does not make up for a low
+  contrast to another.
+- The rule also applies to colors the user passes. A single color is always
+  used.
+- If the referenced group is a gradient, every stop counts. A gradient in this
+  group gets shorter if fewer colors than stops are left.
+- `background` only counts if it has a color. An unknown group has no effect.
+- `notEqualTo` is applied first. Together with `contrastTo`, the color with the
+  highest contrast among those that reach the minimum is picked.
+
+A ratio of 1.4 keeps most hair colors apart from the skin. Readable text needs
+4.5. The contrast ratio only compares lightness, so it does not separate two
+hues of the same lightness.
+
+A definition that uses `minContrast` needs DiceBear 11.1 in every language.
+Older versions reject it, or ignore the field and pick other colors.
 
 The schema does not detect cycles (`a` ⇄ `b` constraints). Renderers throw at
 render time when they run into one.
@@ -688,6 +719,6 @@ your style definition so editors like VS Code provide autocomplete and inline
 validation:
 
 ```http
-https://cdn.hopjs.net/npm/@dicebear/schema@3.0.0/dist/definition.min.json
-https://cdn.hopjs.net/npm/@dicebear/schema@3.0.0/dist/options.min.json
+https://cdn.hopjs.net/npm/@dicebear/schema@3.1.0/dist/definition.min.json
+https://cdn.hopjs.net/npm/@dicebear/schema@3.1.0/dist/options.min.json
 ```

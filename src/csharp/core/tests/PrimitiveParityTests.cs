@@ -189,6 +189,18 @@ public class PrimitiveParityTests
 
             Assert.Equal(Strings(testCase["result"]), actual);
         }
+
+        foreach (var testCase in Cases(fixture["filterMinContrast"]!))
+        {
+            var references = Cases(testCase["references"]!)
+                .Select(reference => (Text(reference, "color"), Value<double>(reference, "ratio")))
+                .ToList();
+            var actual = Color.FilterMinContrast(Strings(testCase["candidates"]), references);
+
+            Assert.True(
+                Strings(testCase["result"]).SequenceEqual(actual),
+                $"filterMinContrast {Text(testCase, "id")}: got {string.Join(" ", actual)}");
+        }
     }
 
     /// <summary>

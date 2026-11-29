@@ -1,6 +1,6 @@
 [package]
 name = "dicebear-core"
-version = "11.0.0"
+version = "11.1.0-rc.1"
 edition = "2021"
 # The oldest compiler the crate builds with, checked against a fresh lockfile.
 # The ICU crates behind `jsonschema` set the floor, the crate itself only
@@ -31,4 +31,4 @@ indexmap = { version = "2", features = ["serde"] }
 # Runtime validation of style definitions and options against the shared
 # draft-07 schemas, which ship as the pure-data `dicebear-schema` crate.
 jsonschema = "0.46"
-dicebear-schema = "3.0.0"
+dicebear-schema = "3.1.0-rc.1"

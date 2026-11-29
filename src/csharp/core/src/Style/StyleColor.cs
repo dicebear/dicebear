@@ -20,6 +20,7 @@ namespace DiceBear.Internal
 
         private IReadOnlyList<string>? _values;
         private IReadOnlyList<string>? _notEqualTo;
+        private IReadOnlyList<KeyValuePair<string, double>>? _minContrast;
 
         internal StyleColor(JsonObject data) => _data = data;
 
@@ -40,6 +41,46 @@ namespace DiceBear.Internal
         /// defined.
         /// </summary>
         internal string? ContrastTo() => JsonRead.Str(_data, "contrastTo");
+
+        /// <summary>
+        /// Returns the names of other colors with the minimum contrast ratio to
+        /// keep to them, or an empty list when the field is unset. The names
+        /// are sorted, so the order of the keys in the definition has no effect.
+        /// </summary>
+        internal IReadOnlyList<KeyValuePair<string, double>> MinContrast() =>
+            _minContrast ??= ReadMinContrast();
+
+        /// <summary>
+        /// Returns a copy of the field as the definition writes it, or
+        /// <see langword="null"/> when it is unset.
+        /// </summary>
+        internal JsonObject? MinContrastNode() =>
+            JsonRead.Obj(_data, "minContrast")?.DeepClone().AsObject();
+
+        private IReadOnlyList<KeyValuePair<string, double>> ReadMinContrast()
+        {
+            var minimums = new List<KeyValuePair<string, double>>();
+            var node = JsonRead.Obj(_data, "minContrast");
+
+            if (node is null)
+            {
+                return minimums;
+            }
+
+            foreach (var entry in node)
+            {
+                var ratio = JsonRead.Num(entry.Value);
+
+                if (ratio is not null)
+                {
+                    minimums.Add(new KeyValuePair<string, double>(entry.Key, ratio.Value));
+                }
+            }
+
+            minimums.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
+
+            return minimums;
+        }
 
         private IReadOnlyList<string> Strings(string key)
         {

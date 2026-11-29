@@ -263,6 +263,9 @@ circular color-reference chains, the `OptionsDescriptor` field map, and full
 covers seed, size, transforms, gradients, `title` escaping, and
 component-variant overrides.
 
+The other styles in that folder are synthetic and defined in `generate.mjs`.
+`contrast` pins the `minContrast` rule between color groups.
+
 `ill-formed-text.json` pins that every port replaces ill-formed text in `seed`
 and `title` with U+FFFD before using them (see
 [Ill-formed text](https://www.dicebear.com/create-styles/implement-dicebear-core/#ill-formed-text)

@@ -296,6 +296,24 @@ example above, `hair` will never be the same color as `skin`.
 referenced color group. This is useful for ensuring text is readable against a
 background.
 
+**`minContrast`** keeps the random pick, but leaves out the colors that are too
+close in lightness to another color group. In this example, hair in `#724133` is
+never picked for skin in `#614335`:
+
+```json
+{
+  "hair": {
+    "values": ["#2c1b18", "#b58143", "#d6b370", "#724133"],
+    "minContrast": { "skin": 1.4 }
+  }
+}
+```
+
+The number is a contrast ratio, more than 1 and up to 21. If no color reaches
+it, the one that comes closest is used. See
+[Color constraints](/create-styles/definition-schema/#color-constraints) for
+gradients and several groups. A style with this rule needs DiceBear 11.1.
+
 ## Animations
 
 An element or a component reference can carry `animations`. This one lets the
@@ -377,7 +395,7 @@ autocomplete and validate your definition file:
 
 ```json
 {
-  "$schema": "https://cdn.hopjs.net/npm/@dicebear/schema@3.0.0/dist/definition.min.json",
+  "$schema": "https://cdn.hopjs.net/npm/@dicebear/schema@3.1.0/dist/definition.min.json",
   "canvas": { ... }
 }
 ```

@@ -104,6 +104,14 @@ impl<'a> OptionsDescriptor<'a> {
                 field.insert("notEqualTo".into(), json!(not_equal_to));
             }
 
+            if let Some(min_contrast) = colors
+                .get(&name)
+                .map(|c| c.min_contrast())
+                .filter(|minimums| !minimums.is_empty())
+            {
+                field.insert("minContrast".into(), json!(min_contrast));
+            }
+
             result.insert(format!("{name}Color"), Value::Object(field));
             result.insert(
                 format!("{name}ColorFill"),

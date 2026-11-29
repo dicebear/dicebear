@@ -1,6 +1,6 @@
 {
   "name": "@dicebear/core",
-  "version": "11.0.0",
+  "version": "11.1.0-rc.1",
   "description": "Unique avatars from dozens of styles — deterministic, customizable, vector-based.",
   "keywords": [
     "avatar",
@@ -49,7 +49,7 @@
     "test": "node --test"
   },
   "devDependencies": {
-    "@dicebear/schema": "^3.0.0",
+    "@dicebear/schema": "^3.1.0-rc.1",
     "@exodus/schemasafe": "^1.3.0",
     "@tsconfig/recommended": "^1.0.13",
     "del-cli": "^7.0.0",

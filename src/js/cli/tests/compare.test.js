@@ -160,6 +160,54 @@ describe('diffDefinition', () => {
     ]);
   });
 
+  it('reports a minContrast that was added, changed or removed', () => {
+    const withMinContrast = (minContrast) => {
+      const definition = baseDefinition();
+
+      if (minContrast) {
+        definition.colors.skin.minContrast = minContrast;
+      }
+
+      return new Style(definition);
+    };
+    const details = (from, to) =>
+      diffDefinition(withMinContrast(from), withMinContrast(to));
+    const change = (detail) => [
+      { scope: 'color', kind: 'changed', name: 'skin', detail },
+    ];
+
+    assert.deepEqual(
+      details(undefined, { eye: 1.4 }),
+      change('minContrast unset -> {"eye":1.4}'),
+    );
+    assert.deepEqual(
+      details({ eye: 1.4 }, { eye: 2 }),
+      change('minContrast {"eye":1.4} -> {"eye":2}'),
+    );
+    assert.deepEqual(
+      details({ eye: 1.4 }, { background: 1.4 }),
+      change('minContrast {"eye":1.4} -> {"background":1.4}'),
+    );
+    assert.deepEqual(
+      details({ eye: 1.4 }, undefined),
+      change('minContrast {"eye":1.4} -> unset'),
+    );
+  });
+
+  it('ignores the order of the minContrast keys', () => {
+    const changes = diff((after) => {
+      after.colors.skin.minContrast = { eye: 1.4, background: 2 };
+    });
+    const before = baseDefinition();
+    const after = baseDefinition();
+
+    before.colors.skin.minContrast = { eye: 1.4, background: 2 };
+    after.colors.skin.minContrast = { background: 2, eye: 1.4 };
+
+    assert.equal(changes.length, 1);
+    assert.deepEqual(diffDefinition(new Style(before), new Style(after)), []);
+  });
+
   it('reports canvas, meta and animation changes', () => {
     const changes = diff((after) => {
       after.canvas.width = 120;

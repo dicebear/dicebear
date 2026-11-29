@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 
 class Color:
     """Color helpers used by the renderer and option resolver."""
@@ -58,8 +60,7 @@ class Color:
         ref_lum = Color.luminance(ref_color)
 
         def ratio(color: str) -> float:
-            lum = Color.luminance(color)
-            return (max(lum, ref_lum) + 0.05) / (min(lum, ref_lum) + 0.05)
+            return _contrast_ratio(Color.luminance(color), ref_lum)
 
         # Stable sort by descending ratio, matching the reference's comparator:
         # equal ratios keep their original (already code-point-sorted) order.
@@ -78,6 +79,47 @@ class Color:
         ]
 
         return filtered if len(filtered) > 0 else candidates
+
+    @staticmethod
+    def filter_min_contrast(
+        candidates: list[str], references: list[tuple[str, float]]
+    ) -> list[str]:
+        """Return the candidates that reach the minimum contrast to every reference.
+
+        ``references`` holds pairs of a color and its minimum contrast ratio. The
+        candidates keep their order.
+
+        When no candidate reaches every minimum, each one is rated by the
+        reference it misses by the most (the lowest contrast relative to the
+        required minimum), and the candidates with the best rating are returned.
+        """
+        refs = [(Color.luminance(color), ratio) for color, ratio in references]
+
+        passing: list[str] = []
+        closest: list[str] = []
+        best = 0.0
+
+        for color in candidates:
+            luminance = Color.luminance(color)
+            passes = True
+            score = math.inf
+
+            for ref_luminance, ratio in refs:
+                contrast = _contrast_ratio(luminance, ref_luminance)
+
+                passes = passes and contrast >= ratio
+                score = min(score, contrast / ratio)
+
+            if passes:
+                passing.append(color)
+
+            if score > best:
+                best = score
+                closest = [color]
+            elif score == best:
+                closest.append(color)
+
+        return passing if len(passing) > 0 else closest
 
 
 # Linear-light value for every 8-bit sRGB channel value, precomputed from
@@ -344,6 +386,11 @@ _LINEARIZED = (
     0.9911020971138298,
     1.0,
 )
+
+
+def _contrast_ratio(a: float, b: float) -> float:
+    """WCAG 2.1 contrast ratio between two relative luminances, from 1 to 21."""
+    return (max(a, b) + 0.05) / (min(a, b) + 0.05)
 
 
 def _linearize(channel: int) -> float:

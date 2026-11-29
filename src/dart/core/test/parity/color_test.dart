@@ -105,6 +105,23 @@ void main() {
           );
         }
       });
+
+      test('filterMinContrast', () {
+        for (final e in cases('filterMinContrast')) {
+          final candidates = (e['candidates'] as List<Object?>).cast<String>();
+          final references = [
+            for (final ref in (e['references'] as List<Object?>)
+                .cast<Map<String, Object?>>())
+              (color: ref['color'] as String, ratio: ref['ratio'] as num),
+          ];
+
+          expect(
+            Color.filterMinContrast(candidates, references),
+            (e['result'] as List<Object?>).cast<String>(),
+            reason: 'filterMinContrast ${e['id']}',
+          );
+        }
+      });
     },
   );
 }

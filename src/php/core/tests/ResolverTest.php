@@ -683,6 +683,122 @@ class ResolverTest extends TestCase
         }
     }
 
+    private const PALETTE = ['#241d22', '#b48c50', '#f1d792', '#dfb868', '#9b3025'];
+
+    /**
+     * Colors of `hair` over several seeds, as a sorted list of unique values.
+     *
+     * @param array<string, mixed> $colors
+     * @param array<string, mixed> $options
+     *
+     * @return list<string>
+     */
+    private static function hairOver(array $colors, array $options = []): array
+    {
+        $style = new Style([
+            'canvas' => ['width' => 100, 'height' => 100, 'elements' => []],
+            'colors' => $colors,
+        ]);
+        $picked = [];
+
+        for ($i = 0; $i < 60; $i++) {
+            $resolver = self::makeResolver($style, ['seed' => "min-contrast-$i", ...$options]);
+            array_push($picked, ...$resolver->color('hair'));
+        }
+
+        $picked = array_values(array_unique($picked));
+        sort($picked);
+
+        return $picked;
+    }
+
+    public function testMinContrastPicksAmongTheColorsThatPass(): void
+    {
+        $picked = self::hairOver([
+            'skin' => ['values' => ['#f4d7c3']],
+            'hair' => ['values' => self::PALETTE, 'minContrast' => ['skin' => 1.4]],
+        ]);
+
+        $this->assertSame(['#241d22', '#9b3025', '#b48c50'], $picked);
+    }
+
+    public function testMinContrastComparesAgainstEveryStopOfTheReference(): void
+    {
+        $picked = self::hairOver([
+            'skin' => ['values' => ['#f4d7c3', '#3b2219']],
+            'hair' => ['values' => self::PALETTE, 'minContrast' => ['skin' => 1.4]],
+        ], ['skinColorFill' => 'linear']);
+
+        $this->assertSame(['#9b3025', '#b48c50'], $picked);
+    }
+
+    public function testMinContrastUsesTheClosestColorWhenNonePasses(): void
+    {
+        $picked = self::hairOver([
+            'skin' => ['values' => ['#f4d7c3']],
+            'hair' => ['values' => self::PALETTE, 'minContrast' => ['skin' => 1.4]],
+        ], ['hairColor' => ['#f8e0c8', '#ffe8d0']]);
+
+        $this->assertSame(['#ffe8d0'], $picked);
+    }
+
+    public function testMinContrastHasNoEffectWhenTheReferenceHasNoColors(): void
+    {
+        foreach (['background', 'unknown'] as $ref) {
+            $picked = self::hairOver(['hair' => ['values' => self::PALETTE, 'minContrast' => [$ref => 21]]]);
+            $expected = self::PALETTE;
+            sort($expected);
+
+            $this->assertSame($expected, $picked);
+        }
+    }
+
+    public function testMinContrastAppliesToABackgroundSetByTheUser(): void
+    {
+        $picked = self::hairOver(
+            ['hair' => ['values' => self::PALETTE, 'minContrast' => ['background' => 4.5]]],
+            ['backgroundColor' => '#f4d7c3'],
+        );
+
+        $this->assertSame(['#241d22', '#9b3025'], $picked);
+    }
+
+    public function testMinContrastRequiresTheMinimumOfEveryReference(): void
+    {
+        foreach ([['skin' => 1.4, 'shirt' => 3], ['shirt' => 3, 'skin' => 1.4]] as $minContrast) {
+            $picked = self::hairOver([
+                'skin' => ['values' => ['#f4d7c3']],
+                'shirt' => ['values' => ['#241d22']],
+                'hair' => ['values' => self::PALETTE, 'minContrast' => $minContrast],
+            ]);
+
+            $this->assertSame(['#b48c50'], $picked);
+        }
+    }
+
+    public function testCircularMinContrastThrowsForTheNameThatSortsFirst(): void
+    {
+        $style = new Style([
+            'canvas' => ['width' => 100, 'height' => 100, 'elements' => []],
+            'colors' => [
+                'a' => ['values' => ['#000000'], 'minContrast' => ['c' => 2, 'b' => 2]],
+                'b' => ['values' => ['#ffffff'], 'notEqualTo' => ['a']],
+                'c' => ['values' => ['#ffffff'], 'notEqualTo' => ['a']],
+            ],
+        ]);
+        $resolver = self::makeResolver($style, ['seed' => 'circular-min-contrast-test']);
+
+        // Both: the failed attempt must not leave names on the stack.
+        foreach (['a' => ['a', 'b', 'a'], 'b' => ['b', 'a', 'b']] as $name => $chain) {
+            try {
+                $resolver->color($name);
+                $this->fail('Expected error');
+            } catch (CircularColorReferenceError $e) {
+                $this->assertSame($chain, $e->chain);
+            }
+        }
+    }
+
     public function testCircularNotEqualToThrows(): void
     {
         $style = new Style([

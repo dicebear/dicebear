@@ -78,7 +78,11 @@ def _full() -> dict[str, Any]:
         },
         "colors": {
             "skin": {"values": ["#f0c8a0", "#d4a574", "#8d5524"]},
-            "hair": {"values": ["#2c1b18", "#b55239"], "notEqualTo": ["skin"]},
+            "hair": {
+                "values": ["#2c1b18", "#b55239"],
+                "notEqualTo": ["skin"],
+                "minContrast": {"skin": 1.4},
+            },
             "background": {"values": ["#ffffff", "#000000"], "contrastTo": "skin"},
         },
     }
@@ -301,6 +305,12 @@ def test_color_values() -> None:
 def test_color_not_equal_to() -> None:
     hair = Style(_full()).colors()["hair"]
     assert hair.not_equal_to() == ["skin"]
+
+
+def test_color_min_contrast() -> None:
+    colors = Style(_full()).colors()
+    assert colors["hair"].min_contrast() == {"skin": 1.4}
+    assert colors["skin"].min_contrast() == {}
 
 
 def test_color_contrast_to() -> None:

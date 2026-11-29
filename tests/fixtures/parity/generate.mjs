@@ -315,6 +315,80 @@ styles.coexist = {
 };
 writeJson(join('styles', 'coexist.json'), styles.coexist);
 
+// A synthetic style for the `minContrast` rule. Each group pins one case next to
+// the others, so that one avatar covers all of them. The names are part of the
+// PRNG keys, and `skin` and `shirt` are the references most groups share:
+//
+// - `hair`: random pick among the colors that pass
+// - `cap`: two references, listed in an order that is not the sorted one
+// - `wig`: `background`, which has no color unless the user sets one
+// - `hat`: a group that does not exist
+// - `brows`: together with `notEqualTo`
+// - `lashes`: `notEqualTo` leaves one color, which does not pass
+// - `ink`: together with `contrastTo`, the highest contrast does not pass
+// - `pen`: `contrastTo` and `minContrast` to the same group
+// - `top`: a chain over `middle` to `base`
+// - `rim`: no color passes, the weakest reference decides
+// - `seam`: a minimum written as an integer, which the descriptor has to keep
+const contrastPalette = ['#241d22', '#b48c50', '#f1d792', '#dfb868', '#9b3025'];
+const contrastColors = {
+  skin: { values: ['#f4d7c3'] },
+  shirt: { values: ['#241d22'] },
+  scarf: { values: ['#9b3025'] },
+  panel: { values: ['#606060'] },
+  hair: { values: contrastPalette, minContrast: { skin: 1.4 } },
+  cap: { values: contrastPalette, minContrast: { skin: 1.4, shirt: 3 } },
+  wig: { values: contrastPalette, minContrast: { background: 4.5 } },
+  hat: { values: contrastPalette, minContrast: { nothing: 4.5 } },
+  brows: {
+    values: contrastPalette,
+    notEqualTo: ['scarf'],
+    minContrast: { skin: 4 },
+  },
+  lashes: {
+    values: ['#241d22', '#f1d792'],
+    notEqualTo: ['shirt'],
+    minContrast: { skin: 4 },
+  },
+  ink: {
+    values: ['#ffffff', '#202020', '#111111'],
+    contrastTo: 'panel',
+    minContrast: { skin: 3 },
+  },
+  pen: {
+    values: ['#ffffff', '#202020', '#000000'],
+    contrastTo: 'skin',
+    minContrast: { skin: 3 },
+  },
+  base: { values: ['#ffffff', '#f0f0f0'] },
+  middle: { values: ['#eeeeee', '#777777'], minContrast: { base: 3 } },
+  top: { values: ['#808080', '#101010'], minContrast: { middle: 3 } },
+  rim: {
+    values: ['#333333', '#777777', '#cccccc'],
+    minContrast: { skin: 10, shirt: 10 },
+  },
+  seam: { values: contrastPalette, minContrast: { skin: 2 } },
+};
+
+styles.contrast = {
+  canvas: {
+    width: 100,
+    height: 100,
+    elements: Object.keys(contrastColors).map((name, i) => ({
+      type: 'element',
+      name: 'rect',
+      attributes: {
+        y: `${i * 5}`,
+        width: '100',
+        height: '5',
+        fill: { type: 'color', name },
+      },
+    })),
+  },
+  colors: contrastColors,
+};
+writeJson(join('styles', 'contrast.json'), styles.contrast);
+
 // A synthetic style with declarative animations, pinning the renderer's CSS
 // generation for every port: canonical wrapper order across all six tracks,
 // endpoint padding, per-keyframe easings against a block default, keyframe
@@ -941,6 +1015,89 @@ const filterNotEqualToCases = [
   { candidates: ['#ff0000'], excluded: [] },
 ];
 
+// The contrast ratio of #767676 on white and the next double above it, so that
+// a port that compares with `>` or with a tolerance fails.
+const grayOnWhite = 4.542224959605253;
+const aboveGrayOnWhite = 4.542224959605254;
+
+const filterMinContrastCases = [
+  {
+    id: 'keeps-order-and-duplicates',
+    candidates: ['#ffffff', '#111111', '#eeeeee', '#111111', '#222222'],
+    references: [{ color: '#ffffff', ratio: 3 }],
+  },
+  {
+    id: 'exactly-on-the-minimum',
+    candidates: ['#767676', '#808080', '#000000'],
+    references: [{ color: '#ffffff', ratio: grayOnWhite }],
+  },
+  {
+    id: 'one-double-below-the-minimum',
+    candidates: ['#767676', '#757575', '#000000'],
+    references: [{ color: '#ffffff', ratio: aboveGrayOnWhite }],
+  },
+  {
+    id: 'black-on-white-reaches-21',
+    candidates: ['#808080', '#000000'],
+    references: [{ color: '#ffffff', ratio: 21 }],
+  },
+  {
+    id: 'all-references-have-to-pass',
+    candidates: ['#000000', '#808080', '#ffffff'],
+    references: [
+      { color: '#ffffff', ratio: 3 },
+      { color: '#000000', ratio: 3 },
+    ],
+  },
+  // The alpha channel is ignored, like in the other color functions.
+  {
+    id: 'alpha',
+    candidates: ['#00000000', '#ffffffff'],
+    references: [{ color: '#ffffff80', ratio: 3 }],
+  },
+  // The result keeps the notation of the candidates.
+  {
+    id: 'short-forms',
+    candidates: ['fff', '#000', 'abc'],
+    references: [{ color: 'FFF', ratio: 3 }],
+  },
+  {
+    id: 'none-passes',
+    candidates: ['#dddddd', '#bbbbbb', '#eeeeee'],
+    references: [{ color: '#ffffff', ratio: 3 }],
+  },
+  {
+    id: 'none-passes-tie',
+    candidates: ['#bbbbbb', '#dddddd', 'bbbbbb'],
+    references: [{ color: '#ffffff', ratio: 3 }],
+  },
+  // #333333 meets the minimum to white, #777777 meets neither. The weakest
+  // reference decides, so #777777 is used.
+  {
+    id: 'none-passes-weakest-reference',
+    candidates: ['#333333', '#777777', '#cccccc'],
+    references: [
+      { color: '#ffffff', ratio: 10 },
+      { color: '#000000', ratio: 10 },
+    ],
+  },
+  // A contrast counts relative to the minimum it has to reach.
+  {
+    id: 'none-passes-weighed-by-minimum',
+    candidates: ['#606060', '#999999'],
+    references: [
+      { color: '#ffffff', ratio: 2 },
+      { color: '#000000', ratio: 14 },
+    ],
+  },
+  { id: 'no-references', candidates: ['#ff0000', '#00ff00'], references: [] },
+  {
+    id: 'no-candidates',
+    candidates: [],
+    references: [{ color: '#ffffff', ratio: 3 }],
+  },
+];
+
 writeJson('colors.json', {
   toHex: hexInputs.map((input) => ({ input, result: Color.toHex(input) })),
   toRgbHex: hexInputs.map((input) => ({
@@ -959,6 +1116,10 @@ writeJson('colors.json', {
   filterNotEqualTo: filterNotEqualToCases.map((c) => ({
     ...c,
     result: Color.filterNotEqualTo(c.candidates, c.excluded),
+  })),
+  filterMinContrast: filterMinContrastCases.map((c) => ({
+    ...c,
+    result: Color.filterMinContrast(c.candidates, c.references),
   })),
 });
 
@@ -1045,6 +1206,23 @@ function animatedStyle(animations) {
       elements: [{ type: 'element', name: 'g', animations }],
     },
   };
+}
+
+// A style with a color group `hair` that carries the given `minContrast`.
+function minContrastStyle(minContrast) {
+  return {
+    canvas: { width: 100, height: 100, elements: [] },
+    colors: {
+      skin: { values: ['#f4d7c3'] },
+      hair: { values: ['#000000'], minContrast },
+    },
+  };
+}
+
+function minContrastReferences(count) {
+  return Object.fromEntries(
+    Array.from({ length: count }, (_, i) => [`color${i}`, 2]),
+  );
 }
 
 const styleValidationCases = [
@@ -1453,6 +1631,57 @@ const styleValidationCases = [
       attributes: {},
     }),
   },
+  { id: 'min-contrast-unset', definition: minContrastStyle(undefined) },
+  { id: 'min-contrast', definition: minContrastStyle({ skin: 1.4 }) },
+  {
+    id: 'min-contrast-just-above-one',
+    definition: minContrastStyle({ skin: 1.0001 }),
+  },
+  { id: 'min-contrast-integer', definition: minContrastStyle({ skin: 2 }) },
+  { id: 'min-contrast-highest', definition: minContrastStyle({ skin: 21 }) },
+  {
+    id: 'min-contrast-two-references',
+    definition: minContrastStyle({ skin: 1.4, background: 3 }),
+  },
+  {
+    id: 'min-contrast-unknown-color',
+    definition: minContrastStyle({ nothing: 2 }),
+  },
+  {
+    id: 'min-contrast-64-references',
+    definition: minContrastStyle(minContrastReferences(64)),
+  },
+  { id: 'min-contrast-empty', definition: minContrastStyle({}) },
+  { id: 'min-contrast-one', definition: minContrastStyle({ skin: 1 }) },
+  { id: 'min-contrast-zero', definition: minContrastStyle({ skin: 0 }) },
+  { id: 'min-contrast-negative', definition: minContrastStyle({ skin: -2 }) },
+  {
+    id: 'min-contrast-above-highest',
+    definition: minContrastStyle({ skin: 21.1 }),
+  },
+  {
+    id: 'min-contrast-string-ratio',
+    definition: minContrastStyle({ skin: '1.4' }),
+  },
+  {
+    id: 'min-contrast-null-ratio',
+    definition: minContrastStyle({ skin: null }),
+  },
+  { id: 'min-contrast-null', definition: minContrastStyle(null) },
+  { id: 'min-contrast-array', definition: minContrastStyle(['skin']) },
+  { id: 'min-contrast-number', definition: minContrastStyle(1.4) },
+  {
+    id: 'min-contrast-uppercase-name',
+    definition: minContrastStyle({ Skin: 2 }),
+  },
+  {
+    id: 'min-contrast-trailing-newline-name',
+    definition: minContrastStyle({ 'skin\n': 2 }),
+  },
+  {
+    id: 'min-contrast-65-references',
+    definition: minContrastStyle(minContrastReferences(65)),
+  },
 ];
 
 const optionsValidationCases = [
@@ -1583,6 +1812,41 @@ const circularColorCases = [
       a: { values: ['#000000'], contrastTo: 'b' },
       b: { values: ['#ffffff'], contrastTo: 'c' },
       c: { values: ['#ff0000'], contrastTo: 'a' },
+    }),
+  },
+  {
+    id: 'min-contrast-self-reference',
+    style: circularStyle({ a: { values: ['#000000'], minContrast: { a: 2 } } }),
+  },
+  {
+    id: 'min-contrast-two-color-cycle',
+    style: circularStyle({
+      a: { values: ['#000000'], minContrast: { b: 2 } },
+      b: { values: ['#ffffff'], minContrast: { a: 2 } },
+    }),
+  },
+  {
+    id: 'min-contrast-with-not-equal-to',
+    style: circularStyle({
+      a: { values: ['#000000'], minContrast: { b: 2 } },
+      b: { values: ['#ffffff'], notEqualTo: ['a'] },
+    }),
+  },
+  {
+    id: 'min-contrast-with-contrast-to',
+    style: circularStyle({
+      a: { values: ['#000000'], minContrast: { b: 2 } },
+      b: { values: ['#ffffff'], contrastTo: 'a' },
+    }),
+  },
+  // Two cycles in one group: the names resolve in sorted order, so every port
+  // reports the one over `b`, although `c` comes first in the object.
+  {
+    id: 'min-contrast-two-cycles',
+    style: circularStyle({
+      a: { values: ['#000000'], minContrast: { c: 2, b: 2 } },
+      b: { values: ['#ffffff'], notEqualTo: ['a'] },
+      c: { values: ['#ffffff'], notEqualTo: ['a'] },
     }),
   },
 ];
@@ -1982,6 +2246,100 @@ const avatarFixtures = {
     { id: 'legacy-on', options: { seed: 'parity-1', tags: 'animation' } },
     { id: 'declarative-on', options: { seed: 'parity-1', animation: true } },
     { id: 'both-on', options: { seed: 'parity-1', animation: true, tags: 'animation' } },
+  ]),
+  contrast: avatarCases([
+    // Several seeds, because the filter keeps the shuffled order: a port that
+    // filters first and shuffles then would pick other colors.
+    ...Array.from({ length: 12 }, (_, i) => ({
+      id: `seed-${i}`,
+      options: { seed: `seed-${i}` },
+    })),
+    {
+      id: 'user-colors-filtered',
+      options: { seed: 'seed-0', hairColor: ['#f8e0c8', '#ffffff', '#204060'] },
+    },
+    {
+      id: 'user-colors-none-passes',
+      options: { seed: 'seed-0', hairColor: ['#f8e0c8', '#ffe8d0'] },
+    },
+    {
+      id: 'user-colors-none-passes-tie',
+      options: {
+        seed: 'seed-0',
+        hairColor: ['#ffe8d0', '#f8e0c8', '#ffe8d080'],
+        hairColorFill: 'linear',
+      },
+    },
+    {
+      id: 'single-user-color-is-kept',
+      options: { seed: 'seed-0', hairColor: '#f4d7c3' },
+    },
+    { id: 'user-reference', options: { seed: 'seed-0', skinColor: '#241d22' } },
+    { id: 'user-reference-2', options: { seed: 'seed-1', skinColor: '#241d22' } },
+    // Every stop of the reference counts, not only the first one.
+    ...['seed-0', 'seed-1', 'seed-2'].map((seed) => ({
+      id: `gradient-reference-${seed}`,
+      options: {
+        seed,
+        skinColor: ['#f4d7c3', '#3b2219'],
+        skinColorFill: 'linear',
+        skinColorOrder: 'fixed',
+      },
+    })),
+    ...['seed-0', 'seed-1'].map((seed) => ({
+      id: `gradient-${seed}`,
+      options: { seed, hairColorFill: 'linear', hairColorFillStops: 3 },
+    })),
+    {
+      id: 'gradient-too-few-left',
+      options: {
+        seed: 'seed-0',
+        hairColor: ['#241d22', '#f8e0c8', '#ffffff'],
+        hairColorFill: 'linear',
+        hairColorFillStops: 3,
+      },
+    },
+    {
+      id: 'fixed-order',
+      options: {
+        seed: 'seed-0',
+        hairColor: ['#f8e0c8', '#9b3025', '#241d22'],
+        hairColorOrder: 'fixed',
+      },
+    },
+    {
+      id: 'fixed-gradient',
+      options: {
+        seed: 'seed-0',
+        hairColor: ['#9b3025', '#f8e0c8', '#241d22', '#9b3025'],
+        hairColorFill: 'linear',
+        hairColorOrder: 'fixed',
+      },
+    },
+    // The stop count defaults to the number of given colors, before any filter.
+    {
+      id: 'fixed-gradient-stops-before-filter',
+      options: {
+        seed: 'seed-0',
+        hairColor: ['#f8e0c8', '#ffffff', '#204060', '#9b3025'],
+        hairColorFill: 'linear',
+        hairColorOrder: 'fixed',
+      },
+    },
+    // A fixed order skips the contrast sort of `pen` and `ink`, the minimum
+    // still applies.
+    {
+      id: 'contrast-to-fixed',
+      options: { seed: 'seed-0', penColorOrder: 'fixed', inkColorOrder: 'fixed' },
+    },
+    {
+      id: 'background-set',
+      options: { seed: 'seed-0', backgroundColor: '#f4d7c3' },
+    },
+    {
+      id: 'background-set-2',
+      options: { seed: 'seed-1', backgroundColor: '#f4d7c3' },
+    },
   ]),
 };
 

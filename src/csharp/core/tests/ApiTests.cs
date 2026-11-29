@@ -139,7 +139,8 @@ public class ApiTests
               },
               "colors": {
                 "ink": { "values": ["#000000"], "contrastTo": "paper" },
-                "paper": { "values": ["#ffffff"], "notEqualTo": ["ink"] }
+                "paper": { "values": ["#ffffff"], "notEqualTo": ["ink"] },
+                "brows": { "values": ["#111111"], "minContrast": { "paper": 1.4, "ink": 2 } }
               }
             }
             """);
@@ -156,6 +157,11 @@ public class ApiTests
         Assert.Equal(
             new[] { "ink" },
             descriptor["paperColor"]!["notEqualTo"]!.AsArray().Select(v => v!.GetValue<string>()));
+        Assert.Equal(
+            """{"paper":1.4,"ink":2}""",
+            descriptor["browsColor"]!["minContrast"]!.ToJsonString());
+        Assert.False(descriptor["paperColor"]!.AsObject().ContainsKey("minContrast"));
+        Assert.False(descriptor["backgroundColor"]!.AsObject().ContainsKey("minContrast"));
 
         // Every style gets the implicit background color, tags only when used.
         Assert.True(descriptor.ContainsKey("backgroundColor"));

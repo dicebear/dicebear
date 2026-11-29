@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dicebear-core"
-version = "11.0.0"
+version = "11.1.0-rc.1"
 description = "Unique avatars from dozens of styles — deterministic, customizable, vector-based."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -23,7 +23,7 @@ classifiers = [
   "Programming Language :: Python :: 3.14",
   "Topic :: Multimedia :: Graphics",
 ]
-dependencies = ["jsonschema>=4.0", "dicebear-schema>=3.0.0,<4"]
+dependencies = ["jsonschema>=4.0", "dicebear-schema>=3.1.0rc1,<4"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "mypy>=1.8", "ruff>=0.6"]

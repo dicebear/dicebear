@@ -314,6 +314,14 @@ class ParityTest extends TestCase
             ];
         }
 
+        foreach ($fixtures['filterMinContrast'] as $entry) {
+            $cases["filterMinContrast {$entry['id']}"] = [
+                'filterMinContrast',
+                [$entry['candidates'], $entry['references']],
+                $entry['result'],
+            ];
+        }
+
         return $cases;
     }
 

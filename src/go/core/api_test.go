@@ -60,7 +60,8 @@ func TestOptionsDescriptorDescribesComponentsAndColors(t *testing.T) {
 		},
 		"colors": {
 			"fill": { "values": ["#000000"] },
-			"outline": { "values": ["#111111", "#eeeeee"], "contrastTo": "fill", "notEqualTo": ["fill"] }
+			"outline": { "values": ["#111111", "#eeeeee"], "contrastTo": "fill", "notEqualTo": ["fill"] },
+			"brows": { "values": ["#111111", "#eeeeee"], "minContrast": { "fill": 1.4, "outline": 2 } }
 		}
 	}`)
 
@@ -106,6 +107,22 @@ func TestOptionsDescriptorDescribesComponentsAndColors(t *testing.T) {
 	}
 	if _, ok := fillColor["notEqualTo"]; ok {
 		t.Errorf("fillColor = %v, want no notEqualTo", fillColor)
+	}
+	if _, ok := fillColor["minContrast"]; ok {
+		t.Errorf("fillColor = %v, want no minContrast", fillColor)
+	}
+
+	// A minimum keeps the notation of the definition in JSON, and the field is
+	// a copy: changing it leaves the style alone.
+	for i := 0; i < 2; i++ {
+		brows, _ := NewOptionsDescriptor(style).ToJSON()["browsColor"].(map[string]any)
+		got, err := json.Marshal(brows["minContrast"])
+		if want := `{"fill":1.4,"outline":2}`; err != nil || string(got) != want {
+			t.Errorf("browsColor minContrast = %s (%v), want %s", got, err, want)
+		}
+		if minimums, ok := brows["minContrast"].(map[string]float64); ok {
+			minimums["fill"] = 21
+		}
 	}
 
 	// Every color name carries a single-valued ColorOrder enum, without a list

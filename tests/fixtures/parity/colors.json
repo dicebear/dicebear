@@ -357,5 +357,233 @@
         "#ff0000"
       ]
     }
+  ],
+  "filterMinContrast": [
+    {
+      "id": "keeps-order-and-duplicates",
+      "candidates": [
+        "#ffffff",
+        "#111111",
+        "#eeeeee",
+        "#111111",
+        "#222222"
+      ],
+      "references": [
+        {
+          "color": "#ffffff",
+          "ratio": 3
+        }
+      ],
+      "result": [
+        "#111111",
+        "#111111",
+        "#222222"
+      ]
+    },
+    {
+      "id": "exactly-on-the-minimum",
+      "candidates": [
+        "#767676",
+        "#808080",
+        "#000000"
+      ],
+      "references": [
+        {
+          "color": "#ffffff",
+          "ratio": 4.542224959605253
+        }
+      ],
+      "result": [
+        "#767676",
+        "#000000"
+      ]
+    },
+    {
+      "id": "one-double-below-the-minimum",
+      "candidates": [
+        "#767676",
+        "#757575",
+        "#000000"
+      ],
+      "references": [
+        {
+          "color": "#ffffff",
+          "ratio": 4.542224959605254
+        }
+      ],
+      "result": [
+        "#757575",
+        "#000000"
+      ]
+    },
+    {
+      "id": "black-on-white-reaches-21",
+      "candidates": [
+        "#808080",
+        "#000000"
+      ],
+      "references": [
+        {
+          "color": "#ffffff",
+          "ratio": 21
+        }
+      ],
+      "result": [
+        "#000000"
+      ]
+    },
+    {
+      "id": "all-references-have-to-pass",
+      "candidates": [
+        "#000000",
+        "#808080",
+        "#ffffff"
+      ],
+      "references": [
+        {
+          "color": "#ffffff",
+          "ratio": 3
+        },
+        {
+          "color": "#000000",
+          "ratio": 3
+        }
+      ],
+      "result": [
+        "#808080"
+      ]
+    },
+    {
+      "id": "alpha",
+      "candidates": [
+        "#00000000",
+        "#ffffffff"
+      ],
+      "references": [
+        {
+          "color": "#ffffff80",
+          "ratio": 3
+        }
+      ],
+      "result": [
+        "#00000000"
+      ]
+    },
+    {
+      "id": "short-forms",
+      "candidates": [
+        "fff",
+        "#000",
+        "abc"
+      ],
+      "references": [
+        {
+          "color": "FFF",
+          "ratio": 3
+        }
+      ],
+      "result": [
+        "#000"
+      ]
+    },
+    {
+      "id": "none-passes",
+      "candidates": [
+        "#dddddd",
+        "#bbbbbb",
+        "#eeeeee"
+      ],
+      "references": [
+        {
+          "color": "#ffffff",
+          "ratio": 3
+        }
+      ],
+      "result": [
+        "#bbbbbb"
+      ]
+    },
+    {
+      "id": "none-passes-tie",
+      "candidates": [
+        "#bbbbbb",
+        "#dddddd",
+        "bbbbbb"
+      ],
+      "references": [
+        {
+          "color": "#ffffff",
+          "ratio": 3
+        }
+      ],
+      "result": [
+        "#bbbbbb",
+        "bbbbbb"
+      ]
+    },
+    {
+      "id": "none-passes-weakest-reference",
+      "candidates": [
+        "#333333",
+        "#777777",
+        "#cccccc"
+      ],
+      "references": [
+        {
+          "color": "#ffffff",
+          "ratio": 10
+        },
+        {
+          "color": "#000000",
+          "ratio": 10
+        }
+      ],
+      "result": [
+        "#777777"
+      ]
+    },
+    {
+      "id": "none-passes-weighed-by-minimum",
+      "candidates": [
+        "#606060",
+        "#999999"
+      ],
+      "references": [
+        {
+          "color": "#ffffff",
+          "ratio": 2
+        },
+        {
+          "color": "#000000",
+          "ratio": 14
+        }
+      ],
+      "result": [
+        "#999999"
+      ]
+    },
+    {
+      "id": "no-references",
+      "candidates": [
+        "#ff0000",
+        "#00ff00"
+      ],
+      "references": [],
+      "result": [
+        "#ff0000",
+        "#00ff00"
+      ]
+    },
+    {
+      "id": "no-candidates",
+      "candidates": [],
+      "references": [
+        {
+          "color": "#ffffff",
+          "ratio": 3
+        }
+      ],
+      "result": []
+    }
   ]
 }

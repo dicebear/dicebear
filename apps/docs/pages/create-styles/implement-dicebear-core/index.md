@@ -345,10 +345,10 @@ out. The validator runs five checks in this order:
 
 The options validator does the same for the user options when the `Avatar` is
 constructed: they must stay within the same depth limit and pass `options.json`.
-Circular `contrastTo` or `notEqualTo` chains are not a load-time error. The
-resolver detects them while rendering (see [Color options](#color-options)). For
-all of these checks only the accept/reject outcome is part of the contract.
-Error messages are up to each language.
+Circular `contrastTo`, `notEqualTo` or `minContrast` chains are not a load-time
+error. The resolver detects them while rendering (see
+[Color options](#color-options)). For all of these checks only the accept/reject
+outcome is part of the contract. Error messages are up to each language.
 
 Watch the regex engine behind your JSON Schema validator. An anchored pattern
 such as the one for hex colors has to match up to the very end of the input. In
@@ -638,7 +638,7 @@ Resolution for each group:
 3. Determine the number of stops: `1` if fill is `solid`, otherwise sample
    `${name}ColorFillStops` (PRNG `integer`). When the option is unset the
    fallback is `2`, or with `${name}ColorOrder: 'fixed'` the candidate count,
-   measured before the `notEqualTo` filtering below.
+   measured before the `notEqualTo` and `minContrast` filtering below.
 4. Apply constraints from the style definition:
    - **`contrastTo`**: Sort the candidates by WCAG 2.1 contrast ratio
      (descending) against the referenced color. The reference is resolved by
@@ -654,16 +654,76 @@ Resolution for each group:
    resolved to no color. Otherwise shuffle, unless `${name}ColorOrder` is
    `'fixed'`: the candidates then keep exactly their given order, duplicates
    included, whether they come from the option or from the palette.
-6. Slice to the number of stops.
+6. If the definition declares **`minContrast`**, filter the ordered candidates:
+   - Resolve the referenced groups recursively, in ascending code point order of
+     their names, and collect every color of each group together with the
+     minimum of that group. A group without colors adds nothing. That is the
+     case for a `background` the user has not set and for an unknown name.
+   - A candidate passes if its contrast ratio to every collected color is
+     greater than or equal to that color's minimum. Keep the candidates that
+     pass in their order, duplicates included.
+   - If none passes, score every candidate with the lowest `contrast / minimum`
+     over all collected colors. Keep the candidates with the highest score, in
+     their order.
+
+   Applies regardless of `${name}ColorOrder`, and alpha is ignored. The filter
+   draws nothing from the PRNG.
+
+7. Slice to the number of stops.
+
+Steps 4 to 6 belong inside the block that detects cycles: resolving a reference
+of step 6 has to find the group on the stack too. The sorted names make every
+port report the same chain when one group is part of two cycles.
+
+Filtering after the shuffle keeps the pick of every seed that already met the
+minimum. A list that is filtered first has another length, so the shuffle would
+put most seeds on another color.
 
 A group declared without a color entry in the style definition (the implicit
 `background` group is the most common case) skips constraint handling entirely
 and orders the user-supplied candidates as in step 5.
 
+#### Minimum contrast
+
+```text
+function filterMinContrast(candidates, references):
+    for each candidate c:
+        passes(c) = true
+        score(c) = infinity
+        for each (color, minimum) in references:
+            contrast = contrastRatio(c, color)
+            if contrast < minimum: passes(c) = false
+            score(c) = min(score(c), contrast / minimum)
+
+    passing = candidates where passes(c)
+    if passing is not empty: return passing
+
+    best = max of score(c)
+    return candidates where score(c) == best
+```
+
+Compare the doubles exactly, without a tolerance. Black on white is exactly 21,
+so the highest minimum the schema allows can be met.
+
+In this example the skin is `#f4d7c3`, the shirt is `#241d22`, and the hair
+declares `"minContrast": { "skin": 1.4, "shirt": 3 }`. The table shows the
+contrast, and in brackets the contrast divided by the minimum:
+
+| Hair      | Skin         | Shirt        | Score | Passes |
+| --------- | ------------ | ------------ | ----- | ------ |
+| `#b48c50` | 2.26 (1.61)  | 5.34 (1.78)  | 1.61  | yes    |
+| `#dfb868` | 1.37 (0.98)  | 8.79 (2.93)  | 0.98  | no     |
+| `#9b3025` | 5.40 (3.86)  | 2.23 (0.74)  | 0.74  | no     |
+| `#f1d792` | 1.03 (0.74)  | 11.68 (3.89) | 0.74  | no     |
+| `#241d22` | 12.05 (8.61) | 1.00 (0.33)  | 0.33  | no     |
+
+Only `#b48c50` passes. If the palette did not hold it, `#dfb868` would be used,
+because it misses its weakest reference by the least.
+
 #### WCAG 2.1 contrast ratio
 
-The contrast sort is the most likely source of subtle parity drift between
-ports. Small differences in the linearization cutoff or the luminance
+Contrast sorting and filtering are the most likely source of subtle parity drift
+between ports. Small differences in the linearization cutoff or the luminance
 coefficients change the ordering on certain palettes. These are the defining
 formulas:
 
@@ -1241,15 +1301,15 @@ gets the same coverage for free.
 
 The unit fixtures each pin one contract:
 
-| Fixture           | Pins                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fnv1a.json`      | The 32-bit hash and its 8-char hex form for ASCII input, the `seed:key` patterns produced by `Prng.getValue()`, and Unicode (`„é"`, `„日本語"`, emoji, long strings)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `mulberry32.json` | The first 5 chained `{nextFloat, state}` pairs per seed, so state progression is checked, not only the first step                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `prng.json`       | Every `Prng` method (`getValue`, `pick`, `weightedPick`, `bool`, `float`, `integer`, `shuffle`) as `{seed, key, args, result}` cases, including order-independence checks for `pick`, `weightedPick`, and `shuffle`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `numbers.json`    | Number formatting: at most 5 decimal places, halves toward +Infinity, negative half-way boundaries, tiny values that collapse to `0`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `initials.json`   | Seed-to-initials extraction with accents, quotes, email `@`-stripping, CJK, and emoji                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `colors.json`     | The `Color` helpers (`toHex`, `toRgbHex`, `parseHex`, `luminance`, `sortByContrast`, `filterNotEqualTo`). The luminance entries pin exact doubles, including values around the linearization threshold (see the warning above), and the sort cases include a stability check                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `validation.json` | Accept/reject outcomes for definitions and options (error _messages_ are language-specific and not part of the contract), circular `contrastTo` chains with their resolution path, tag tokens that break the grammar (uppercase segments, a third segment, a double `!`), values and option names with a trailing newline, the injection filter behind every kind of Unicode space, animation blocks with unordered or duplicate keyframes or unknown tracks, animations below `defs`, `clipPath`, and `mask` and on a `<style>` element, `animation` given a name or a list, `${name}Animation` given a string or an uppercase name, and `animationSpeed`, `${name}AnimationSpeed`, `animationDelay`, and `${name}AnimationDelay` out of range, with too many bounds, or non-numeric |
+| Fixture           | Pins                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fnv1a.json`      | The 32-bit hash and its 8-char hex form for ASCII input, the `seed:key` patterns produced by `Prng.getValue()`, and Unicode (`„é"`, `„日本語"`, emoji, long strings)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `mulberry32.json` | The first 5 chained `{nextFloat, state}` pairs per seed, so state progression is checked, not only the first step                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `prng.json`       | Every `Prng` method (`getValue`, `pick`, `weightedPick`, `bool`, `float`, `integer`, `shuffle`) as `{seed, key, args, result}` cases, including order-independence checks for `pick`, `weightedPick`, and `shuffle`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `numbers.json`    | Number formatting: at most 5 decimal places, halves toward +Infinity, negative half-way boundaries, tiny values that collapse to `0`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `initials.json`   | Seed-to-initials extraction with accents, quotes, email `@`-stripping, CJK, and emoji                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `colors.json`     | The `Color` helpers (`toHex`, `toRgbHex`, `parseHex`, `luminance`, `sortByContrast`, `filterNotEqualTo`, `filterMinContrast`). The luminance entries pin exact doubles, including values around the linearization threshold (see the warning above), the sort cases include a stability check, and the `filterMinContrast` cases include a minimum that is exactly the contrast of two colors and one a single double above it                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `validation.json` | Accept/reject outcomes for definitions and options (error _messages_ are language-specific and not part of the contract), circular `contrastTo` and `minContrast` chains with their resolution path, `minContrast` values at and beyond the limits of the schema, tag tokens that break the grammar (uppercase segments, a third segment, a double `!`), values and option names with a trailing newline, the injection filter behind every kind of Unicode space, animation blocks with unordered or duplicate keyframes or unknown tracks, animations below `defs`, `clipPath`, and `mask` and on a `<style>` element, `animation` given a name or a list, `${name}Animation` given a string or an uppercase name, and `animationSpeed`, `${name}AnimationSpeed`, `animationDelay`, and `${name}AnimationDelay` out of range, with too many bounds, or non-numeric |
 
 The remaining fixtures come in threes, one set per style. `styles/{name}.json`
 is a vendored copy of the definition. `avatars/{name}.json` holds
@@ -1276,6 +1336,7 @@ cases after those are specific to the style:
 | `tagged`      | Variants tagged in several categories next to one untagged component. Every token form of `tags`: allow, bare, `!` disallow, "or" within a category, "and" across categories, unknown category, unknown value, and the precedence of `${name}Variant`                                                                                                                                                                                                                                                                                                                                |
 | `animated`    | An opt-in animation component whose variants have `weight: 0` and are reachable only through the `tags` filter                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `declarative` | Every track type, keyword and bezier easings, custom origins, negative delays, finite iterations, named and unnamed timelines, an animated component reference. `animation` off and on, `${name}Animation` switching one name on, two names on, one name off while the rest play, and an unknown name, `animationSpeed` as a factor and as a range, `${name}AnimationSpeed` alone, over a global factor, as a range, for an unknown name, and next to a switched-off name, and `animationDelay` alone, next to a speed, as a range, overridden per name, and for a switched-off name |
+| `contrast`    | `minContrast` to one and to two groups, to a set and an unset `background` and to an unknown group, together with `notEqualTo` and `contrastTo`, as a chain, without a color that passes, with user colors, gradients on both sides, and a fixed color order                                                                                                                                                                                                                                                                                                                         |
 | `coexist`     | A declarative timeline next to a tag-gated `<style>` component, each on its own and both together                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ### How to use the fixtures

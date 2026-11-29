@@ -385,13 +385,14 @@ class Resolver:
 
     def _resolve_color(self, name: str) -> list[str]:
         """Resolve a named color to its final stop list, applying contrast
-        sorting and ``notEqualTo`` filtering from the style definition.
+        sorting and the ``notEqualTo`` and ``minContrast`` filters from the style
+        definition.
 
         A user-set ``{name}ColorOrder: 'fixed'`` pins the candidates to their
         given order, whether they come from the option or from the style's
-        palette: the shuffle and the contrast sort are skipped (``notEqualTo``
-        filtering still applies), and the gradient stop count defaults to the
-        number of candidates instead of 2.
+        palette: the shuffle and the contrast sort are skipped (the
+        ``notEqualTo`` and ``minContrast`` filters still apply), and the gradient
+        stop count defaults to the number of candidates instead of 2.
         """
         user_colors = self._options.color(name)
         style_color = self._style.colors().get(name)
@@ -438,17 +439,36 @@ class Resolver:
                     excluded.extend(self.color(ref_name))
 
                 candidates = ColorUtil.filter_not_equal_to(candidates, excluded)
+
+            # Skip shuffle when sorted by contrast to preserve the ordering.
+            ordered = (
+                candidates
+                if contrast_to is not None
+                else self._order(name, candidates, fixed)
+            )
+
+            # Filtered after the shuffle, so that a color only changes where it
+            # broke the rule: a shorter list would be shuffled differently.
+            return ColorUtil.filter_min_contrast(
+                ordered, self._min_contrast_references(style_color.min_contrast())
+            )[:stops]
         finally:
             self._color_resolving.pop()
 
-        # Skip shuffle when sorted by contrast to preserve the ordering.
-        ordered = (
-            candidates
-            if contrast_to is not None
-            else self._order(name, candidates, fixed)
-        )
+    def _min_contrast_references(
+        self, min_contrast: dict[str, float]
+    ) -> list[tuple[str, float]]:
+        """Resolve the colors a ``minContrast`` object refers to.
 
-        return ordered[:stops]
+        Pairs every stop with the minimum of its group. The names are resolved in
+        sorted order, so the order of the keys never decides which circular
+        reference is reported.
+        """
+        return [
+            (color, min_contrast[ref])
+            for ref in sorted(min_contrast)
+            for color in self.color(ref)
+        ]
 
     def _order(self, name: str, candidates: list[str], fixed: bool) -> list[str]:
         """Apply ``{name}ColorOrder`` to the candidate list.

@@ -36,6 +36,8 @@ export type ComponentGroupSettings = {
 export type ColorGroupSettings = {
   notEqualTo: Record<string, boolean>;
   contrastTo: string | null;
+  /** Minimum contrast ratio to other color groups. A group without an entry has no minimum. */
+  minContrast: Record<string, number>;
 };
 
 export type ExportComponent = {

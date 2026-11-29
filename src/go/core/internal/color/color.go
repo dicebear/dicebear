@@ -1,6 +1,6 @@
 // Package color holds the color helpers used by the DiceBear renderer and the
 // option resolver: hex normalization, WCAG relative luminance, contrast sorting,
-// and exclusion filtering.
+// and exclusion and minimum contrast filtering.
 package color
 
 import (
@@ -76,9 +76,7 @@ func SortByContrast(candidates []string, refColor string) []string {
 
 	withRatio := make([]entry, len(candidates))
 	for i, c := range candidates {
-		lum := Luminance(c)
-		ratio := (math.Max(lum, refLum) + 0.05) / (math.Min(lum, refLum) + 0.05)
-		withRatio[i] = entry{color: c, ratio: ratio}
+		withRatio[i] = entry{color: c, ratio: contrastRatio(Luminance(c), refLum)}
 	}
 
 	sort.SliceStable(withRatio, func(a, b int) bool {
@@ -114,6 +112,67 @@ func FilterNotEqualTo(candidates, excluded []string) []string {
 	}
 
 	return filtered
+}
+
+// MinContrast pairs a reference color with the minimum contrast ratio to keep
+// to it.
+type MinContrast struct {
+	Color string
+	Ratio float64
+}
+
+// FilterMinContrast returns a new slice with the candidates that reach the
+// minimum contrast ratio to every reference color, in their given order.
+//
+// When no candidate does, each one is rated by the reference it misses by the
+// most (the lowest contrast relative to the required minimum), and the
+// candidates with the best rating are returned.
+func FilterMinContrast(candidates []string, references []MinContrast) []string {
+	refLums := make([]float64, len(references))
+	for i, ref := range references {
+		refLums[i] = Luminance(ref.Color)
+	}
+
+	passing := make([]string, 0, len(candidates))
+	closest := make([]string, 0, len(candidates))
+	best := 0.0
+
+	for _, c := range candidates {
+		lum := Luminance(c)
+		passes := true
+		score := math.Inf(1)
+
+		for i, ref := range references {
+			contrast := contrastRatio(lum, refLums[i])
+
+			passes = passes && contrast >= ref.Ratio
+			score = math.Min(score, contrast/ref.Ratio)
+		}
+
+		if passes {
+			passing = append(passing, c)
+		}
+
+		if score > best {
+			best = score
+			closest = closest[:0]
+		}
+		if score == best {
+			closest = append(closest, c)
+		}
+	}
+
+	if len(passing) == 0 {
+		return closest
+	}
+
+	return passing
+}
+
+// contrastRatio returns the WCAG 2.1 contrast ratio between two relative
+// luminances, from 1 to 21.
+func contrastRatio(a, b float64) float64 {
+	return (math.Max(a, b) + 0.05) / (math.Min(a, b) + 0.05)
 }
 
 // dup returns the rune repeated twice as a string.
