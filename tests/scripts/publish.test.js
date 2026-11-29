@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { shouldPublish } from "../../scripts/lib/publish.mjs";
 
 test("shouldPublish skips private packages", () => {
-  const result = shouldPublish({ name: "@dicebear/editor", version: "1.0.0", private: true }, null);
+  const result = shouldPublish({ name: "@dicebear/docs", version: "1.0.0", private: true }, null);
   assert.strictEqual(result.publish, false);
   assert.match(result.reason, /private/);
 });

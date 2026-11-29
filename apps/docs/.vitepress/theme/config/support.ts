@@ -18,7 +18,7 @@ export interface SupportSection {
 export const supportRepos = [
   {
     name: 'dicebear/dicebear',
-    text: 'The core libraries for seven languages, the CLI, this documentation site, and the editor.',
+    text: 'The core libraries for seven languages, the CLI, this documentation site, and the plugin for Figma.',
   },
   { name: 'dicebear/styles', text: 'The avatar style definitions.' },
   { name: 'dicebear/api', text: 'The self-hostable HTTP API.' },
