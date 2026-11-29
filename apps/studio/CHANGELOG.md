@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   as `minContrast` into the definition, the import reads them back. Rendering a definition that uses it needs DiceBear
   11.1.
 
+### Changed
+
+- Explain the settings of a color group. Each one says what it does to the pick, and the labels are shorter.
+
 ## [40] - 2026-11-25
 
 ### Added

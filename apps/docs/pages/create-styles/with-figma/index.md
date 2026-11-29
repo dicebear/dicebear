@@ -101,8 +101,10 @@ that DiceBear picks from. Weights make one variant more likely than another.
 Tags describe a variant, for example `mood:positive`, so that a user of your
 style can filter variants when rendering. Normalize trims every variant of the
 group to the same frame size and keeps the drawing where it is. A color group
-has two settings: whether its color must contrast with another group, and which
-groups it must not share a color with.
+has three settings: the group its color contrasts with most strongly, the groups
+it must not share a color with, and the minimum contrast it keeps to other
+groups. [Color constraints](/create-styles/definition-schema/#color-constraints)
+explains how they work together.
 
 ![The Settings tab of the eyes component group, with the four tabs of a component group](/create-styles/with-figma/9.webp)
 
