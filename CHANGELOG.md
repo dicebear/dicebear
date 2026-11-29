@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [11.1.0-rc.1] - 2026-11-29
+
 ### Added
 
 - **Core:** `minContrast` on the color groups of a style definition. It maps the
@@ -904,7 +906,9 @@ See the
 - **BREAKING:** Individual style packages (e.g. `@dicebear/initials`) have been
   removed in favor of `@dicebear/styles`.
 
-[Unreleased]: https://github.com/dicebear/dicebear/compare/v11.0.0...HEAD
+[Unreleased]: https://github.com/dicebear/dicebear/compare/v11.1.0-rc.1...HEAD
+[11.1.0-rc.1]:
+  https://github.com/dicebear/dicebear/compare/v11.0.0...v11.1.0-rc.1
 [11.0.0]: https://github.com/dicebear/dicebear/compare/v11.0.0-rc.4...v11.0.0
 [11.0.0-rc.4]:
   https://github.com/dicebear/dicebear/compare/v11.0.0-rc.3...v11.0.0-rc.4
