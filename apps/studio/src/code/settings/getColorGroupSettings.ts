@@ -4,6 +4,7 @@ export function getColorGroupSettings(frame: FrameNode, colorGroup: string): Col
   return {
     notEqualTo: {},
     contrastTo: '',
+    minContrast: {},
     ...JSON.parse(frame.getPluginData(`colors/${colorGroup}/settings`) || '{}'),
   };
 }

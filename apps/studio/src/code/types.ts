@@ -56,6 +56,7 @@ export type DefinitionColors = Record<
     values: string[];
     notEqualTo?: string[];
     contrastTo?: string;
+    minContrast?: Record<string, number>;
   }
 >;
 

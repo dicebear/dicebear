@@ -2,6 +2,7 @@ import { FieldRow } from '@/components/fields/FieldRow';
 import { SimpleSelect } from '@/components/fields/SimpleSelect';
 import { SwitchList } from '@/components/fields/SwitchList';
 import { useAppStore } from '@/store';
+import { MinContrastTable } from './MinContrastTable';
 
 export function ColorGroupPanel({ group }: { group: string }) {
   const data = useAppStore((state) => state.style.data)!;
@@ -28,6 +29,13 @@ export function ColorGroupPanel({ group }: { group: string }) {
           onChange={(name, checked) =>
             update(group, (s) => ({ ...s, notEqualTo: { ...s.notEqualTo, [name]: checked } }))
           }
+        />
+      </FieldRow>
+      <FieldRow label="Should keep a minimum contrast to">
+        <MinContrastTable
+          values={settings.minContrast}
+          options={['background', ...others]}
+          onChange={(minContrast) => update(group, (s) => ({ ...s, minContrast }))}
         />
       </FieldRow>
     </>

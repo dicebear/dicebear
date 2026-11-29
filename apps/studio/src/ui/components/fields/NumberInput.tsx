@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/input';
 type Base = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'type' | 'min' | 'max'> & {
   min?: number;
   max?: number;
+  /** A value the field has to stay above. Anything else is rejected, the field shows its old value again. */
+  exclusiveMin?: number;
 };
 
 type Props = Base &
@@ -18,7 +20,7 @@ type Props = Base &
  * half-typed value never reaches the sandbox. The value is kept within
  * `min` and `max`; a nullable field treats an empty box as "no value".
  */
-export function NumberInput({ value, onCommit, min, max, nullable, ...props }: Props) {
+export function NumberInput({ value, onCommit, min, max, exclusiveMin, nullable, ...props }: Props) {
   const text = value === null ? '' : String(value);
   const [draft, setDraft] = useState(text);
 
@@ -39,7 +41,7 @@ export function NumberInput({ value, onCommit, min, max, nullable, ...props }: P
 
     const parsed = Number(draft);
 
-    if (!Number.isFinite(parsed)) {
+    if (!Number.isFinite(parsed) || (exclusiveMin !== undefined && parsed <= exclusiveMin)) {
       setDraft(text);
 
       return;
@@ -57,7 +59,7 @@ export function NumberInput({ value, onCommit, min, max, nullable, ...props }: P
   return (
     <Input
       type="number"
-      min={min}
+      min={min ?? exclusiveMin}
       max={max}
       {...props}
       value={draft}

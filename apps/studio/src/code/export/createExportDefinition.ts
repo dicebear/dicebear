@@ -9,8 +9,9 @@ import { convertSvgsonToDefinition } from '../utils/convertSvgsonToDefinition';
 import { SCHEMA_URL } from '@shared/schemaVersion';
 import { postProgress } from '../utils/postProgress';
 import { createSerializer } from '../serializer/serializeNode';
+import { toDefinitionConstraints } from '../settings/colorConstraints';
+import { byCodepoint } from '../utils/byCodepoint';
 
-const byCodepoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const byEntryKey = ([a]: [string, unknown], [b]: [string, unknown]): number => byCodepoint(a, b);
 
 const toSortedHexValues = (collection: Record<string, ExportColor>): string[] =>
@@ -107,25 +108,11 @@ export async function createExportDefinition(exportData: Export, warn: (message:
       continue;
     }
 
-    const notEqualToCollection = colorGroupValue.settings.notEqualTo;
-    const contrastTo = colorGroupValue.settings.contrastTo;
-    const notEqualTo = Object.entries(notEqualToCollection)
-      .filter(([key, value]) => {
-        if (key === 'background' || exportData.colors[key]?.isUsedByComponents) {
-          return value;
-        }
-
-        return false;
-      })
-      .map(([key]) => key)
-      .sort(byCodepoint);
-
     colors[colorGroupKey] = {
-      notEqualTo: notEqualTo.length > 0 ? notEqualTo : undefined,
-      contrastTo:
-        contrastTo === 'background' || (contrastTo && exportData.colors[contrastTo]?.isUsedByComponents)
-          ? contrastTo
-          : undefined,
+      ...toDefinitionConstraints(
+        colorGroupValue.settings,
+        (group) => exportData.colors[group]?.isUsedByComponents ?? false,
+      ),
       values: toSortedHexValues(colorGroupValue.collection),
     };
   }
