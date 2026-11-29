@@ -1,7 +1,7 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
-export type SelectOption = { label: string; value: string };
+export type SelectOption = { label: string; value: string; disabled?: boolean };
 
 type Props = {
   /** Null while nothing is chosen. */
@@ -30,7 +30,7 @@ export function SimpleSelect({ value, options, emptyLabel, onChange, className, 
       <SelectContent position="popper" collisionPadding={8}>
         {emptyLabel !== undefined && <SelectItem value={EMPTY}>{emptyLabel}</SelectItem>}
         {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
+          <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
             {option.label}
           </SelectItem>
         ))}

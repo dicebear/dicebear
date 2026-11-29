@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { importDefinition } from '../import/importDefinition';
+import { fromDefinitionConstraints } from '../settings/colorConstraints';
 import type { DefinitionColors } from '../types';
 import { createExportDefinition } from './createExportDefinition';
 import { prepareExport } from './prepareExport';
@@ -80,8 +81,8 @@ function setUpFile(colors: DefinitionColors, layers: string[]) {
   return frame;
 }
 
-async function exportColors(frame: FrameNode): Promise<DefinitionColors> {
-  return JSON.parse(await createExportDefinition(await prepareExport(frame))).colors;
+async function exportColors(frame: FrameNode, warn?: (message: string) => void): Promise<DefinitionColors> {
+  return JSON.parse(await createExportDefinition(await prepareExport(frame), warn)).colors;
 }
 
 describe('color constraints through an import and an export', () => {
@@ -138,5 +139,51 @@ describe('color constraints through an import and an export', () => {
       expect(data.colors.hair.settings.minContrast).toEqual({});
       expect('minContrast' in (await exportColors(frame)).hair).toBe(false);
     }
+  });
+
+  it('keep the rules of a background that no layer uses', async () => {
+    const rules = { notEqualTo: ['hair'], contrastTo: 'shirt', minContrast: { skin: 2 } };
+
+    frame.setPluginData('colors/background/settings', JSON.stringify(fromDefinitionConstraints(rules)));
+
+    const { values, ...background } = (await exportColors(frame)).background;
+
+    expect(background).toEqual(rules);
+    expect(values).toEqual(['#ffffff']);
+  });
+
+  it('leave the rules of another palette that serves as the background with that palette', async () => {
+    frame.setPluginData('settings', JSON.stringify({ backgroundColorGroupName: 'shirt' }));
+    frame.setPluginData(
+      'colors/shirt/settings',
+      JSON.stringify(fromDefinitionConstraints({ notEqualTo: ['background'], minContrast: { skin: 2 } })),
+    );
+
+    const colors = await exportColors(frame);
+
+    expect(colors.background).toEqual({ values: ['#9b3025'] });
+    expect(colors.shirt.minContrast).toEqual({ skin: 2 });
+  });
+
+  it('are reported when they go in a circle', async () => {
+    const warnings: string[] = [];
+
+    frame.setPluginData(
+      'colors/hair/settings',
+      JSON.stringify(fromDefinitionConstraints({ minContrast: { skin: 2 } })),
+    );
+    frame.setPluginData('colors/skin/settings', JSON.stringify(fromDefinitionConstraints({ notEqualTo: ['hair'] })));
+    await exportColors(frame, (message) => warnings.push(message));
+
+    expect(warnings).toEqual([expect.stringMatching(/in a circle \((hair → skin → hair|skin → hair → skin)\)/)]);
+  });
+
+  it('are not reported without a circle', async () => {
+    const warnings: string[] = [];
+
+    await importConstraints();
+    await exportColors(frame, (message) => warnings.push(message));
+
+    expect(warnings).toEqual([]);
   });
 });

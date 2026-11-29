@@ -1,3 +1,4 @@
+import { BACKGROUND_GROUP, closesCycle, createColorGraph, findPath } from '@shared/colorCycles';
 import { FieldHelp, FieldRow } from '@/components/fields/FieldRow';
 import { SimpleSelect } from '@/components/fields/SimpleSelect';
 import { SwitchList } from '@/components/fields/SwitchList';
@@ -9,8 +10,12 @@ export function ColorGroupPanel({ group }: { group: string }) {
   const update = useAppStore((state) => state.updateColorSettings);
   const settings = data.colors[group].settings;
 
-  const others = Object.keys(data.colors).filter((name) => data.colors[name].isUsedByComponents && name !== group);
-  const contrastOptions = ['background', ...others].map((name) => ({ label: name, value: name }));
+  const used = Object.keys(data.colors).filter((name) => data.colors[name].isUsedByComponents);
+  const options = [...new Set([BACKGROUND_GROUP, ...used])].filter((name) => name !== group);
+
+  const graph = createColorGraph(data);
+  const cycle = findPath(graph, group, group);
+  const blocked = new Set(options.filter((name) => closesCycle(graph, group, name)));
 
   return (
     <>
@@ -18,6 +23,22 @@ export function ColorGroupPanel({ group }: { group: string }) {
         DiceBear picks one color of <strong>{group}</strong> per avatar, at random. These rules make the pick depend on
         the colors other groups got. <strong>background</strong> only counts when the avatar has a background color.
       </FieldHelp>
+      {cycle ? (
+        <div
+          role="alert"
+          className="mb-3 rounded-md border border-danger-border bg-danger px-3 py-2.5 leading-relaxed text-danger-foreground"
+        >
+          These rules go in a circle ({cycle.join(' → ')}), so DiceBear cannot render an avatar. Remove one of them.
+        </div>
+      ) : (
+        blocked.size > 0 && (
+          <FieldHelp className="mb-3 px-0.5">
+            Rules must not go in a circle.{' '}
+            {blocked.size === 1 ? 'This group already depends' : 'These groups already depend'} on {group} and cannot be
+            chosen: <strong>{[...blocked].join(', ')}</strong>.
+          </FieldHelp>
+        )
+      )}
       <FieldRow
         label="Strongest contrast to"
         description="Not random: always the color that stands out most from the one this group got. Made for text and symbols on a colored shape."
@@ -25,7 +46,11 @@ export function ColorGroupPanel({ group }: { group: string }) {
         <SimpleSelect
           value={settings.contrastTo}
           emptyLabel="None"
-          options={contrastOptions}
+          options={options.map((name) => ({
+            label: name,
+            value: name,
+            disabled: blocked.has(name) && name !== settings.contrastTo,
+          }))}
           onChange={(value) => update(group, (s) => ({ ...s, contrastTo: value }))}
         />
       </FieldRow>
@@ -35,7 +60,8 @@ export function ColorGroupPanel({ group }: { group: string }) {
       >
         <SwitchList
           values={settings.notEqualTo}
-          options={['background', ...others]}
+          options={options}
+          disabled={blocked}
           onChange={(name, checked) =>
             update(group, (s) => ({ ...s, notEqualTo: { ...s.notEqualTo, [name]: checked } }))
           }
@@ -56,7 +82,8 @@ export function ColorGroupPanel({ group }: { group: string }) {
       >
         <MinContrastTable
           values={settings.minContrast}
-          options={['background', ...others]}
+          options={options}
+          disabled={blocked}
           onChange={(minContrast) => update(group, (s) => ({ ...s, minContrast }))}
         />
       </FieldRow>

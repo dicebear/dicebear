@@ -1,3 +1,4 @@
+import { BACKGROUND_GROUP } from '@shared/colorCycles';
 import { isValidMinContrast } from '@shared/settings';
 import type { ColorGroupSettings, DefinitionColors } from '../types';
 import { byCodepoint } from '../utils/byCodepoint';
@@ -13,7 +14,7 @@ export function toDefinitionConstraints(
   settings: ColorGroupSettings,
   isInDefinition: (group: string) => boolean,
 ): ColorConstraints {
-  const isReference = (group: string) => group === 'background' || isInDefinition(group);
+  const isReference = (group: string) => group === BACKGROUND_GROUP || isInDefinition(group);
 
   const notEqualTo = Object.entries(settings.notEqualTo)
     .filter(([group, enabled]) => enabled && isReference(group))

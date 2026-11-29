@@ -17,6 +17,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Explain the settings of a color group. Each one says what it does to the pick, and the labels are shorter.
+- A color group no longer offers rules that would go in a circle, such as a minimum contrast from the hair to the skin
+  and from the skin to the hair. DiceBear cannot render such a style. A circle that is already there is shown in the
+  panel and reported by the export.
+
+### Fixed
+
+- The rules of a palette named `background` that no layer uses come back out of the next export.
+- A palette named `background` is listed once in the settings of the other groups, and not in its own.
 
 ## [40] - 2026-11-25
 
