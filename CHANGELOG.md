@@ -26,13 +26,18 @@ and this project adheres to
 - **Core:** Every core requires schema 3.1.0. A style that uses `minContrast`
   needs core 11.1 in every language: core 11.0 rejects the definition, or
   ignores the field and renders other colors if schema 3.1 is installed.
-
 - **JavaScript:** `@dicebear/core/lite` now runs no validator at all. It used to
   skip only the schemas and still checked that every alias points at a base
   component, that no component renders itself and that keyframes are in order. A
   definition from your own code that breaks one of these rules is no longer
   rejected there and may fail while rendering. The package root checks
   everything as before.
+
+### Removed
+
+- **Editor:** The standalone editor is gone from this repository. The editor
+  view of the [Playground](https://www.dicebear.com/playground/?mode=editor)
+  replaces it, with more styles and download formats.
 
 ### Fixed
 

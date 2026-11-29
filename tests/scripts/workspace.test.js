@@ -26,7 +26,7 @@ test("resolveWorkspacePackages does not include root package.json", () => {
 });
 
 test("resolveWorkspacePackages finds all app packages", () => {
-  assert.ok(results.some((p) => p.includes("apps/editor/package.json")));
+  assert.ok(results.some((p) => p.includes("apps/studio/package.json")));
   assert.ok(results.some((p) => p.includes("apps/docs/package.json")));
 });
 

@@ -3,9 +3,9 @@
 Thanks for your interest in contributing to DiceBear.
 
 This is the main monorepo: the JavaScript, PHP, Python, Rust, Go, Dart, and C#
-core libraries, the CLI, the docs site, the editor, and DiceBear Studio (the
-plugin for Figma) all live here. Repositories covering the JSON Schema, the
-avatar style definitions, and the HTTP API are separate and each have their own
+core libraries, the CLI, the docs site, and DiceBear Studio (the plugin for
+Figma) all live here. Repositories covering the JSON Schema, the avatar style
+definitions, and the HTTP API are separate and each have their own
 `CONTRIBUTING.md`:
 
 - [`dicebear/schema`](https://github.com/dicebear/schema/blob/main/CONTRIBUTING.md):
@@ -108,7 +108,6 @@ src/
 └── csharp/          # C# port (NuGet package `DiceBear.Core`)
 apps/
 ├── docs/            # VitePress documentation site (dicebear.com), including the Playground
-├── editor/          # The in-browser editor (editor.dicebear.com)
 └── studio/          # DiceBear Studio, the plugin for Figma
 tests/
 └── fixtures/parity/ # Cross-language parity fixtures (see below)
@@ -318,16 +317,6 @@ npm run build --workspace @dicebear/docs  # production build check
 
 For larger editorial changes, open a draft PR early so reviewers can follow
 along.
-
-## Editor changes (`apps/editor/`)
-
-The editor is the standalone app served at
-[editor.dicebear.com](https://editor.dicebear.com).
-
-```sh
-npm run dev --workspace @dicebear/editor
-npm run build --workspace @dicebear/editor
-```
 
 ## Studio changes (`apps/studio/`)
 

@@ -39,6 +39,7 @@
     "@types/json-schema": "^7.0.15",
     "@types/node": "^26.4.1",
     "esbuild": "^0.28.2",
+    "sass": "^1.103.1",
     "sharp": "^0.35.5",
     "typescript": "^5.9.3",
     "vue-tsc": "^3.3.11",

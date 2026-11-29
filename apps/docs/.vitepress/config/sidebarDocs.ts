@@ -166,7 +166,6 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Library', link: '/contribute/library/' },
       { text: 'HTTP API', link: '/contribute/http-api/' },
       { text: 'Documentation', link: '/contribute/documentation/' },
-      { text: 'Editor', link: '/contribute/editor/' },
     ],
   },
 ];
