@@ -1,5 +1,8 @@
 import type { Export, FrameSettings } from '../types';
 
+/** A URL on the DiceBear site. Figma's sandbox has no `URL` to parse it with. */
+const DICEBEAR_URL = /^(https?:\/\/)?www\.dicebear\.com([/?#:]|$)/i;
+
 export type LicenseFields = Pick<
   FrameSettings,
   'licenseName' | 'licenseUrl' | 'licenseText' | 'creator' | 'homepage' | 'sourceTitle' | 'source'
@@ -34,7 +37,7 @@ export function composeLicenseText(settings: LicenseFields): string {
 
   let result = '';
 
-  if (licenseName !== 'MIT' && !creatorUrl.includes('www.dicebear.com') && sourceName) {
+  if (licenseName !== 'MIT' && !DICEBEAR_URL.test(creatorUrl) && sourceName) {
     result += 'Remix of ';
   }
 
