@@ -9,6 +9,7 @@ import SiteSegmented from '@theme/components/site/SiteSegmented.vue';
 import { capitalCase } from 'change-case';
 import useStore from '@theme/stores/playground';
 import { stripHash } from '@theme/utils/avatar/colors';
+import { listSeparator } from '@theme/utils/listSeparator';
 import { navigateToColorKey } from '@theme/components/styles/styleOptionsKeys';
 import PlaygroundColorPicker from './PlaygroundColorPicker.vue';
 import PlaygroundRangeField from './PlaygroundRangeField.vue';
@@ -24,6 +25,10 @@ const props = defineProps<{
   contrastTo?: string | null;
   // The colors that are chosen to contrast with this one.
   contrastedBy?: string[];
+  // The colors this one keeps a minimum contrast ratio to.
+  minContrast?: { name: string; ratio: number }[];
+  // The colors that keep a minimum contrast ratio to this one.
+  minContrastBy?: string[];
 }>();
 
 const navigateToColor = inject(navigateToColorKey, null);
@@ -145,6 +150,13 @@ const contrastedNames = computed(() =>
     label: capitalCase(name),
   })),
 );
+
+const minContrastByNames = computed(() =>
+  (props.minContrastBy ?? []).map((name) => ({
+    name,
+    label: capitalCase(name),
+  })),
+);
 </script>
 
 <template>
@@ -259,6 +271,37 @@ const contrastedNames = computed(() =>
       </template>
       {{ contrastedNames.length > 1 ? 'are' : 'is' }} chosen to contrast with
       this color.
+    </p>
+    <p v-if="minContrast && minContrast.length > 0" class="pg-help">
+      Keeps a contrast ratio of at least
+      <template v-for="(item, index) in minContrast" :key="item.name">
+        {{ item.ratio }} to
+        <button
+          type="button"
+          class="pg-color-link hv-link"
+          @click="goTo(item.name)"
+        >
+          {{ capitalCase(item.name) }}</button>{{
+          listSeparator(index, minContrast.length)
+        }}
+      </template>
+      Values with less contrast are left out, unless none has enough.
+    </p>
+    <p v-if="minContrastByNames.length > 0" class="pg-help">
+      <template v-for="(item, index) in minContrastByNames" :key="item.name">
+        <template v-if="index > 0">{{
+          index === minContrastByNames.length - 1 ? ' and ' : ', '
+        }}</template>
+        <button
+          type="button"
+          class="pg-color-link hv-link"
+          @click="goTo(item.name)"
+        >
+          {{ item.label }}
+        </button>
+      </template>
+      {{ minContrastByNames.length > 1 ? 'keep' : 'keeps' }} a minimum contrast
+      to this color.
     </p>
   </div>
 </template>

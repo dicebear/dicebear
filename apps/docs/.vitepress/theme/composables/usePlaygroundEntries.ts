@@ -28,6 +28,8 @@ export type ColorInfo = {
   hasFillStops: boolean;
   hasOrder: boolean;
   contrastTo: string | null;
+  // Minimum contrast ratios to other colors, by name.
+  minContrast: Record<string, number>;
 };
 
 export type GeneralEntry = {
@@ -189,6 +191,7 @@ export function usePlaygroundEntries(styleName: Ref<string>) {
           field.type === 'color' && typeof field.contrastTo === 'string'
             ? field.contrastTo
             : null,
+        minContrast: { ...field.minContrast },
       });
     }
 

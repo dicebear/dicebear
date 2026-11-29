@@ -414,19 +414,49 @@ function luminance(hex: string): number {
   );
 }
 
+function contrastRatio(a: string, b: string): number {
+  const lumA = luminance(a);
+  const lumB = luminance(b);
+
+  return (Math.max(lumA, lumB) + 0.05) / (Math.min(lumA, lumB) + 0.05);
+}
+
 function sortByContrast(candidates: readonly string[], ref: string): string[] {
-  const refLum = luminance(ref);
-
   return Array.from(candidates)
-    .map((c) => {
-      const lum = luminance(c);
-      const ratio =
-        (Math.max(lum, refLum) + 0.05) / (Math.min(lum, refLum) + 0.05);
-
-      return { color: c, ratio };
-    })
+    .map((color) => ({ color, ratio: contrastRatio(color, ref) }))
     .sort((a, b) => b.ratio - a.ratio)
     .map((e) => e.color);
+}
+
+// Mirrors Color.filterMinContrast in the core: the candidates that reach every
+// minimum, or the ones that come closest when none does.
+function filterMinContrast(
+  candidates: string[],
+  references: readonly { color: string; ratio: number }[],
+): string[] {
+  const score = (color: string) =>
+    Math.min(
+      ...references.map((ref) => contrastRatio(color, ref.color) / ref.ratio),
+    );
+  const scores = candidates.map(score);
+  const passing = candidates.filter((_, i) => scores[i] >= 1);
+
+  if (passing.length > 0) {
+    return passing;
+  }
+
+  const best = Math.max(...scores);
+
+  return candidates.filter((_, i) => scores[i] === best);
+}
+
+// The groups whose pick decides about the pick of `group`.
+function colorReferences(group: ColorGroup): string[] {
+  return [
+    ...(group.contrastTo ? [group.contrastTo] : []),
+    ...(group.notEqualTo ?? []),
+    ...Object.keys(group.minContrast ?? {}),
+  ];
 }
 
 function topoSortColorGroups(
@@ -440,19 +470,10 @@ function topoSortColorGroups(
   }
 
   for (const [name, group] of Object.entries(groups)) {
-    const deps = new Set<string>();
-
-    for (const ref of group.notEqualTo ?? []) {
-      if (groups[ref]) {
-        deps.add(ref);
-      }
-    }
-
-    if (group.contrastTo && groups[group.contrastTo]) {
-      deps.add(group.contrastTo);
-    }
-
-    incoming.set(name, deps);
+    incoming.set(
+      name,
+      new Set(colorReferences(group).filter((ref) => groups[ref])),
+    );
   }
 
   const order: string[] = [];
@@ -491,7 +512,7 @@ function jointColorCount(groups: Record<string, ColorGroup>): bigint {
   }
 
   // Per-position flag: does any later group consume this group's pick
-  // (via `notEqualTo` or `contrastTo`)? If not, the recursion below
+  // (via `notEqualTo`, `contrastTo` or `minContrast`)? If not, the recursion below
   // produces the same count for every candidate — we can multiply
   // instead of enumerating. This collapses an N₁ × N₂ × … × Nₖ
   // cartesian product into k group-walks for constraint-free styles
@@ -499,17 +520,7 @@ function jointColorCount(groups: Record<string, ColorGroup>): bigint {
   const consumedByLater = new Array<boolean>(order.length).fill(false);
 
   for (let j = 0; j < order.length; j++) {
-    const laterSpec = groups[order[j]];
-
-    if (laterSpec.contrastTo) {
-      const refIdx = order.indexOf(laterSpec.contrastTo);
-
-      if (refIdx >= 0 && refIdx < j) {
-        consumedByLater[refIdx] = true;
-      }
-    }
-
-    for (const ref of laterSpec.notEqualTo ?? []) {
+    for (const ref of colorReferences(groups[order[j]])) {
       const refIdx = order.indexOf(ref);
 
       if (refIdx >= 0 && refIdx < j) {
@@ -533,27 +544,35 @@ function jointColorCount(groups: Record<string, ColorGroup>): bigint {
       return enumerate(idx + 1);
     }
 
-    let candidates: string[];
+    // The rules apply in the order of Resolver.#resolveColor.
     const contrastRef = spec.contrastTo
       ? picks.get(spec.contrastTo)
       : undefined;
+    let candidates = contrastRef ? sortByContrast(raw, contrastRef) : raw;
+
+    const excluded = new Set(
+      (spec.notEqualTo ?? []).map((ref) => picks.get(ref)),
+    );
+    const different = candidates.filter((c) => !excluded.has(c));
+
+    if (different.length > 0) {
+      candidates = different;
+    }
+
+    const minimums = Object.entries(spec.minContrast ?? {}).flatMap(
+      ([ref, ratio]) => {
+        const color = picks.get(ref);
+
+        return color === undefined ? [] : [{ color, ratio }];
+      },
+    );
+
+    if (minimums.length > 0) {
+      candidates = filterMinContrast(candidates, minimums);
+    }
 
     if (contrastRef) {
-      candidates = sortByContrast(raw, contrastRef).slice(0, 1);
-    } else {
-      const excluded = new Set<string>();
-
-      for (const ref of spec.notEqualTo ?? []) {
-        const picked = picks.get(ref);
-
-        if (picked !== undefined) {
-          excluded.add(picked);
-        }
-      }
-
-      const filtered = raw.filter((c) => !excluded.has(c));
-
-      candidates = filtered.length > 0 ? filtered : raw;
+      candidates = candidates.slice(0, 1);
     }
 
     if (!consumedByLater[idx]) {
@@ -707,7 +726,10 @@ function bigintLog10(n: bigint): number {
 // outcome (every hidden palette with two or more colors lets the visible
 // group reach its whole palette), and a `contrastTo` against a hidden
 // color is counted as a free pick over its palette, which can overcount
-// by that palette's size (2 in every shipped style, and never reached).
+// by that palette's size (2 in every shipped style, and never reached). A
+// `minContrast` against a hidden color is counted as a free pick too. That
+// overcounts where a value has too little contrast to the whole hidden
+// palette.
 function visibleColorCount(
   definition: StyleDefinition,
   groups: GroupIndex,
@@ -727,6 +749,11 @@ function visibleColorCount(
         group.contrastTo && groups.has(group.contrastTo, mask)
           ? group.contrastTo
           : undefined,
+      minContrast: Object.fromEntries(
+        Object.entries(group.minContrast ?? {}).filter(([ref]) =>
+          groups.has(ref, mask),
+        ),
+      ),
     };
   }
 

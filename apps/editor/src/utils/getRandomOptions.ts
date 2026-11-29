@@ -3,6 +3,7 @@ import type {
   ConfigStyleOptions,
   SelectedStyleOptions,
 } from '@/types';
+import filterMinContrast from '@/utils/filterMinContrast';
 import filterNotEqualTo from '@/utils/filterNotEqualTo';
 import getRandomBoolean from '@/utils/getRandomBoolean';
 import getRandomNumber from '@/utils/getRandomNumber';
@@ -26,7 +27,7 @@ export default function getRandomOptions(
 
     const styleOption = configStyleOptions[key];
 
-    // A circular contrastTo/notEqualTo chain would recurse forever. Core
+    // A circular chain of color constraints would recurse forever. Core
     // throws on those; here dropping the constraint is enough, since an
     // unresolvable reference just leaves the color unrestricted.
     if (!styleOption || resolving.has(key)) {
@@ -84,6 +85,14 @@ export default function getRandomOptions(
 
     if (excluded.length > 0) {
       candidates = filterNotEqualTo(candidates, excluded);
+    }
+
+    const minimums = Object.entries(styleOption.minContrast ?? {})
+      .map(([name, ratio]) => ({ color: resolve(`${name}Color`), ratio }))
+      .filter(({ color }) => Boolean(color));
+
+    if (minimums.length > 0) {
+      candidates = filterMinContrast(candidates, minimums);
     }
 
     // Contrast sorting already ranks the candidates by how well they read

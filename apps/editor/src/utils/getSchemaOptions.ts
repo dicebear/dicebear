@@ -143,6 +143,7 @@ export default function getSchemaOptions(style: Style): ConfigStyleOptions {
 
     const contrastTo = styleColor?.contrastTo();
     const notEqualTo = styleColor?.notEqualTo() ?? [];
+    const minContrast = styleColor?.minContrast() ?? {};
 
     result[key] = {
       values: Array.from(values.values()),
@@ -153,6 +154,9 @@ export default function getSchemaOptions(style: Style): ConfigStyleOptions {
       ...(isColor && contrastTo ? { contrastTo } : {}),
       ...(isColor && notEqualTo.length > 0
         ? { notEqualTo: Array.from(notEqualTo) }
+        : {}),
+      ...(isColor && Object.keys(minContrast).length > 0
+        ? { minContrast: { ...minContrast } }
         : {}),
     };
   }

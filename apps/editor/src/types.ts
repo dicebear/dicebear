@@ -7,9 +7,10 @@ export type ConfigStyleOption = {
   isArray?: boolean;
   values: string[];
   // Color group names, as declared by the style definition. `contrastTo` is a
-  // single group, `notEqualTo` a list.
+  // single group, `notEqualTo` a list, `minContrast` maps groups to a ratio.
   contrastTo?: string;
   notEqualTo?: string[];
+  minContrast?: Record<string, number>;
 };
 
 export type ConfigStyleOptions = Record<string, ConfigStyleOption>;

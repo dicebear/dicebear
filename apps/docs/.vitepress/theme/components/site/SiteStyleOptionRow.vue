@@ -16,6 +16,7 @@ import {
   getOptionValueOrder,
   isAnimationOption,
 } from '@theme/utils/styleOptionMeta';
+import { listSeparator } from '@theme/utils/listSeparator';
 import { styleLabel, track } from '@theme/utils/track';
 import type { OptionValue } from '../styles/styleOptionsKeys';
 import StyleOptionsPreview from '../styles/StyleOptionsPreview.vue';
@@ -215,6 +216,21 @@ const contrastHref = computed(() =>
   contrastTo.value ? `#${anchorId(`${contrastTo.value}Color`)}` : '',
 );
 
+// The groups this color keeps a minimum contrast to, as links.
+const minContrast = computed(() =>
+  fieldType.value === 'color'
+    ? Object.entries(props.value.minContrast ?? {}).map(
+        ([name, ratio], index, all) => ({
+          name,
+          ratio,
+          label: capitalCase(name),
+          href: `#${anchorId(`${name}Color`)}`,
+          separator: listSeparator(index, all.length),
+        }),
+      )
+    : [],
+);
+
 function anchorId(name: string): string {
   return `options-${name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
 }
@@ -302,6 +318,19 @@ function toggle() {
             The renderer picks the value with the strongest contrast against the
             selected {{ contrastLabel.toLowerCase() }} color, so additional
             values mainly serve as fallbacks.
+          </span>
+        </p>
+        <p v-if="minContrast.length > 0" class="site-style-option-contrast">
+          <Link2 :size="14" aria-hidden="true" />
+          <span>
+            Keeps a contrast ratio of at least
+            <template v-for="item in minContrast" :key="item.name">
+              {{ item.ratio }} to
+              <a :href="item.href" class="site-link">{{ item.label }}</a>{{
+                item.separator
+              }}
+            </template>
+            Values with less contrast are left out, unless none has enough.
           </span>
         </p>
         <div v-if="meta.length" class="site-style-option-meta">
