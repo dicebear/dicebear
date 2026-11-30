@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import { ArrowLeft, ArrowRight } from '@lucide/vue';
 import { useAvatarStyleList } from '@theme/composables/avatar';
-import { styleDisplayName } from '@theme/utils/styleMeta';
+import { styleDisplayName } from '@theme/utils/styleName';
 
 const props = defineProps<{
   styleName: string;

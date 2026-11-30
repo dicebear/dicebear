@@ -4,7 +4,7 @@
  * ways on from here, on yellow.
  */
 import { getStyleCardSeeds } from '@theme/config/previewRowSeeds';
-import { styleDisplayName } from '@theme/utils/styleMeta';
+import { styleDisplayName } from '@theme/utils/styleName';
 import SiteAvatar from '../site/SiteAvatar.vue';
 import SiteClosing from '../site/SiteClosing.vue';
 

@@ -7,7 +7,8 @@
  * same wording as the OG cards.
  */
 import { useData } from 'vitepress';
-import { capitalCase, kebabCase } from 'change-case';
+import { kebabCase } from 'change-case';
+import { styleDisplayName } from '@theme/utils/styleName';
 import type { ThemeOptions } from '@theme/types';
 import {
   normalizeLicense,
@@ -105,7 +106,7 @@ for (const [styleName, style] of Object.entries(theme.value.avatarStyles)) {
   const licenseName = formatLicenseName(meta.license?.name);
   const row: StyleRow = {
     slug,
-    displayName: capitalCase(styleName),
+    displayName: styleDisplayName(styleName),
     kind: attributionKind(meta),
     title: meta.title,
     sourceUrl: safeHttpUrl(meta.source),

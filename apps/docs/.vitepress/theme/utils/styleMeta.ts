@@ -1,10 +1,4 @@
-import { capitalCase } from 'change-case';
 import { getStyleCardSeeds } from '../config/previewRowSeeds';
-
-/** "big-ears-neutral" -> "Big Ears Neutral" */
-export function styleDisplayName(name: string): string {
-  return capitalCase(name);
-}
 
 export function stylePageUrl(name: string): string {
   return `/styles/${name}/`;

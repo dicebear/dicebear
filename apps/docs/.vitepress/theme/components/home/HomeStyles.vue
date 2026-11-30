@@ -9,7 +9,7 @@ import { useData, withBase } from 'vitepress';
 import { ArrowRight } from '@lucide/vue';
 import type { ThemeOptions } from '@theme/types';
 import { getStyleCardSeeds } from '@theme/config/previewRowSeeds';
-import { styleDisplayName } from '@theme/utils/styleMeta';
+import { styleDisplayName } from '@theme/utils/styleName';
 import { LINKS } from '@theme/config/home';
 import SiteAvatar from '../site/SiteAvatar.vue';
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useData } from 'vitepress';
-import { capitalCase } from 'change-case';
+import { styleDisplayName } from '@theme/utils/styleName';
 import { ThemeOptions } from '@theme/types';
 
 const { theme } = useData<ThemeOptions>();
@@ -16,7 +16,7 @@ const rows = computed(() => {
   const entries = Object.entries(theme.value.avatarUniqueCounts).map(
     ([key, entry]) => ({
       key,
-      title: capitalCase(key),
+      title: styleDisplayName(key),
       display: entry.display,
       log10: entry.log10,
     }),

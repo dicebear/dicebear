@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as path from 'node:path';
-import { capitalCase } from 'change-case';
+import { styleDisplayName } from '../.vitepress/theme/utils/styleName.ts';
 
 const check = process.argv.includes('--check');
 
@@ -23,7 +23,7 @@ const IMPORT =
 const SECTION = '## Presets';
 
 function galleryPage(styleName: string) {
-  const title = capitalCase(styleName);
+  const title = styleDisplayName(styleName);
 
   return `---
 title: ${title} Presets – Avatar Style

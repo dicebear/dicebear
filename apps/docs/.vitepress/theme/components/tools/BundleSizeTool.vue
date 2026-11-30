@@ -11,7 +11,8 @@ import SiteCheckbox from '@theme/components/site/SiteCheckbox.vue';
 import SiteSearch from '@theme/components/site/SiteSearch.vue';
 import SiteNotice from '@theme/components/site/SiteNotice.vue';
 import SiteSegmented from '@theme/components/site/SiteSegmented.vue';
-import { styleDisplayName, styleSeed } from '@theme/utils/styleMeta';
+import { styleSeed } from '@theme/utils/styleMeta';
+import { styleDisplayName } from '@theme/utils/styleName';
 import type { AvatarStyleSize, ThemeOptions } from '@theme/types';
 
 const { theme } = useData<ThemeOptions>();

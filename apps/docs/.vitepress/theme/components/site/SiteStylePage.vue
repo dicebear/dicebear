@@ -12,7 +12,7 @@ import { getStyleCategory } from '@theme/config/styleCategories';
 import { useStyleRankings } from '@theme/composables/useStyleRankings';
 import { artistHref, isGuestStyle } from '@theme/utils/artists';
 import { formatLicenseName } from '@theme/utils/format';
-import { styleDisplayName } from '@theme/utils/styleMeta';
+import { styleDisplayName } from '@theme/utils/styleName';
 import { safeHttpUrl } from '@theme/utils/url';
 import SitePageHead, { type SiteChip } from './SitePageHead.vue';
 import SiteSection from './SiteSection.vue';

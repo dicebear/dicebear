@@ -6,7 +6,8 @@
  * because it names the style.
  */
 import { computed, ref, shallowRef, watch } from 'vue';
-import { capitalCase, kebabCase } from 'change-case';
+import { kebabCase } from 'change-case';
+import { styleDisplayName } from '@theme/utils/styleName';
 import { ArrowLeft } from '@lucide/vue';
 import type { StyleDefinition } from '@dicebear/core';
 import { loadStylePresets, type StylePreset } from '@theme/config/presets';
@@ -24,7 +25,7 @@ const props = defineProps<{
 }>();
 
 const slug = computed(() => kebabCase(props.styleName));
-const styleTitle = computed(() => capitalCase(props.styleName));
+const styleTitle = computed(() => styleDisplayName(props.styleName));
 const category = computed(() => getStyleCategory(slug.value));
 
 const presets = shallowRef<StylePreset[]>([]);

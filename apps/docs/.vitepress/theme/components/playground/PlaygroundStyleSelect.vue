@@ -6,7 +6,7 @@
  * sheet from the bottom.
  */
 import { computed, ref } from 'vue';
-import { capitalCase } from 'change-case';
+import { styleDisplayName } from '@theme/utils/styleName';
 import { storeToRefs } from 'pinia';
 import { useData } from 'vitepress';
 import { useMediaQuery } from '@vueuse/core';
@@ -83,7 +83,7 @@ function onHide() {
 const currentName = computed(() =>
   store.isCustomStyle
     ? (store.customStyles[avatarStyleName.value]?.name ?? 'Custom Style')
-    : capitalCase(avatarStyleName.value),
+    : styleDisplayName(avatarStyleName.value),
 );
 
 // Who drew the style and under which license, the line under its name.

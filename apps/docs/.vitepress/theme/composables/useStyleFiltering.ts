@@ -1,5 +1,6 @@
 import { ref, computed, type Ref } from 'vue';
-import { kebabCase, capitalCase } from 'change-case';
+import { kebabCase } from 'change-case';
+import { styleDisplayName } from '@theme/utils/styleName';
 import type { CustomStyleEntry } from '@theme/types';
 import {
   CUSTOM_CATEGORY,
@@ -36,7 +37,7 @@ export function useStyleFiltering(
 
         return {
           name: styleName,
-          displayName: capitalCase(styleName),
+          displayName: styleDisplayName(styleName),
           slug: kebabCase(styleName),
           creator: style.meta.creator || 'Unknown',
           license: rawLicense,

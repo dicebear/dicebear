@@ -59,7 +59,7 @@ import { supportRepos, supportSections } from './theme/config/support.ts';
 import type { StylePreset } from './theme/config/presets.ts';
 import { formatLicenseName } from './theme/utils/format.ts';
 import { attributionKind, attributionPrefix } from './theme/utils/license.ts';
-import { capitalCase } from 'change-case';
+import { styleDisplayName } from './theme/utils/styleName.ts';
 
 /**
  * How much prose a page needs for a Markdown mirror to be worth writing.
@@ -658,7 +658,7 @@ function renderLicensesPage(intro: string): string {
     }
 
     rows[bucket].push(
-      `- ${capitalCase(name)} (${siteUrl(`/styles/${name}/`)}): ${credit}`,
+      `- ${styleDisplayName(name)} (${siteUrl(`/styles/${name}/`)}): ${credit}`,
     );
   }
 
@@ -780,7 +780,7 @@ async function buildPage(
       /^<SiteStylePage\b[^>]*>\n([\s\S]*?)\n<\/SiteStylePage>/m,
     );
     const intro = mount
-      ? `# ${capitalCase(styleName)}\n\n${mount[1].trim()}`
+      ? `# ${styleDisplayName(styleName)}\n\n${mount[1].trim()}`
       : body.split(/^<[A-Z]/m)[0];
     markdown = await renderStylePage(styleName, renderMarkdown(intro));
   } else if (presetsOf && avatarStyles[presetsOf]) {
@@ -790,7 +790,7 @@ async function buildPage(
       /^<SitePresetsPage\b[^>]*>\n([\s\S]*?)\n<\/SitePresetsPage>/m,
     );
     const intro = mount
-      ? `# ${capitalCase(presetsOf)} presets\n\n${mount[1].trim()}`
+      ? `# ${styleDisplayName(presetsOf)} presets\n\n${mount[1].trim()}`
       : body.split(/^<[A-Z]/m)[0];
     markdown =
       renderMarkdown(intro).trimEnd() +

@@ -14,13 +14,8 @@
  * use when they generate them, so deriving the spelling here is safe for any
  * style name.
  */
-import {
-  camelCase,
-  constantCase,
-  kebabCase,
-  pascalCase,
-  snakeCase,
-} from 'change-case';
+import { constantCase, kebabCase, snakeCase } from 'change-case';
+import { styleCamelName, stylePascalName } from '../utils/styleName.ts';
 
 export interface UsageSnippet {
   /** Stable identifier, also the tab value on the style pages. */
@@ -168,7 +163,7 @@ let svg = avatar.to_svg();`,
 	"github.com/dicebear/styles/v${major}"
 )
 
-style, _ := dicebear.NewStyle([]byte(styles.${pascalCase(styleName)}))
+style, _ := dicebear.NewStyle([]byte(styles.${stylePascalName(styleName)}))
 avatar, _ := dicebear.NewAvatar(style, ${arg.go})
 
 svg := avatar.SVG()`,
@@ -182,7 +177,7 @@ svg := avatar.SVG()`,
       code: `import 'package:dicebear_core/dicebear_core.dart';
 import 'package:dicebear_styles/${snakeCase(styleName)}.dart';
 
-final style = Style.parse(${camelCase(styleName)});
+final style = Style.parse(${styleCamelName(styleName)});
 final avatar = Avatar(style, ${arg.dart});
 
 final svg = avatar.svg;`,
@@ -197,7 +192,7 @@ final svg = avatar.svg;`,
       code: `using System.Text.Json.Nodes;
 using DiceBear;
 
-var style = Style.Parse(Styles.${pascalCase(styleName)});
+var style = Style.Parse(Styles.${stylePascalName(styleName)});
 var avatar = new Avatar(style, ${arg.csharp});
 
 var svg = avatar.ToSvg();`,

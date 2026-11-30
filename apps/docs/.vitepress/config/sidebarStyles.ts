@@ -1,5 +1,5 @@
-import { capitalCase } from 'change-case';
 import type { DefaultTheme } from 'vitepress';
+import { styleDisplayName } from '../theme/utils/styleName.ts';
 import avatarStyles from './avatarStyles.ts';
 
 const sidebar: DefaultTheme.SidebarItem[] = [
@@ -8,7 +8,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     items: Object.keys(avatarStyles)
       .sort((a, b) => a.localeCompare(b))
       .map((styleName) => {
-        const label = capitalCase(styleName);
+        const label = styleDisplayName(styleName);
 
         return { text: label, link: `/styles/${styleName}/` };
       }),
