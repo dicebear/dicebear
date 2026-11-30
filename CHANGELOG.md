@@ -8,6 +8,17 @@ and this project adheres to
 
 ## [Unreleased]
 
+The first stable release of 11.1. The code of the cores is the same as in
+11.1.0-rc.1, only the required schema changed.
+
+### Changed
+
+- **Core:** Every core requires the released schema 3.1.0 instead of 3.1.0-rc.1:
+  npm `@dicebear/schema` `^3.1.0`, Packagist `dicebear/schema` `^3.1.0`, PyPI
+  `dicebear-schema>=3.1.0,<4`, crates.io `dicebear-schema` `3.1.0`, pub.dev
+  `dicebear_schema` `^3.1.0`, NuGet `DiceBear.Schema` `[3.1.0,4.0.0)` and Go
+  `github.com/dicebear/schema/v3` v3.1.0.
+
 ## [11.1.0-rc.1] - 2026-11-29
 
 ### Added
