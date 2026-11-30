@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A color group no longer offers rules that would go in a circle, such as a minimum contrast from the hair to the skin
   and from the skin to the hair. DiceBear cannot render such a style. A circle that is already there is shown in the
   panel and reported by the export.
+- The export writes `clip-rule` only on paths that a clip path uses. On all other paths it had no effect, so definitions
+  with even-odd shapes get smaller and look the same.
 
 ### Fixed
 
