@@ -92,15 +92,30 @@ function shareElement(fill: ChannelPaint | undefined, stroke: ChannelPaint): boo
   return fill?.style === undefined && stroke.style === undefined;
 }
 
+/** A path that paints. `clip-rule` has no effect on it and stays out. */
 function pathElement(path: VectorPath, attributes: Record<string, string>): INode {
   const result: Record<string, string> = { d: path.data, ...attributes };
 
   if (path.windingRule === 'EVENODD') {
     result['fill-rule'] = 'evenodd';
-    result['clip-rule'] = 'evenodd';
   }
 
   return element('path', result);
+}
+
+/**
+ * A path that a clip path contains or references. Only `clip-rule` counts in
+ * there, and a referenced path can paint somewhere else as well, so it carries
+ * both rules.
+ */
+function clipPathElement(path: VectorPath, attributes: Record<string, string>): INode {
+  const result = pathElement(path, attributes);
+
+  if (path.windingRule === 'EVENODD') {
+    result.attributes['clip-rule'] = 'evenodd';
+  }
+
+  return result;
 }
 
 async function channelPaints(ctx: Context, node: SceneNode & GeometryMixin, channel: PaintChannel, size: Size) {
@@ -349,7 +364,7 @@ function alignOutlinedStroke(
       element(
         'clipPath',
         { id },
-        outline.map((path) => pathElement(path, {})),
+        outline.map((path) => clipPathElement(path, {})),
       ),
     );
 
@@ -441,15 +456,17 @@ function alignedStrokeElements(
   const id = ctx.nextId('shape');
   const shared = primitive !== null || samePaths(line, outline);
   const paths = shared && primitive === null ? alongLine(line, outline) : outline;
+  // An inside stroke is clipped to the geometry, an outside stroke masked by it.
+  const toElement = node.strokeAlign === 'INSIDE' ? clipPathElement : pathElement;
   const geometry =
     primitive !== null
       ? element(primitive.name, { id, ...primitive.attributes })
       : paths.length === 1
-        ? pathElement(paths[0], { id })
+        ? toElement(paths[0], { id })
         : element(
             'g',
             { id },
-            paths.map((path) => pathElement(path, {})),
+            paths.map((path) => toElement(path, {})),
           );
   const reference = (attributes: Record<string, string> = {}): INode =>
     element('use', { href: `#${id}`, ...attributes });
@@ -946,7 +963,7 @@ async function containerElements(ctx: Context, node: SceneNode & ChildrenMixin, 
     const outline = (node as SceneNode & GeometryMixin).fillGeometry;
     const shape =
       outline.length > 0
-        ? outline.map((path) => pathElement(path, {}))
+        ? outline.map((path) => clipPathElement(path, {}))
         : [element('rect', { width: formatNumber(node.width), height: formatNumber(node.height) })];
 
     ctx.defs.push(element('clipPath', { id }, shape));

@@ -122,9 +122,79 @@ describe('serializeTree', () => {
     expect(await svg(container('FRAME', [inside]))).toBe(
       '<path d="M0 0H10V10H0Z" fill="#000000"/>' +
         '<g clip-path="url(#clip0)">' +
-        '<path d="M-1 -1H11V11H-1ZM1 1H9V9H1Z" fill="#ffffff" fill-rule="evenodd" clip-rule="evenodd"/>' +
+        '<path d="M-1 -1H11V11H-1ZM1 1H9V9H1Z" fill="#ffffff" fill-rule="evenodd"/>' +
         '</g>' +
         '<defs><clipPath id="clip0"><path d="M0 0H10V10H0Z"/></clipPath></defs>',
+    );
+  });
+
+  it('writes the clip rule only where a clip path uses it', async () => {
+    const ring = [{ windingRule: 'EVENODD', data: 'M0 0H10V10H0ZM4 4H6V6H4Z' }];
+    const black = [solid(0, 0, 0)];
+    const white = [solid(1, 1, 1)];
+
+    // A path that only paints.
+    expect(await svg(container('FRAME', [shape('VECTOR', { fills: black, fillGeometry: ring })]))).toBe(
+      '<path d="M0 0H10V10H0ZM4 4H6V6H4Z" fill="#000000" fill-rule="evenodd"/>',
+    );
+
+    // A frame that clips its children to its outline.
+    const frame = container('FRAME', [shape('RECTANGLE', { fills: black })], {
+      clipsContent: true,
+      fillGeometry: ring,
+    });
+
+    expect(await svg(container('FRAME', [frame]), { clipFrames: true })).toBe(
+      '<g clip-path="url(#clip0)"><rect width="10" height="10" fill="#000000"/></g>' +
+        '<defs><clipPath id="clip0">' +
+        '<path d="M0 0H10V10H0ZM4 4H6V6H4Z" fill-rule="evenodd" clip-rule="evenodd"/>' +
+        '</clipPath></defs>',
+    );
+
+    // An outlined inside stroke: the outline clips, the fill and the stroke paint.
+    const outlined = shape('VECTOR', {
+      fills: black,
+      strokes: white,
+      strokeAlign: 'INSIDE',
+      fillGeometry: ring,
+      strokeGeometry: [{ windingRule: 'NONZERO', data: 'M-1 -1H11V11H-1Z' }],
+    });
+
+    expect(await svg(container('FRAME', [outlined]))).toBe(
+      '<path d="M0 0H10V10H0ZM4 4H6V6H4Z" fill="#000000" fill-rule="evenodd"/>' +
+        '<g clip-path="url(#clip0)"><path d="M-1 -1H11V11H-1Z" fill="#ffffff"/></g>' +
+        '<defs><clipPath id="clip0">' +
+        '<path d="M0 0H10V10H0ZM4 4H6V6H4Z" fill-rule="evenodd" clip-rule="evenodd"/>' +
+        '</clipPath></defs>',
+    );
+
+    // An outside stroke along the geometry: a mask references it, no clip path does.
+    const outside = shape('BOOLEAN_OPERATION', {
+      fills: black,
+      strokes: white,
+      strokeAlign: 'OUTSIDE',
+      fillGeometry: ring,
+      strokeGeometry: [{ windingRule: 'EVENODD', data: 'M0 0' }],
+    });
+
+    expect(await svg(container('FRAME', [outside]))).toContain(
+      '<defs><path d="M0 0H10V10H0ZM4 4H6V6H4Z" id="shape0" fill-rule="evenodd"/><mask',
+    );
+
+    // An inside stroke along several paths: the clip path references the group.
+    const inside = shape('BOOLEAN_OPERATION', {
+      fills: black,
+      strokes: white,
+      strokeAlign: 'INSIDE',
+      fillGeometry: [...ring, { windingRule: 'NONZERO', data: 'M20 0H30V10H20Z' }],
+      strokeGeometry: [{ windingRule: 'EVENODD', data: 'M0 0' }],
+    });
+
+    expect(await svg(container('FRAME', [inside]))).toContain(
+      '<defs><g id="shape0">' +
+        '<path d="M0 0H10V10H0ZM4 4H6V6H4Z" fill-rule="evenodd" clip-rule="evenodd"/>' +
+        '<path d="M20 0H30V10H20Z"/>' +
+        '</g><clipPath id="clip0"><use href="#shape0"/></clipPath></defs>',
     );
   });
 
@@ -140,7 +210,7 @@ describe('serializeTree', () => {
     expect(await svg(container('FRAME', [outside]))).toBe(
       '<path d="M0 0H10V10H0Z" fill="#000000"/>' +
         '<g mask="url(#mask0)">' +
-        '<path d="M-1 -1H11V11H-1ZM1 1H9V9H1Z" fill="#ffffff" fill-rule="evenodd" clip-rule="evenodd"/>' +
+        '<path d="M-1 -1H11V11H-1ZM1 1H9V9H1Z" fill="#ffffff" fill-rule="evenodd"/>' +
         '</g>' +
         '<defs><mask id="mask0" maskUnits="userSpaceOnUse" x="-4" y="-4" width="18" height="18">' +
         '<rect x="-4" y="-4" width="18" height="18" fill="#ffffff"/><path d="M0 0H10V10H0Z" fill="#000000"/>' +
@@ -315,7 +385,7 @@ describe('serializeTree', () => {
     });
 
     expect(await svg(container('FRAME', [union]))).toBe(
-      '<path d="M0 0H10V10H0ZM4 4H6V6H4Z" fill="#000000" fill-rule="evenodd" clip-rule="evenodd" stroke="#ffffff" stroke-width="2"/>',
+      '<path d="M0 0H10V10H0ZM4 4H6V6H4Z" fill="#000000" fill-rule="evenodd" stroke="#ffffff" stroke-width="2"/>',
     );
   });
 
