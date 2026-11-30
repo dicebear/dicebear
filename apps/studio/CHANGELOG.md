@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   panel and reported by the export.
 - The export writes `clip-rule` only on paths that a clip path uses. On all other paths it had no effect, so definitions
   with even-odd shapes get smaller and look the same.
+- Reference `@dicebear/schema@3.1.0` in exported definition files (was `3.0.0`), the version that knows `minContrast`.
 
 ### Fixed
 
