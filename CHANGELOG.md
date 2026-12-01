@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [11.1.0-rc.2] - 2026-12-01
+
 The second release candidate of 11.1. The code of the cores is the same as in
 11.1.0-rc.1, only the required schema changed.
 
@@ -924,7 +926,9 @@ See the
 - **BREAKING:** Individual style packages (e.g. `@dicebear/initials`) have been
   removed in favor of `@dicebear/styles`.
 
-[Unreleased]: https://github.com/dicebear/dicebear/compare/v11.1.0-rc.1...HEAD
+[Unreleased]: https://github.com/dicebear/dicebear/compare/v11.1.0-rc.2...HEAD
+[11.1.0-rc.2]:
+  https://github.com/dicebear/dicebear/compare/v11.1.0-rc.1...v11.1.0-rc.2
 [11.1.0-rc.1]:
   https://github.com/dicebear/dicebear/compare/v11.0.0...v11.1.0-rc.1
 [11.0.0]: https://github.com/dicebear/dicebear/compare/v11.0.0-rc.4...v11.0.0
