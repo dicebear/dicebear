@@ -217,41 +217,6 @@ function addOutcome(target: Outcomes, mask: GroupMask, count: bigint): void {
   target.set(mask, (target.get(mask) ?? 0n) + count);
 }
 
-function mergeOutcomes(target: Outcomes, source: Outcomes): void {
-  for (const [mask, count] of source) {
-    addOutcome(target, mask, count);
-  }
-}
-
-// Cartesian product of two outcome tables: masks union, counts multiply.
-function productOutcomes(a: Outcomes, b: Outcomes): Outcomes {
-  const out: Outcomes = new Map();
-
-  for (const [maskA, countA] of a) {
-    for (const [maskB, countB] of b) {
-      addOutcome(out, maskA | maskB, countA * countB);
-    }
-  }
-
-  return out;
-}
-
-function scaleOutcomes(source: Outcomes, factor: bigint): Outcomes {
-  if (factor === 1n) {
-    return source;
-  }
-
-  const out: Outcomes = new Map();
-
-  for (const [mask, count] of source) {
-    out.set(mask, count * factor);
-  }
-
-  return out;
-}
-
-const NOT_RENDERED: Outcomes = new Map([[0n, 1n]]);
-
 class GroupIndex {
   readonly #bits = new Map<string, GroupMask>();
 
@@ -283,90 +248,151 @@ class GroupIndex {
   }
 }
 
+// A bitmask over the components a style can draw, one bit per component.
+type ComponentMask = bigint;
+
 /**
- * Computes the distinct renderings produced when a `<use>` of `name` is
- * rendered, grouped by the color groups those renderings reference.
- * Mirrors {@link Resolver.variant}, {@link Resolver.componentTransform},
- * and the probability short-circuit in `Resolver.#isVisible`.
- *
- * Exact for tree-shaped reachability (one parent per component). The two
- * shipped definitions with shared descendants (lorelei: `mouth` reachable
- * through `head` and `beard`; micah: `mouth` reachable through canvas and
- * `facialHair`) are overcounted by a factor of `outcomes(shared)` per
- * extra parent. Acceptable trade-off — the alternative is a full
- * variant-tuple enumeration that scales as 7^49 for circles.
+ * The components the canvas can reach, each after every component that can
+ * draw it. The core rejects a definition whose components draw each other in a
+ * circle.
  */
-function outcomes(
-  definition: StyleDefinition,
-  groups: GroupIndex,
-  name: string,
-  visited: Set<string>,
-): Outcomes {
-  if (visited.has(name)) {
-    return NOT_RENDERED;
-  }
+function drawingOrder(definition: StyleDefinition): string[] {
+  const order: string[] = [];
+  const visited = new Set<string>();
 
-  const base = resolveBase(definition, name);
-
-  if (!base) {
-    return NOT_RENDERED;
-  }
-
-  visited.add(name);
-
-  const variantSum: Outcomes = new Map();
-
-  for (const variant of effectiveVariants(base.component)) {
-    let product: Outcomes = new Map([[groups.maskOf(variant.elements), 1n]]);
-
-    for (const ref of scanElements(variant.elements).components) {
-      product = productOutcomes(
-        product,
-        outcomes(definition, groups, ref, visited),
-      );
+  const visit = (name: string): void => {
+    if (visited.has(name)) {
+      return;
     }
 
-    mergeOutcomes(variantSum, product);
-  }
+    visited.add(name);
 
-  visited.delete(name);
+    const base = resolveBase(definition, name);
 
-  const rendered = scaleOutcomes(
-    variantSum,
-    transformMultiplier(base.component),
-  );
-  const p = base.component.probability ?? 100;
+    for (const variant of base ? effectiveVariants(base.component) : []) {
+      scanElements(variant.elements).components.forEach(visit);
+    }
 
-  if (p <= 0) {
-    return NOT_RENDERED;
-  }
+    order.push(name);
+  };
 
-  if (p >= 100) {
-    return rendered;
-  }
+  scanElements(definition.canvas?.elements).components.forEach(visit);
 
-  const withAbsent = new Map(rendered);
-
-  mergeOutcomes(withAbsent, NOT_RENDERED);
-
-  return withAbsent;
+  return order.reverse();
 }
 
+// Counts per set of components that are still to be drawn and per color mask.
+class DrawingStates {
+  readonly #counts = new Map<ComponentMask, Outcomes>();
+
+  add(open: ComponentMask, mask: GroupMask, count: bigint): void {
+    let outcomes = this.#counts.get(open);
+
+    if (!outcomes) {
+      outcomes = new Map();
+      this.#counts.set(open, outcomes);
+    }
+
+    addOutcome(outcomes, mask, count);
+  }
+
+  *[Symbol.iterator](): Generator<[ComponentMask, GroupMask, bigint]> {
+    for (const [open, outcomes] of this.#counts) {
+      for (const [mask, count] of outcomes) {
+        yield [open, mask, count];
+      }
+    }
+  }
+}
+
+/**
+ * Counts the distinct renderings of a definition, grouped by the color groups
+ * they reference. Mirrors {@link Resolver.variant},
+ * {@link Resolver.componentTransform}, and the probability short-circuit in
+ * `Resolver.#isVisible`.
+ *
+ * The resolver picks the variant and the transform of a component once per
+ * avatar, no matter how many other components draw it. Jonna, for example,
+ * draws the head again within the hair. So the components are gone through one
+ * by one, and all that is kept is how many renderings wait for which components:
+ * a component adds its choices where one of the picks so far draws it, and
+ * changes nothing anywhere else.
+ */
 function componentOutcomes(
   definition: StyleDefinition,
   groups: GroupIndex,
 ): Outcomes {
-  const elements = definition.canvas?.elements;
-  let total: Outcomes = new Map([[groups.maskOf(elements), 1n]]);
+  const order = drawingOrder(definition);
+  const bits = new Map(order.map((name, i) => [name, 1n << BigInt(i)]));
+  const drawnBy = (elements: unknown): ComponentMask => {
+    let open = 0n;
 
-  for (const ref of scanElements(elements).components) {
-    total = productOutcomes(
-      total,
-      outcomes(definition, groups, ref, new Set()),
-    );
+    for (const name of scanElements(elements).components) {
+      open |= bits.get(name) ?? 0n;
+    }
+
+    return open;
+  };
+
+  const canvas = definition.canvas?.elements;
+  let states = new DrawingStates();
+
+  states.add(drawnBy(canvas), groups.maskOf(canvas), 1n);
+
+  for (const name of order) {
+    const bit = bits.get(name) ?? 0n;
+    const choices = componentChoices(definition, groups, name, drawnBy);
+    const next = new DrawingStates();
+
+    for (const [open, mask, count] of states) {
+      if ((open & bit) === 0n) {
+        next.add(open, mask, count);
+
+        continue;
+      }
+
+      for (const [drawn, colors, choiceCount] of choices) {
+        next.add((open & ~bit) | drawn, mask | colors, count * choiceCount);
+      }
+    }
+
+    states = next;
+  }
+
+  const total: Outcomes = new Map();
+
+  for (const [, mask, count] of states) {
+    addOutcome(total, mask, count);
   }
 
   return total;
+}
+
+/** What a component adds to the avatars that draw it. */
+function componentChoices(
+  definition: StyleDefinition,
+  groups: GroupIndex,
+  name: string,
+  drawnBy: (elements: unknown) => ComponentMask,
+): DrawingStates {
+  const choices = new DrawingStates();
+  const component = resolveBase(definition, name)?.component;
+  const variants = component ? effectiveVariants(component) : [];
+  const probability = component?.probability ?? 100;
+
+  if (component && probability > 0) {
+    const transforms = transformMultiplier(component);
+
+    for (const { elements } of variants) {
+      choices.add(drawnBy(elements), groups.maskOf(elements), transforms);
+    }
+  }
+
+  if (probability < 100 || variants.length === 0) {
+    choices.add(0n, 0n, 1n);
+  }
+
+  return choices;
 }
 
 function normalizeHex(input: string): string {

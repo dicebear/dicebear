@@ -23,7 +23,8 @@ The estimate follows the choices the renderer makes:
 - Every visible component adds one pick among its variants. Variants with weight
   `0` don't count, because the seed never picks them unless every variant has
   weight `0`. A component that only sometimes appears adds "not drawn" as one
-  more outcome.
+  more outcome. A component that is drawn in several places counts once, because
+  every place shows the same variant.
 - Component rotation, translation, and scale count at a grain the eye can tell
   apart: whole degrees, whole percent of the component's size, and hundredths of
   scale, or the range's own `step` where that is coarser. The renderer samples
