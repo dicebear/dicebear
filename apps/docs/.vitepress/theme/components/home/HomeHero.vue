@@ -45,15 +45,14 @@ function onInput(event: Event) {
       >
         <SiteAvatar
           sticker
-          mode="library"
           :style-name="item.name"
           :options="
             item.name === demo.styleName.value
               ? demo.options.value
-              : { seed: demo.seed.value }
+              : { seed: demo.drawnSeed.value }
           "
           :lazy="false"
-          :alt="`${item.title} avatar for the seed ${demo.seed.value}`"
+          :alt="`${item.title} avatar for the seed ${demo.drawnSeed.value}`"
         />
       </li>
     </ul>

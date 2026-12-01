@@ -149,7 +149,7 @@ const GALLERY_ALT =
                 <SiteAvatar
                   v-for="seed in ['Felix', 'Mia', 'Noah']"
                   :key="seed"
-                  mode="library"
+                  exact
                   :style-name="DEFINITION_STYLE"
                   :options="{ seed }"
                   :size="36"

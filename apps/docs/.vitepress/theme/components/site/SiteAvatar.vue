@@ -4,6 +4,10 @@
  * CDN caches, or locally through the library where a page shows many
  * option sets at once (preset tiles, variant previews).
  *
+ * The avatar is a teaser unless `exact` is set and then filters for friendly
+ * faces, see `teaserOptions`. Set `exact` where it stands for code or for one
+ * option.
+ *
  * Without a size the tile fills its column. `sticker` puts it on the white
  * card with a shadow. The corners are a quarter of the size unless a radius
  * is given. A parent can resize the tile at a breakpoint through
@@ -15,6 +19,7 @@ import { computedAsync } from '@vueuse/core';
 import { Avatar } from '@dicebear/core';
 import { getAvatarApiUrl } from '@theme/utils/avatar/api';
 import { clonePlain, loadAvatarStyle } from '@theme/utils/avatar/style';
+import { teaserOptions } from '@theme/utils/avatar/teaser';
 
 const props = withDefaults(
   defineProps<{
@@ -26,6 +31,7 @@ const props = withDefaults(
     alt?: string;
     lazy?: boolean;
     sticker?: boolean;
+    exact?: boolean;
   }>(),
   {
     options: () => ({}),
@@ -42,7 +48,8 @@ const props = withDefaults(
 // happened to start with.
 const src = computedAsync(async () => {
   const { styleName, mode } = props;
-  const options = clonePlain(props.options);
+  const given = clonePlain(props.options);
+  const options = props.exact ? given : teaserOptions(given);
 
   if (mode === 'http-api') {
     return getAvatarApiUrl(styleName, options);

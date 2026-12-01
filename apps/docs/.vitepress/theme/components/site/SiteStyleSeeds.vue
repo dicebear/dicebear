@@ -24,6 +24,7 @@ const seeds = computed(() => getPreviewRowSeeds(props.styleName));
     >
       <SiteAvatar
         sticker
+        mode="library"
         :style-name="styleName"
         :options="{ seed }"
         :alt="`${styleName} avatar for the seed ${seed}`"

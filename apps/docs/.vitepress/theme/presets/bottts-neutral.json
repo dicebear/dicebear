@@ -1,67 +1,38 @@
 {
   "presets": [
     {
-      "id": "bare",
-      "name": "Bare",
-      "summary": "No surface texture, flat shell.",
-      "description": "The style stripped back: the texture overlay switched off for a flat, clean face plate.",
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the eyes and mouths.",
       "options": {
-        "textureProbability": 0
+        "tags": ["mood:positive"]
       }
     },
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "A brass robot on tanned metal.",
-      "description": "The whole robot is drawn on the background here, so one palette change carries the picture. Seven eye sets and one mouth carry a color painted into the artwork rather than exposed as a group, so those variants drop out.",
+      "id": "rusty",
+      "name": "Rusty",
+      "summary": "Worn metal in rust and ochre.",
+      "description": "Dirt and grunge on every robot.",
       "options": {
-        "backgroundColor": ["8a6a3f", "a3814f", "6f5433", "b59463"],
-        "eyesVariant": [
-          "dizzy",
-          "glow",
-          "happy",
-          "robocop",
-          "round",
-          "roundFrame01",
-          "sensor"
-        ],
-        "mouthVariant": [
-          "bite",
-          "grill01",
-          "grill02",
-          "grill03",
-          "smile01",
-          "smile02",
-          "square01",
-          "square02"
-        ]
+        "textureProbability": 100,
+        "textureVariant": ["dirty01", "dirty02", "grunge01", "grunge02"],
+        "backgroundColor": ["a0522d", "b8743a", "8a5a3c", "c08a4a"]
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "Bare metal, four steps of grey.",
-      "description": "Grey suits the subject better than most styles: a robot in steel is not a compromise. Seven eye sets and one mouth carry a color painted into the artwork rather than exposed as a group, so those variants drop out.",
+      "id": "electric",
+      "name": "Electric",
+      "summary": "Acid shells at full saturation.",
+      "description": "The other direction: six colors past anything the style ships. The LEDs and hearts stay, because loud is the point here.",
       "options": {
-        "backgroundColor": ["4a4d52", "6b6f75", "8d9197", "b2b6bc"],
-        "eyesVariant": [
-          "dizzy",
-          "glow",
-          "happy",
-          "robocop",
-          "round",
-          "roundFrame01",
-          "sensor"
-        ],
-        "mouthVariant": [
-          "bite",
-          "grill01",
-          "grill02",
-          "grill03",
-          "smile01",
-          "smile02",
-          "square01",
-          "square02"
+        "backgroundColor": [
+          "ff2e88",
+          "00e5ff",
+          "ffe600",
+          "7cff00",
+          "ff6a00",
+          "b400ff"
         ]
       }
     },
@@ -94,54 +65,14 @@
       }
     },
     {
-      "id": "muted",
-      "name": "Muted",
-      "summary": "An earthy shell instead of the bright one.",
-      "description": "The style ships 22 saturated colors. Six earthy ones turn the robots from toys into equipment. Seven eye sets and one mouth carry a color painted into the artwork rather than exposed as a group, so those variants drop out.",
+      "id": "sunrise",
+      "name": "Sunrise",
+      "summary": "A warm gradient across the face plate.",
+      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle.",
       "options": {
-        "backgroundColor": [
-          "8a8f7a",
-          "a89078",
-          "7d8a94",
-          "9a8b9e",
-          "6f7f76",
-          "b0a08a"
-        ],
-        "eyesVariant": [
-          "dizzy",
-          "glow",
-          "happy",
-          "robocop",
-          "round",
-          "roundFrame01",
-          "sensor"
-        ],
-        "mouthVariant": [
-          "bite",
-          "grill01",
-          "grill02",
-          "grill03",
-          "smile01",
-          "smile02",
-          "square01",
-          "square02"
-        ]
-      }
-    },
-    {
-      "id": "electric",
-      "name": "Electric",
-      "summary": "Acid shells at full saturation.",
-      "description": "The other direction: six colors past anything the style ships. The LEDs and hearts stay, because loud is the point here.",
-      "options": {
-        "backgroundColor": [
-          "ff2e88",
-          "00e5ff",
-          "ffe600",
-          "7cff00",
-          "ff6a00",
-          "b400ff"
-        ]
+        "backgroundColor": ["ffd9b0", "ffa8bf"],
+        "backgroundColorFill": "linear",
+        "backgroundColorAngle": 135
       }
     },
     {
@@ -163,23 +94,61 @@
       }
     },
     {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient across the face plate.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle.",
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "Left out, because no option reaches their colors: some eyes and some mouths.",
       "options": {
-        "backgroundColor": ["ffd9b0", "ffa8bf"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 135
+        "backgroundColor": ["6b4f35", "8a6a48", "a3855f", "c2a57c"],
+        "eyesVariant": [
+          "bulging",
+          "dizzy",
+          "glow",
+          "happy",
+          "robocop",
+          "round",
+          "roundFrame01",
+          "roundFrame02",
+          "sensor"
+        ],
+        "mouthVariant": [
+          "bite",
+          "grill01",
+          "grill02",
+          "grill03",
+          "smile01",
+          "smile02",
+          "square01",
+          "square02"
+        ]
       }
     },
     {
-      "id": "full-cast",
-      "name": "Full Cast",
-      "summary": "Every robot gets the surface texture.",
-      "description": "The texture overlay sits at fifty percent, so half the robots come out flat. This puts it on all of them, which makes a set read as one production run.",
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Everything in grays.",
+      "description": "Left out, because no option reaches their colors: some eyes and some mouths.",
       "options": {
-        "textureProbability": 100
+        "backgroundColor": ["5e5e62", "8c8c90", "b6b6b9", "44464a"],
+        "eyesVariant": [
+          "dizzy",
+          "glow",
+          "happy",
+          "robocop",
+          "round",
+          "roundFrame01",
+          "sensor"
+        ],
+        "mouthVariant": [
+          "bite",
+          "grill01",
+          "grill02",
+          "grill03",
+          "smile01",
+          "smile02",
+          "square01",
+          "square02"
+        ]
       }
     },
     {

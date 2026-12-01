@@ -1,13 +1,67 @@
 {
   "presets": [
     {
-      "id": "bare",
-      "name": "Bare",
-      "summary": "No background, no accessories.",
-      "description": "The style stripped back: no background, so the face sits on whatever your page is, and the accessory component switched off.",
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the eyes and mouths. Hair in warm colors.",
       "options": {
-        "backgroundColor": [],
+        "tags": ["mood:positive"],
+        "accessoriesProbability": 0,
+        "hairColor": ["e9b729", "d56c0c", "f08a5d"]
+      }
+    },
+    {
+      "id": "masculine",
+      "name": "Masculine",
+      "summary": "Short hair, and a beard or a mustache on many.",
+      "description": "Tags pick short hair and allow beards.",
+      "options": {
+        "tags": [
+          "hairLength",
+          "hairLength:short",
+          "facialHair",
+          "mood:positive"
+        ],
+        "accessoriesProbability": 60
+      }
+    },
+    {
+      "id": "feminine",
+      "name": "Feminine",
+      "summary": "Medium and long hair.",
+      "description": "Tags pick medium and long hair and leave out beards. Accessories are off.",
+      "options": {
+        "tags": [
+          "hairLength",
+          "hairLength:long",
+          "hairLength:medium",
+          "!facialHair",
+          "mood:positive"
+        ],
         "accessoriesProbability": 0
+      }
+    },
+    {
+      "id": "glasses",
+      "name": "Glasses",
+      "summary": "Glasses or sunglasses on everyone.",
+      "description": "Tags pick the two accessories that count as eyewear. Dark hair goes with them.",
+      "options": {
+        "tags": ["eyewear"],
+        "accessoriesProbability": 100,
+        "hairColor": ["220f00", "3a1a00", "71472d"]
+      }
+    },
+    {
+      "id": "dress-up",
+      "name": "Dress-Up",
+      "summary": "Cat ears, clown noses and tiaras.",
+      "description": "The three accessories for a costume, one on every head. Hair in party colors.",
+      "options": {
+        "accessoriesProbability": 100,
+        "accessoriesVariant": ["catEars", "clownNose", "sailormoonCrown"],
+        "hairColor": ["e2548f", "8f5cd9", "39a7d9"]
       }
     },
     {
@@ -57,6 +111,17 @@
       }
     },
     {
+      "id": "sunrise",
+      "name": "Sunrise",
+      "summary": "A warm gradient behind, everything else untouched.",
+      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top.",
+      "options": {
+        "backgroundColor": ["ffd9b0", "ffa8bf"],
+        "backgroundColorFill": "linear",
+        "backgroundColorAngle": 135
+      }
+    },
+    {
       "id": "pastel-wall",
       "name": "Pastel Wall",
       "summary": "Five soft backgrounds, everything else untouched.",
@@ -69,49 +134,40 @@
       "id": "bold-pop",
       "name": "Bold Pop",
       "summary": "Saturated backgrounds, loud on purpose.",
-      "description": "The loud counterpart to Pastel Wall. Strong enough that the avatar holds its own against a busy page, and the only preset here that will fight with a colorful interface rather than sit inside it.",
+      "description": "The loud counterpart to Pastel Wall.",
       "options": {
         "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"]
       }
     },
     {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient behind, everything else untouched.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top.",
-      "options": {
-        "backgroundColor": ["ffd9b0", "ffa8bf"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 135
-      }
-    },
-    {
       "id": "night-shift",
-      "name": "Night Shift",
-      "summary": "Near black behind, light hair in front.",
-      "description": "For dark interfaces. The hair pool drops to the pale end so the silhouette does not disappear into the background.",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The colors in front of it are the ones that stay clear of the ground.",
       "options": {
         "backgroundColor": ["16161c"],
         "hairColor": ["e2ba87", "e9b729", "d56c0c", "238d80"]
       }
     },
     {
-      "id": "full-cast",
-      "name": "Full Cast",
-      "summary": "Every face gets an accessory.",
-      "description": "The accessory component sits at fifty percent, so half the avatars come out plain. This puts one on all of them, which suits a demo better than a user list.",
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "Left out, because no option reaches their colors: some accessories and some mouths.",
       "options": {
-        "backgroundColor": ["f4f1ea"],
-        "accessoriesProbability": 100
+        "hairColor": ["201304", "6b4b28", "98734a", "aa855d", "dabc9c"],
+        "skinColor": ["5e4120", "9d774e", "dabc9c", "e8cdb1", "fae4ce"],
+        "backgroundColor": ["e9d8bd"],
+        "accessoriesVariant": ["catEars", "faceMask", "mustache", "sunglasses"],
+        "mouthVariant": ["awkwardSmile", "teethSmile"]
       }
     },
     {
       "id": "close-up",
       "name": "Close Up",
-      "summary": "Scaled in on the face, for small avatars.",
-      "description": "Uses scale rather than color. At the size a comment thread gives an avatar, the default framing spends a lot of it on empty space, and cropping in buys the detail back.",
+      "summary": "Zoomed in on the face.",
+      "description": "A larger scale, so more of the tile is filled.",
       "options": {
-        "backgroundColor": ["f4f1ea"],
         "scale": 1.2
       }
     }

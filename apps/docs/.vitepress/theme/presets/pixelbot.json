@@ -1,6 +1,36 @@
 {
   "presets": [
     {
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The animation is off by default and `animation: true` switches it on. `smileAnimation: true` plays just that one, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
+      "options": {
+        "animation": true
+      }
+    },
+    {
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Smiling screens.",
+      "description": "Two of the five mouths, with happy eyes.",
+      "options": {
+        "eyesVariant": ["happy", "round", "tall"],
+        "mouthVariant": ["bigSmile", "smile"],
+        "glowColor": ["ffe066", "7cffb2"]
+      }
+    },
+    {
+      "id": "paper",
+      "name": "Paper",
+      "summary": "Dark pixels on a light screen.",
+      "description": "The other way around: the screen is pale and the face is dark.",
+      "options": {
+        "backgroundColor": ["e8ecd8", "dfe6e9"],
+        "glowColor": ["2f3e2c", "26323a"]
+      }
+    },
+    {
       "id": "terminal",
       "name": "Terminal",
       "summary": "Green pixels on near-black.",
@@ -21,43 +51,6 @@
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "White pixels, no hue at all.",
-      "description": "For interfaces where color already carries meaning. The style loses nothing structural, because the shapes of the eyes and mouth are what identify an avatar.",
-      "options": {
-        "backgroundColor": ["141416"],
-        "glowColor": ["f4f4f5", "d4d4d8", "a1a1aa"]
-      }
-    },
-    {
-      "id": "duotone",
-      "name": "Duotone",
-      "summary": "One cyan for every avatar.",
-      "description": "A single glow color across a whole set, so the eye and mouth shapes are the only thing that changes from one avatar to the next.",
-      "options": {
-        "backgroundColor": ["061626"],
-        "glowColor": ["22d3ee"]
-      }
-    },
-    {
-      "id": "muted",
-      "name": "Muted",
-      "summary": "Dusty pixels on a slate ground.",
-      "description": "The style ships nine bright colors, which is a lot of shouting in a sidebar. These six are lit enough to read on dark and quiet enough to sit still.",
-      "options": {
-        "backgroundColor": ["1b1d22"],
-        "glowColor": [
-          "9aa88f",
-          "b0a48c",
-          "8fa3ad",
-          "a894a3",
-          "b8a06f",
-          "8d9bb5"
-        ]
-      }
-    },
-    {
       "id": "electric",
       "name": "Electric",
       "summary": "Six colors at full saturation.",
@@ -75,26 +68,6 @@
       }
     },
     {
-      "id": "cool",
-      "name": "Cool",
-      "summary": "Blues, teals and violets only.",
-      "description": "Half the color wheel, and the counterpart to Warm. Two groups of avatars can be told apart by temperature alone.",
-      "options": {
-        "backgroundColor": ["0b1220"],
-        "glowColor": ["7dd3fc", "5eead4", "a5b4fc", "c4b5fd", "67e8f9"]
-      }
-    },
-    {
-      "id": "warm",
-      "name": "Warm",
-      "summary": "Reds, oranges and golds only.",
-      "description": "The other half of the same wheel, on a ground warmed to match.",
-      "options": {
-        "backgroundColor": ["1a0d06"],
-        "glowColor": ["fdba74", "fcd34d", "fca5a5", "fb923c", "f9a8d4"]
-      }
-    },
-    {
       "id": "sunrise",
       "name": "Sunrise",
       "summary": "A gradient behind the matrix.",
@@ -107,21 +80,32 @@
       }
     },
     {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "Every color of the style is an option, so nothing is left in color.",
+      "options": {
+        "backgroundColor": ["231405", "311f09", "39250d"],
+        "glowColor": ["dabb9c", "e6caad", "f1d8bf", "fff0dd"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "White pixels, no hue at all.",
+      "description": "For interfaces where color already carries meaning. The style loses nothing structural, because the shapes of the eyes and mouth are what identify an avatar.",
+      "options": {
+        "backgroundColor": ["141416"],
+        "glowColor": ["f4f4f5", "d4d4d8", "a1a1aa"]
+      }
+    },
+    {
       "id": "close-up",
       "name": "Close Up",
       "summary": "Fewer grid cells, larger pixels.",
       "description": "The face sits in the middle of a wide grid. Scaling up trades some of the grid for size, which is the trade you want at 32 pixels.",
       "options": {
         "scale": 1.3
-      }
-    },
-    {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The animation is off by default and `animation: true` switches it on. `smileAnimation: true` plays just that one, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
-      "options": {
-        "animation": true
       }
     }
   ]

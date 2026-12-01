@@ -1,66 +1,12 @@
 {
   "presets": [
     {
-      "id": "bare",
-      "name": "Bare",
-      "summary": "No glasses, the plain face.",
-      "description": "The style stripped back: the glasses component switched off so only the face is left.",
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the brows, eyes and mouths.",
       "options": {
-        "glassesProbability": 0
-      }
-    },
-    {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "One warm brown for face and features.",
-      "description": "The background is the face in this style, so a sepia set moves it along with the mouth. Lips, tongue and throat are warmed to match, since nothing red survives a sepia treatment.",
-      "options": {
-        "backgroundColor": ["c9a883", "b08e66", "967458"],
-        "inkColor": ["3a2a1c"],
-        "eyesColor": ["3a2a1c"],
-        "glassesColor": ["3a2a1c"],
-        "scleraColor": ["f7ecd8"],
-        "teethColor": ["f7ecd8"],
-        "lipsColor": ["8a5a44"],
-        "tongueColor": ["a87a5e"],
-        "throatColor": ["6b4230"],
-        "uvulaColor": ["6b4230"]
-      }
-    },
-    {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "No color anywhere, face included.",
-      "description": "Properly grey rather than a grey mouth on a colored face. Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
-      "options": {
-        "backgroundColor": ["d6d6d6", "b4b4b4", "8c8c8c"],
-        "inkColor": ["1c1c1c"],
-        "eyesColor": ["1c1c1c"],
-        "glassesColor": ["1c1c1c"],
-        "scleraColor": ["f2f2f2"],
-        "teethColor": ["f2f2f2"],
-        "lipsColor": ["707070"],
-        "tongueColor": ["8a8a8a"],
-        "throatColor": ["4a4a4a"],
-        "uvulaColor": ["4a4a4a"]
-      }
-    },
-    {
-      "id": "duotone",
-      "name": "Duotone",
-      "summary": "Two steps of one indigo.",
-      "description": "Face and features take the same hue at two lightnesses, and the mouth follows.",
-      "options": {
-        "backgroundColor": ["8e97cc"],
-        "inkColor": ["1e2246"],
-        "eyesColor": ["1e2246"],
-        "glassesColor": ["1e2246"],
-        "scleraColor": ["dfe3f5"],
-        "teethColor": ["dfe3f5"],
-        "lipsColor": ["4a4f80"],
-        "tongueColor": ["6b73a8"],
-        "throatColor": ["353a6b"],
-        "uvulaColor": ["353a6b"]
+        "tags": ["mood:positive"]
       }
     },
     {
@@ -89,12 +35,21 @@
       }
     },
     {
-      "id": "pastel-wall",
-      "name": "Pastel Wall",
-      "summary": "Five soft faces.",
-      "description": "The lightest way to make a set of avatars feel like it belongs together, though it does mean giving up the skin tones.",
+      "id": "duotone",
+      "name": "Duotone",
+      "summary": "Two steps of one indigo.",
+      "description": "Face and features take the same hue at two lightnesses, and the mouth follows.",
       "options": {
-        "backgroundColor": ["ffe3ea", "e3edff", "e2f5e9", "fdf1d4", "efe6ff"]
+        "backgroundColor": ["8e97cc"],
+        "inkColor": ["1e2246"],
+        "eyesColor": ["1e2246"],
+        "glassesColor": ["1e2246"],
+        "scleraColor": ["dfe3f5"],
+        "teethColor": ["dfe3f5"],
+        "lipsColor": ["4a4f80"],
+        "tongueColor": ["6b73a8"],
+        "throatColor": ["353a6b"],
+        "uvulaColor": ["353a6b"]
       }
     },
     {
@@ -109,12 +64,110 @@
       }
     },
     {
-      "id": "full-cast",
-      "name": "Full Cast",
-      "summary": "Everyone wears glasses.",
-      "description": "The glasses component sits at ten percent, so a small set shows them on nobody. This puts them on everyone, which suits a demo rather than a user list.",
+      "id": "pastel-wall",
+      "name": "Pastel Wall",
+      "summary": "Five soft faces.",
+      "description": "The lightest way to make a set of avatars feel like it belongs together, though it does mean giving up the skin tones.",
       "options": {
-        "glassesProbability": 100
+        "backgroundColor": ["ffe3ea", "e3edff", "e2f5e9", "fdf1d4", "efe6ff"]
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "Left out, because no option reaches their colors: some mouths.",
+      "options": {
+        "backgroundColor": ["634523", "88633c", "d6b696", "eed4ba"],
+        "eyesColor": ["201304"],
+        "glassesColor": ["201304"],
+        "inkColor": ["201304"],
+        "lipsColor": ["906b42"],
+        "scleraColor": ["fff0dd"],
+        "teethColor": ["fff0dd"],
+        "throatColor": ["6e4e2a"],
+        "tongueColor": ["c4a27e"],
+        "uvulaColor": ["906b42"],
+        "mouthVariant": [
+          "variant01",
+          "variant02",
+          "variant03",
+          "variant04",
+          "variant05",
+          "variant06",
+          "variant07",
+          "variant08",
+          "variant09",
+          "variant10",
+          "variant11",
+          "variant12",
+          "variant14",
+          "variant15",
+          "variant16",
+          "variant17",
+          "variant18",
+          "variant19",
+          "variant20",
+          "variant21",
+          "variant22",
+          "variant23",
+          "variant24",
+          "variant25",
+          "variant26",
+          "variant27",
+          "variant28",
+          "variant29",
+          "variant30"
+        ]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Everything in grays.",
+      "description": "Left out, because no option reaches their colors: some mouths.",
+      "options": {
+        "backgroundColor": ["4c4c4c", "6b6b6b", "bcbcbc", "d9d9d9"],
+        "eyesColor": ["000000"],
+        "glassesColor": ["000000"],
+        "inkColor": ["000000"],
+        "lipsColor": ["737373"],
+        "scleraColor": ["ffffff"],
+        "teethColor": ["ffffff"],
+        "throatColor": ["565656"],
+        "tongueColor": ["a9a9a9"],
+        "uvulaColor": ["737373"],
+        "mouthVariant": [
+          "variant01",
+          "variant02",
+          "variant03",
+          "variant04",
+          "variant05",
+          "variant06",
+          "variant07",
+          "variant08",
+          "variant09",
+          "variant10",
+          "variant11",
+          "variant12",
+          "variant14",
+          "variant15",
+          "variant16",
+          "variant17",
+          "variant18",
+          "variant19",
+          "variant20",
+          "variant21",
+          "variant22",
+          "variant23",
+          "variant24",
+          "variant25",
+          "variant26",
+          "variant27",
+          "variant28",
+          "variant29",
+          "variant30"
+        ]
       }
     },
     {

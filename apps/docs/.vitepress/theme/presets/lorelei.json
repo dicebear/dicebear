@@ -1,86 +1,79 @@
 {
   "presets": [
     {
-      "id": "bare",
-      "name": "Bare",
-      "summary": "Black on nothing, every accessory switched off.",
-      "description": "The style stripped to its drawing. No background at all, so the avatar sits on whatever your page is, and no glasses, earrings, freckles, beards or hair clips to distract from the line.",
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the brows, eyes and mouths. Hair in warm colors.",
       "options": {
-        "backgroundColor": [],
-        "beardProbability": 0,
-        "earringsProbability": 0,
-        "frecklesProbability": 0,
-        "glassesProbability": 0,
-        "hairAccessoriesProbability": 0
+        "tags": ["mood:positive"],
+        "hairColor": ["b5552b", "c9862f", "7a3b2e"]
       }
     },
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "Brown ink on tanned paper, contour included.",
-      "description": "Warm all the way through. Lorelei used to paint its head and ear contours black where no option reached them, so a sepia set kept a hard black edge; `outlineColor` closes that gap and the whole drawing goes brown.",
+      "id": "masculine",
+      "name": "Masculine",
+      "summary": "Short hair, and a beard or a mustache on many.",
+      "description": "Tags pick short hair or none and allow beards. Earrings and flowers are out.",
       "options": {
-        "backgroundColor": ["d6bd97"],
-        "skinColor": ["e9d3b0"],
-        "hairColor": ["4a3526"],
-        "outlineColor": ["4a3526"],
-        "eyebrowsColor": ["4a3526"],
-        "eyesColor": ["4a3526"],
-        "noseColor": ["4a3526"],
-        "mouthColor": ["4a3526"],
-        "frecklesColor": ["4a3526"],
-        "glassesColor": ["4a3526"],
-        "earringsColor": ["4a3526"],
-        "hairAccessoriesColor": ["4a3526"]
+        "tags": [
+          "hairLength",
+          "hairLength:short",
+          "hairLength:bald",
+          "facialHair",
+          "!headwear",
+          "!accessory",
+          "mood:positive"
+        ],
+        "beardProbability": 45
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "One grey for the whole drawing.",
-      "description": "The quietest set here. Nothing competes with the page around it, which suits an admin table or a comment thread where the avatar is a marker rather than a picture.",
+      "id": "feminine",
+      "name": "Feminine",
+      "summary": "Medium and long hair.",
+      "description": "Tags pick medium and long hair and leave out beards. Most wear earrings.",
       "options": {
-        "backgroundColor": ["f0f0f2"],
-        "skinColor": ["e4e4e6"],
-        "hairColor": ["3f4247"],
-        "outlineColor": ["3f4247"],
-        "eyebrowsColor": ["3f4247"],
-        "eyesColor": ["3f4247"],
-        "noseColor": ["3f4247"],
-        "mouthColor": ["3f4247"],
-        "frecklesColor": ["3f4247"],
-        "glassesColor": ["3f4247"],
-        "earringsColor": ["3f4247"],
-        "hairAccessoriesColor": ["3f4247"]
+        "tags": [
+          "hairLength",
+          "hairLength:long",
+          "hairLength:medium",
+          "!facialHair",
+          "accessory:earrings",
+          "mood:positive"
+        ],
+        "earringsProbability": 70
       }
     },
     {
-      "id": "duotone",
-      "name": "Duotone",
-      "summary": "Two colors and nothing else, deep teal on mint.",
-      "description": "One teal for every line and the head contour, one pale mint for the face, and that is the entire palette. Restrictive on purpose: two colors is the point at which a set of avatars stops looking like a collection of people and starts looking like an icon set.",
+      "id": "glasses",
+      "name": "Glasses",
+      "summary": "Glasses on every face.",
+      "description": "One in ten wears glasses by default. Tags leave out the sunglasses. Hair in blue gray.",
       "options": {
-        "backgroundColor": ["e8f3f0"],
-        "skinColor": ["cfe4de"],
-        "hairColor": ["0f3d38"],
-        "outlineColor": ["0f3d38"],
-        "eyebrowsColor": ["0f3d38"],
-        "eyesColor": ["0f3d38"],
-        "noseColor": ["0f3d38"],
-        "mouthColor": ["0f3d38"],
-        "frecklesColor": ["0f3d38"],
-        "glassesColor": ["0f3d38"],
-        "earringsColor": ["0f3d38"],
-        "hairAccessoriesColor": ["0f3d38"]
+        "tags": ["eyewear:glasses"],
+        "glassesProbability": 100,
+        "hairColor": ["4a5568", "2f3e55"]
+      }
+    },
+    {
+      "id": "flowers",
+      "name": "Flowers",
+      "summary": "Flowers in long plum hair.",
+      "description": "The rarest part of the style, on everyone.",
+      "options": {
+        "tags": ["hairLength", "hairLength:long", "hairLength:medium"],
+        "hairAccessoriesProbability": 100,
+        "hairColor": ["6b2f5c", "4f2a52"],
+        "hairAccessoriesColor": ["f2a7b8", "ffd166"]
       }
     },
     {
       "id": "muted",
       "name": "Muted",
-      "summary": "Hair in six dusty tones, black line kept.",
-      "description": "Lorelei draws hair as a filled shape, which makes it the one area with real surface. Six dusty tones there, and the linework left black, gives the style color without turning it into a cartoon.",
+      "summary": "Dusty tones instead of the shipped ones.",
+      "description": "The same avatars in colors that hold still, which suits a list where a dozen appear at once.",
       "options": {
-        "backgroundColor": ["ece7de"],
         "skinColor": ["fdfbf7"],
         "hairColor": [
           "6b705c",
@@ -117,6 +110,60 @@
         "glassesColor": ["101216"],
         "earringsColor": ["101216"],
         "hairAccessoriesColor": ["101216"]
+      }
+    },
+    {
+      "id": "duotone",
+      "name": "Duotone",
+      "summary": "Two colors and nothing else, deep teal on mint.",
+      "description": "One teal for every line and the head contour, one pale mint for the face, and that is the entire palette. Restrictive on purpose: two colors is the point at which a set of avatars stops looking like a collection of people and starts looking like an icon set.",
+      "options": {
+        "backgroundColor": ["e8f3f0"],
+        "skinColor": ["cfe4de"],
+        "hairColor": ["0f3d38"],
+        "outlineColor": ["0f3d38"],
+        "eyebrowsColor": ["0f3d38"],
+        "eyesColor": ["0f3d38"],
+        "noseColor": ["0f3d38"],
+        "mouthColor": ["0f3d38"],
+        "frecklesColor": ["0f3d38"],
+        "glassesColor": ["0f3d38"],
+        "earringsColor": ["0f3d38"],
+        "hairAccessoriesColor": ["0f3d38"]
+      }
+    },
+    {
+      "id": "sunset-fade",
+      "name": "Sunset Fade",
+      "summary": "The hair itself is a gradient, top to bottom.",
+      "description": "The same gradient options aimed at a component instead of the background: two hair colors, a linear fill, a fixed angle and a fixed order, so that the fade always runs from violet to orange.",
+      "options": {
+        "backgroundColor": ["fff1e0"],
+        "skinColor": ["fffaf4"],
+        "hairColor": ["b0468c", "ff8a4c"],
+        "hairColorOrder": "fixed",
+        "hairColorFill": "linear",
+        "hairColorAngle": 90,
+        "eyebrowsColor": ["7a3a63"],
+        "eyesColor": ["3b2233"],
+        "noseColor": ["7a3a63"],
+        "mouthColor": ["b0468c"],
+        "frecklesColor": ["b0468c"],
+        "glassesColor": ["3b2233"],
+        "earringsColor": ["b0468c"],
+        "hairAccessoriesColor": ["ff8a4c"],
+        "outlineColor": ["3b2233"]
+      }
+    },
+    {
+      "id": "sunrise",
+      "name": "Sunrise",
+      "summary": "A warm gradient behind, the drawing untouched.",
+      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top, so the light comes from either side across a set.",
+      "options": {
+        "backgroundColor": ["ffd9b0", "ffa8bf"],
+        "backgroundColorFill": "linear",
+        "backgroundColorAngle": 135
       }
     },
     {
@@ -167,9 +214,9 @@
     },
     {
       "id": "night-shift",
-      "name": "Night Shift",
-      "summary": "Pale face and violet hair on near black.",
-      "description": "For dark interfaces. The head stays light so the drawing keeps its detail, and only the hair carries color. The linework goes deep indigo rather than black, which stops it looking like a hole in the face.",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The colors in front of it are the ones that stay clear of the ground.",
       "options": {
         "backgroundColor": ["121219"],
         "skinColor": ["e9e6f5"],
@@ -186,57 +233,51 @@
       }
     },
     {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient behind, the drawing untouched.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top, so the light comes from either side across a set.",
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Brown ink on tanned paper, contour included.",
+      "description": "Every color in warm browns.",
       "options": {
-        "backgroundColor": ["ffd9b0", "ffa8bf"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 135
+        "backgroundColor": ["d6bd97"],
+        "skinColor": ["e9d3b0"],
+        "hairColor": ["4a3526"],
+        "outlineColor": ["4a3526"],
+        "eyebrowsColor": ["4a3526"],
+        "eyesColor": ["4a3526"],
+        "noseColor": ["4a3526"],
+        "mouthColor": ["4a3526"],
+        "frecklesColor": ["4a3526"],
+        "glassesColor": ["4a3526"],
+        "earringsColor": ["4a3526"],
+        "hairAccessoriesColor": ["4a3526"]
       }
     },
     {
-      "id": "sunset-fade",
-      "name": "Sunset Fade",
-      "summary": "The hair itself is a gradient, top to bottom.",
-      "description": "The same gradient options aimed at a component instead of the background: two hair colors, a linear fill and a fixed angle. Which color ends up on top is still the seed's choice, so the fade runs both ways across a set.",
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "One grey for the whole drawing.",
+      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
       "options": {
-        "backgroundColor": ["fff1e0"],
-        "skinColor": ["fffaf4"],
-        "hairColor": ["ff8a4c", "b0468c"],
-        "hairColorFill": "linear",
-        "hairColorAngle": 90,
-        "eyebrowsColor": ["7a3a63"],
-        "eyesColor": ["3b2233"],
-        "noseColor": ["7a3a63"],
-        "mouthColor": ["b0468c"],
-        "frecklesColor": ["b0468c"],
-        "glassesColor": ["3b2233"],
-        "earringsColor": ["b0468c"],
-        "hairAccessoriesColor": ["ff8a4c"],
-        "outlineColor": ["3b2233"]
+        "skinColor": ["e4e4e6"],
+        "hairColor": ["3f4247"],
+        "outlineColor": ["3f4247"],
+        "eyebrowsColor": ["3f4247"],
+        "eyesColor": ["3f4247"],
+        "noseColor": ["3f4247"],
+        "mouthColor": ["3f4247"],
+        "frecklesColor": ["3f4247"],
+        "glassesColor": ["3f4247"],
+        "earringsColor": ["3f4247"],
+        "hairAccessoriesColor": ["3f4247"]
       }
     },
     {
       "id": "close-up",
       "name": "Close Up",
-      "summary": "Scaled in on the face, for small avatars.",
-      "description": "Uses scale rather than color. At the size a comment thread gives an avatar, the default framing spends most of it on empty shoulders, and cropping in buys the detail back.",
+      "summary": "Zoomed in on the face.",
+      "description": "A larger scale, so more of the tile is filled.",
       "options": {
-        "backgroundColor": ["f1ece4"],
-        "scale": 1.15,
-        "skinColor": ["fffdf9"],
-        "hairColor": ["2f2a24"],
-        "eyebrowsColor": ["2f2a24"],
-        "eyesColor": ["2f2a24"],
-        "noseColor": ["2f2a24"],
-        "mouthColor": ["2f2a24"],
-        "frecklesColor": ["2f2a24"],
-        "glassesColor": ["2f2a24"],
-        "earringsColor": ["2f2a24"],
-        "hairAccessoriesColor": ["2f2a24"],
-        "outlineColor": ["2f2a24"]
+        "scale": 1.15
       }
     }
   ]

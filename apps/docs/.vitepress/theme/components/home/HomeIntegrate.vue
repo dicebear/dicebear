@@ -15,9 +15,11 @@ import SiteAvatar from '../site/SiteAvatar.vue';
 import UiCode from '../ui/UiCode.vue';
 
 const { theme } = useData<ThemeOptions>();
-const STYLE = 'pixel-art';
-const SEED = 'Felix';
-const CROWD = ['Felix', 'Mia', 'Noah', 'Aiko', 'Lena', 'Omar'];
+const STYLE = 'jonna';
+const SEED = 'Yara';
+// Exact, because the code next to them names the first one. All six smile on
+// their own.
+const CROWD = ['Yara', 'Oliver', 'Marlene', 'Daniel', 'Uma', 'Dorian'];
 
 const active = ref('http-api');
 
@@ -43,9 +45,10 @@ const current = computed(
           a library for seven languages and a CLI for batches. Each of them
           returns the same avatar for the same seed.
         </p>
-        <ul class="home-crowd" aria-label="Six Pixel Art avatars">
+        <ul class="home-crowd" aria-label="Six Jonna avatars">
           <li v-for="name in CROWD" :key="name">
             <SiteAvatar
+              exact
               :style-name="STYLE"
               :options="{ seed: name }"
               :alt="name"

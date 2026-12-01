@@ -1,21 +1,129 @@
 {
   "presets": [
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "Four warm browns behind the icon.",
-      "description": "The icon flips between black and white on its own, picking whichever contrasts more, so changing the background carries the whole picture.",
+      "id": "weather",
+      "name": "Weather",
+      "summary": "Clouds, snow and sun in sky blues.",
+      "description": "The icons of a forecast, on the blues of a sky.",
       "options": {
-        "backgroundColor": ["8a6a48", "6b4f35", "a3855f", "54402c"]
+        "iconVariant": [
+          "cloud",
+          "cloudDrizzle",
+          "cloudMoon",
+          "cloudSnow",
+          "clouds",
+          "lightning",
+          "lightningCharge",
+          "moon",
+          "moonStars",
+          "snow",
+          "snow2",
+          "snow3",
+          "sun",
+          "tornado",
+          "tsunami",
+          "umbrella",
+          "droplet",
+          "thermometer"
+        ],
+        "backgroundColor": ["4aa8ff", "6cc3f7", "3f7fc4"]
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "Four greys, no hue at all.",
-      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
+      "id": "office",
+      "name": "Office",
+      "summary": "Desks, papers and pens in navy and gray.",
+      "description": "The icons of a workday.",
       "options": {
-        "backgroundColor": ["343437", "5e5e62", "8c8c90", "b6b6b9"]
+        "iconVariant": [
+          "archive",
+          "briefcase",
+          "calculator",
+          "envelope",
+          "inbox",
+          "inboxes",
+          "keyboard",
+          "laptop",
+          "mailbox",
+          "mouse",
+          "paperclip",
+          "pen",
+          "pencil",
+          "phone",
+          "pinAngle",
+          "printer",
+          "projector",
+          "scissors",
+          "send",
+          "newspaper"
+        ],
+        "backgroundColor": ["25325c", "51607a", "8895a7"]
+      }
+    },
+    {
+      "id": "nature",
+      "name": "Nature",
+      "summary": "Flowers, trees and bugs in greens.",
+      "description": "The icons from the garden.",
+      "options": {
+        "iconVariant": [
+          "flower1",
+          "flower2",
+          "flower3",
+          "tree",
+          "bug",
+          "sun",
+          "droplet",
+          "snow",
+          "egg"
+        ],
+        "backgroundColor": ["3f9a5a", "6fbf73", "a3c96b"]
+      }
+    },
+    {
+      "id": "smileys",
+      "name": "Smileys",
+      "summary": "Faces on yellow.",
+      "description": "The six icons with a face.",
+      "options": {
+        "iconVariant": [
+          "emojiHeartEyes",
+          "emojiLaughing",
+          "emojiSmile",
+          "emojiSmileUpsideDown",
+          "emojiSunglasses",
+          "emojiWink"
+        ],
+        "backgroundColor": ["ffd43b", "ffc21f"]
+      }
+    },
+    {
+      "id": "tech",
+      "name": "Tech",
+      "summary": "Screens, routers and chips in violet.",
+      "description": "The icons with a plug.",
+      "options": {
+        "iconVariant": [
+          "camera",
+          "cameraReels",
+          "controller",
+          "display",
+          "dpad",
+          "hdd",
+          "keyboard",
+          "laptop",
+          "mouse2",
+          "plug",
+          "router",
+          "sdCard",
+          "smartwatch",
+          "speaker",
+          "tablet",
+          "webcam",
+          "boombox",
+          "disc"
+        ],
+        "backgroundColor": ["6d4fd0", "8a6cf0", "4b3a9c"]
       }
     },
     {
@@ -44,22 +152,6 @@
       }
     },
     {
-      "id": "electric",
-      "name": "Electric",
-      "summary": "Six backgrounds at full saturation.",
-      "description": "The other direction on the same lever: six colors past anything the style ships.",
-      "options": {
-        "backgroundColor": [
-          "ff2e88",
-          "00e5ff",
-          "ffe600",
-          "7cff00",
-          "ff6a00",
-          "b400ff"
-        ]
-      }
-    },
-    {
       "id": "pastel-wall",
       "name": "Pastel Wall",
       "summary": "Five soft backgrounds.",
@@ -69,32 +161,30 @@
       }
     },
     {
-      "id": "bold-pop",
-      "name": "Bold Pop",
-      "summary": "Five saturated backgrounds.",
-      "description": "The loud counterpart to Pastel Wall, strong enough that the avatar holds its own against a busy page.",
-      "options": {
-        "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"]
-      }
-    },
-    {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient behind the icon.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top.",
-      "options": {
-        "backgroundColor": ["ffd9b0", "ffa8bf"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 135
-      }
-    },
-    {
       "id": "stencil",
-      "name": "Stencil",
-      "summary": "One dark ground for everyone.",
-      "description": "Every avatar gets the same near-black ground, so nothing distinguishes them but the icon. That turns a set from a group of portraits into an icon sheet.",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "One ground for everyone, and the avatars stay as they are.",
       "options": {
         "backgroundColor": ["16161c"]
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Four warm browns behind the icon.",
+      "description": "The icon flips between black and white on its own, picking whichever contrasts more, so changing the background carries the whole picture.",
+      "options": {
+        "backgroundColor": ["8a6a48", "6b4f35", "a3855f", "54402c"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Four greys, no hue at all.",
+      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
+      "options": {
+        "backgroundColor": ["343437", "5e5e62", "8c8c90", "b6b6b9"]
       }
     }
   ]

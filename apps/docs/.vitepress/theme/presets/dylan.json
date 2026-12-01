@@ -1,45 +1,45 @@
 {
   "presets": [
     {
-      "id": "bare",
-      "name": "Bare",
-      "summary": "No stubble, just hair and expression.",
-      "description": "Facial hair appears on one avatar in five by default. Switching it off leaves the two things that carry the style: the haircut and the mood.",
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the moods. Hair in warm colors.",
       "options": {
-        "facialHairProbability": 0
+        "tags": ["mood:positive"],
+        "hairColor": ["ff9f1c", "ff5d8f", "ffd23f"]
       }
     },
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "Brown on tan, skin included.",
-      "description": "The skin palette moves with the rest here. A monochrome set with two natural skin tones in it would not read as monochrome at all.",
+      "id": "masculine",
+      "name": "Masculine",
+      "summary": "Short hair, and a beard or a mustache on many.",
+      "description": "Tags pick short hair and allow beards. Everyone has a beard.",
       "options": {
-        "backgroundColor": ["e7d5b8"],
-        "hairColor": ["3d2a17", "5c4223", "8a6a3c", "b0946a"],
-        "skinColor": ["c39a6b", "a87f52"]
+        "tags": [
+          "hairLength",
+          "hairLength:short",
+          "facialHair",
+          "mood:positive"
+        ],
+        "facialHairProbability": 100,
+        "hairColor": ["2b2118", "4a3527", "6b4a2e"]
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "No hue anywhere on the avatar.",
-      "description": "For interfaces where color already means something else, or for a print stylesheet. The heavy black linework the style draws with survives the treatment better than most.",
+      "id": "feminine",
+      "name": "Feminine",
+      "summary": "Medium and long hair.",
+      "description": "Tags pick medium and long hair and leave out beards.",
       "options": {
-        "backgroundColor": ["e4e4e7"],
-        "hairColor": ["18181b", "3f3f46", "71717a", "a1a1aa"],
-        "skinColor": ["c9c9cf", "9c9ca4"]
-      }
-    },
-    {
-      "id": "duotone",
-      "name": "Duotone",
-      "summary": "Three steps of one teal.",
-      "description": "Dark ground, mid hair, pale face. The hair needs its own step here: the style draws it as a flat shape with no outline, so hair the color of the background loses the haircut entirely.",
-      "options": {
-        "backgroundColor": ["0d3b3f"],
-        "hairColor": ["2f8a86"],
-        "skinColor": ["cfeceb"]
+        "tags": [
+          "hairLength",
+          "hairLength:long",
+          "hairLength:medium",
+          "!facialHair",
+          "mood:positive"
+        ],
+        "hairColor": ["8f2f4f", "b5552b", "5c3a8f"]
       }
     },
     {
@@ -60,6 +60,28 @@
       "options": {
         "backgroundColor": ["f4f4f5"],
         "hairColor": ["ff2e88", "00e5ff", "7cff00", "ffe600", "b400ff"]
+      }
+    },
+    {
+      "id": "duotone",
+      "name": "Duotone",
+      "summary": "Three steps of one teal.",
+      "description": "Dark ground, mid hair, pale face. The hair needs its own step here: the style draws it as a flat shape with no outline, so hair the color of the background loses the haircut entirely.",
+      "options": {
+        "backgroundColor": ["0d3b3f"],
+        "hairColor": ["2f8a86"],
+        "skinColor": ["cfeceb"]
+      }
+    },
+    {
+      "id": "sunrise",
+      "name": "Sunrise",
+      "summary": "A warm gradient behind the head.",
+      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top, so the light comes from either side across a set.",
+      "options": {
+        "backgroundColor": ["ffb37a", "ff7a9c"],
+        "backgroundColorFill": "linear",
+        "backgroundColorAngle": 45
       }
     },
     {
@@ -96,30 +118,41 @@
     },
     {
       "id": "night-shift",
-      "name": "Night Shift",
-      "summary": "Near-black ground, pale hair.",
-      "description": "For dark interfaces. The hair palette moves to light tones so the silhouette still separates from the background.",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The colors in front of it are the ones that stay clear of the ground.",
       "options": {
         "backgroundColor": ["16161a"],
         "hairColor": ["f4f4f5", "d4d4d8", "fcd34d", "a5b4fc"]
       }
     },
     {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient behind the head.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top, so the light comes from either side across a set.",
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Brown on tan, skin included.",
+      "description": "The skin palette moves with the rest here. A monochrome set with two natural skin tones in it would not read as monochrome at all.",
       "options": {
-        "backgroundColor": ["ffb37a", "ff7a9c"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 45
+        "backgroundColor": ["e7d5b8"],
+        "hairColor": ["3d2a17", "5c4223", "8a6a3c", "b0946a"],
+        "skinColor": ["c39a6b", "a87f52"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "No hue anywhere on the avatar.",
+      "description": "For interfaces where color already means something else, or for a print stylesheet. The heavy black linework the style draws with survives the treatment better than most.",
+      "options": {
+        "backgroundColor": ["e4e4e7"],
+        "hairColor": ["18181b", "3f3f46", "71717a", "a1a1aa"],
+        "skinColor": ["c9c9cf", "9c9ca4"]
       }
     },
     {
       "id": "close-up",
       "name": "Close Up",
-      "summary": "The head scaled up in the frame.",
-      "description": "The style leaves a wide margin around the head, which reads as small at avatar sizes. This crops in far enough to matter and still keeps the ears.",
+      "summary": "Zoomed in on the face.",
+      "description": "A larger scale, so the face fills more of the tile.",
       "options": {
         "scale": 1.25
       }

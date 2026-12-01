@@ -1,51 +1,52 @@
 {
   "presets": [
     {
-      "id": "bare",
-      "name": "Bare",
-      "summary": "No bun and no ponytail.",
-      "description": "The knot is the only optional piece, and the only one that breaks the outline of the head. Without it every avatar is a closed shape, which is the quieter half of what the style can do.",
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Beams and grins.",
+      "description": "Three of the five mouths. In warm colors.",
       "options": {
-        "knotProbability": 0
+        "mouthVariant": ["beam", "grin", "smile"],
+        "knotProbability": 0,
+        "bodyColor": ["f2a93b", "ee7b5c", "e8638f"],
+        "tags": ["mood:positive"]
       }
     },
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "One warm brown, ground included.",
-      "description": "Hair, face and mouth are all the same body color under a translucent overlay, so one hue redraws the whole portrait and the overlay supplies the second tone.",
+      "id": "masculine",
+      "name": "Masculine",
+      "summary": "Short hair in calm colors.",
+      "description": "Tags pick short hair. Wider heads without a bun, in slate, pine and leather.",
       "options": {
-        "backgroundColor": ["efe3d2"],
-        "bodyColor": ["8a6244", "a2795a", "6f4c33", "b98f6c"]
+        "tags": ["hairLength", "hairLength:short", "mood:positive"],
+        "knotProbability": 0,
+        "shapeVariant": ["jaw", "squircle", "wide"],
+        "bodyColor": ["3f6f8f", "4f7a5f", "7a5a43"]
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "The same portrait without hue.",
-      "description": "Flat shapes separated by one translucent overlay, which is the kind of drawing that survives losing color. Useful for a print stylesheet or anywhere color would carry meaning it should not.",
+      "id": "feminine",
+      "name": "Feminine",
+      "summary": "Medium and long hair.",
+      "description": "Tags pick medium and long hair. Rounder heads with a bun or a ponytail, in berry, violet and coral.",
       "options": {
-        "backgroundColor": ["ececee"],
-        "bodyColor": ["8a8a90", "6c6c72", "a4a4aa", "58585e"]
-      }
-    },
-    {
-      "id": "duotone",
-      "name": "Duotone",
-      "summary": "One plum for everyone.",
-      "description": "A single body color across a whole set, so nothing but the head shape, the hair and the mouth separates two avatars. The overlay still splits each of them into a light and a dark half.",
-      "options": {
-        "backgroundColor": ["f0e7f2"],
-        "bodyColor": ["9b5f86"]
+        "tags": [
+          "hairLength",
+          "hairLength:long",
+          "hairLength:medium",
+          "mood:positive"
+        ],
+        "knotProbability": 100,
+        "shapeVariant": ["oval", "round", "taper"],
+        "bodyColor": ["c2567f", "8f5cb0", "d9785f"]
       }
     },
     {
       "id": "muted",
       "name": "Muted",
-      "summary": "Dusty tones instead of the candy palette.",
-      "description": "The style ships twelve bodies at full saturation. These are the same portraits in tones that hold still, which suits a list where a dozen appear at once.",
+      "summary": "Dusty tones instead of the shipped ones.",
+      "description": "The same avatars in colors that hold still, which suits a list where a dozen appear at once.",
       "options": {
-        "backgroundColor": ["e8e4dc"],
         "bodyColor": [
           "a5a58d",
           "b98b73",
@@ -74,6 +75,27 @@
       }
     },
     {
+      "id": "duotone",
+      "name": "Duotone",
+      "summary": "One plum for everyone.",
+      "description": "A single body color across a whole set, so nothing but the head shape, the hair and the mouth separates two avatars. The overlay still splits each of them into a light and a dark half.",
+      "options": {
+        "backgroundColor": ["f0e7f2"],
+        "bodyColor": ["9b5f86"]
+      }
+    },
+    {
+      "id": "sunrise",
+      "name": "Sunrise",
+      "summary": "A warm gradient behind the head.",
+      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top, so the light comes from either side across a set.",
+      "options": {
+        "backgroundColor": ["ffd9b0", "ffa8bf"],
+        "backgroundColorFill": "linear",
+        "backgroundColorAngle": 135
+      }
+    },
+    {
       "id": "pastel-wall",
       "name": "Pastel Wall",
       "summary": "Pale ground behind the head.",
@@ -93,47 +115,37 @@
     },
     {
       "id": "night-shift",
-      "name": "Night Shift",
-      "summary": "Near black ground, bodies unchanged.",
-      "description": "For dark interfaces. The shipped bodies are bright enough that nothing else has to move for the portrait to stay visible.",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "One ground for everyone, and the avatars stay as they are.",
       "options": {
         "backgroundColor": ["16161a"]
       }
     },
     {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient behind the head.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top, so the light comes from either side across a set.",
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "One warm brown, ground included.",
+      "description": "Hair, face and mouth are all the same body color under a translucent overlay, so one hue redraws the whole portrait and the overlay supplies the second tone.",
       "options": {
-        "backgroundColor": ["ffd9b0", "ffa8bf"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 135
+        "backgroundColor": ["efe3d2"],
+        "bodyColor": ["8a6244", "a2795a", "6f4c33", "b98f6c"]
       }
     },
     {
-      "id": "etched",
-      "name": "Etched",
-      "summary": "The dark overlay every time.",
-      "description": "The style keeps one overlay slot and fills it with a translucent black or a translucent white, so a seed decides whether the hair sits darker or lighter than the face. Pinning it to black makes the hair read as hair in every avatar.",
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "The same portrait without hue.",
+      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
       "options": {
-        "shadeColor": ["00000057"]
-      }
-    },
-    {
-      "id": "full-cast",
-      "name": "Full Cast",
-      "summary": "A bun or a ponytail on everyone.",
-      "description": "The knot is on for roughly half of the seeds by default. Turned all the way up it becomes the piece that carries most of the variation, since it is the only one drawn outside the head.",
-      "options": {
-        "knotProbability": 100
+        "bodyColor": ["8a8a90", "6c6c72", "a4a4aa", "58585e"]
       }
     },
     {
       "id": "close-up",
       "name": "Close Up",
-      "summary": "Scaled in, so the head runs past the edge.",
-      "description": "Uses scale rather than color. Cropping in turns the portrait from a complete picture into a detail of a larger one, which reads better at small sizes.",
+      "summary": "Zoomed in on the face.",
+      "description": "A larger scale, so the face fills more of the tile.",
       "options": {
         "scale": 1.3
       }

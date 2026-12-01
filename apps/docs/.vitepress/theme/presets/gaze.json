@@ -1,50 +1,70 @@
 {
   "presets": [
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "Warm brown bodies on cream.",
-      "description": "The eyes are not painted, they take whichever of two inks holds up against the body. Move the bodies into brown and the eyes follow on their own.",
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The animation is off by default and `animation: true` switches it on, so the eyes wander and blink while the body hops. `hopAnimation: true` plays just that one, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
       "options": {
-        "backgroundColor": ["efe3d2"],
-        "bodyColor": ["d5b28c", "c49a70", "e0c6a8", "b3835c"]
+        "animation": true
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "The same bodies without hue.",
-      "description": "Nothing here but a silhouette and a pair of eyes, so losing color costs the style very little. Useful for a print stylesheet or a chart where color already means something.",
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Smiling eyes.",
+      "description": "Two of the eleven pairs of eyes are smiles.",
       "options": {
-        "backgroundColor": ["ececee"],
-        "bodyColor": ["c9c9cd", "aeaeb4", "dcdce0", "94949a"]
+        "eyesVariant": ["happy", "grin"],
+        "bodyColor": ["ff8f5c", "f76c8f", "ffb02e"]
       }
     },
     {
-      "id": "duotone",
-      "name": "Duotone",
-      "summary": "One mint body for everyone.",
-      "description": "A single body color across a whole set, so the silhouette, the eyes and how far apart they sit are all that separates two avatars.",
+      "id": "round-bodies",
+      "name": "Round Bodies",
+      "summary": "Circles, eggs and pills with wide eyes.",
+      "description": "Four of the eleven silhouettes have no corner.",
       "options": {
-        "backgroundColor": ["e2f5ef"],
-        "bodyColor": ["7ad0b4"]
+        "shapeVariant": ["circle", "egg", "pill", "arch"],
+        "eyesVariant": ["big", "shine", "wide"],
+        "bodyColor": ["f3a6bd", "d9b0ee", "ffc4a3"]
       }
     },
     {
-      "id": "muted",
-      "name": "Muted",
-      "summary": "Dusty bodies instead of the pastels.",
-      "description": "The shipped palette is six bright pastels. These are the same bodies in tones that hold still, which suits a sidebar where a dozen appear at once.",
+      "id": "geometric",
+      "name": "Geometric",
+      "summary": "Polygons in slate and pine.",
+      "description": "The silhouettes with corners, with small eyes set apart.",
       "options": {
-        "backgroundColor": ["e8e4dc"],
-        "bodyColor": [
-          "a5a58d",
-          "b98b73",
-          "8e9aaf",
-          "9c8a94",
-          "8fa38f",
-          "b0a58c"
-        ]
+        "shapeVariant": [
+          "hexagon",
+          "octagon",
+          "pentagon",
+          "diamond",
+          "square",
+          "triangle"
+        ],
+        "eyesVariant": ["bars", "small", "dots"],
+        "bodyColor": ["5f7f99", "5c8a72", "9a7350"]
+      }
+    },
+    {
+      "id": "close-set",
+      "name": "Close-Set",
+      "summary": "Eyes right next to each other.",
+      "description": "Two of the five spacings, on yellow and mint.",
+      "options": {
+        "spacingVariant": ["close", "snug"],
+        "bodyColor": ["ffd54a", "7fe0bd"]
+      }
+    },
+    {
+      "id": "one-color",
+      "name": "One Color",
+      "summary": "A blue body for everyone.",
+      "description": "The silhouette, the eyes and their spacing are all that separates two avatars.",
+      "options": {
+        "bodyColor": ["4f8df5"]
       }
     },
     {
@@ -65,33 +85,6 @@
       }
     },
     {
-      "id": "pastel-wall",
-      "name": "Pastel Wall",
-      "summary": "Pale ground behind the body.",
-      "description": "Gaze ships no background of its own and renders transparent. A pale ground gives the shape an edge to sit against without touching the artwork.",
-      "options": {
-        "backgroundColor": ["ffe3ea", "e3edff", "e2f5e9", "fdf1d4", "efe6ff"]
-      }
-    },
-    {
-      "id": "bold-pop",
-      "name": "Bold Pop",
-      "summary": "Saturated ground behind the body.",
-      "description": "Louder than Pastel Wall. The bodies are pale, so they keep their edge on top of it.",
-      "options": {
-        "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"]
-      }
-    },
-    {
-      "id": "night-shift",
-      "name": "Night Shift",
-      "summary": "Near black ground, bodies unchanged.",
-      "description": "For dark interfaces. The shipped bodies are pastel already, so nothing else has to move for the shape to stay visible.",
-      "options": {
-        "backgroundColor": ["16161a"]
-      }
-    },
-    {
       "id": "sunrise",
       "name": "Sunrise",
       "summary": "A warm gradient behind the body.",
@@ -103,36 +96,51 @@
       }
     },
     {
-      "id": "geometric",
-      "name": "Geometric",
-      "summary": "Only the straight edged silhouettes.",
-      "description": "Seven of the eleven shapes are plain polygons and the other four are drawn by hand. Keeping the polygons gives a set one consistent edge treatment, which reads more like a system of icons than a family of creatures.",
+      "id": "bold-pop",
+      "name": "Bold Pop",
+      "summary": "Saturated ground behind the body.",
+      "description": "Louder than Pastel Wall.",
       "options": {
-        "shapeVariant": [
-          "circle",
-          "square",
-          "triangle",
-          "pentagon",
-          "hexagon",
-          "octagon",
-          "diamond"
-        ]
+        "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"]
       }
     },
     {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The animation is off by default and `animation: true` switches it on, so the eyes wander and blink while the body hops. `hopAnimation: true` plays just that one, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
+      "id": "night-shift",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "One ground for everyone, and the avatars stay as they are.",
       "options": {
-        "animation": true
+        "backgroundColor": ["16161a"]
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "Every color in warm browns.",
+      "options": {
+        "bodyColor": ["d9b48c", "b98f6c", "9a7350"],
+        "glintColor": ["fff4e0", "2e1f12"],
+        "inkColor": ["2e1f12", "fff4e0"],
+        "backgroundColor": ["e9d8bd"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Everything in grays.",
+      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
+      "options": {
+        "bodyColor": ["c9c9cb", "aeaeb0", "8e8e92"],
+        "glintColor": ["ffffff", "18181b"],
+        "inkColor": ["18181b", "ffffff"]
       }
     },
     {
       "id": "close-up",
       "name": "Close Up",
-      "summary": "Scaled in, so the body runs past the edge.",
-      "description": "Uses scale rather than color. Cropping in leaves the eyes and little else, which reads better at the size a comment thread gives an avatar.",
+      "summary": "Zoomed in on the face.",
+      "description": "A larger scale, so the face fills more of the tile.",
       "options": {
         "scale": 1.3
       }

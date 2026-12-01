@@ -54,22 +54,30 @@ const styles = computed(() =>
 
 <style scoped lang="scss">
 .site-animated-strip {
-  display: grid;
-  /* 21 styles: three rows of seven, or seven of three. */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(28px, 3vw, 44px) clamp(16px, 2.4vw, 32px);
+  --columns: 2;
+  --column-gap: clamp(16px, 2.4vw, 32px);
+
+  display: flex;
+  flex-wrap: wrap;
+  /* A last row that is not full stays in the middle, whatever the count. */
+  justify-content: center;
+  gap: clamp(28px, 3vw, 44px) var(--column-gap);
   margin-top: clamp(48px, 6vw, 88px);
 
   @media (min-width: 480px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --columns: 3;
   }
 
   @media (min-width: 1024px) {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    --columns: 8;
   }
 
   &-item {
     display: flex;
+    /* Rounded down by a hair, so the row never wraps one tile early. */
+    width: calc(
+      (100% - (var(--columns) - 1) * var(--column-gap)) / var(--columns) - 0.1px
+    );
     flex-direction: column;
     align-items: center;
     gap: 14px;

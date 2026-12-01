@@ -44,6 +44,7 @@ import {
   attributionPrefix,
   isPublicDomain,
 } from './theme/utils/license.ts';
+import { teaserOptions } from './theme/utils/avatar/teaser.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -103,11 +104,12 @@ const RULE_Y = CREDIT_BASELINE - 40;
 
 /**
  * What shows through a transparent avatar. No avatar is ever given a
- * `backgroundColor`: 42 of the 63 styles declare their own `colors.background`
- * palette (every `-neutral` variant, every v10 addition except glyphs, cameo
- * and gaze, and a handful of older ones), and overriding it would replace a
- * color the artist chose. Cats and dogs declare none but paint the whole tile
- * with a scene. The other 19 render transparent and sit on this.
+ * `backgroundColor`: 47 of the 69 styles declare their own `colors.background`
+ * palette (every `-neutral` variant, every addition since v10 except glyphs,
+ * cameo, gaze, gaze-3d, cats and dogs, and a handful of older ones), and
+ * overriding it would replace a color the artist chose. Cats and dogs declare
+ * none but paint the whole tile with a scene. The other 20 render transparent
+ * and sit on this.
  *
  * The checkerboard of the site (`--db-checker-*`), sixteen fields across, so
  * a transparent background does not read as part of the picture. Not white,
@@ -290,7 +292,7 @@ function creditFor(styleName: string): string | undefined {
 async function renderTile(styleName: string, seed: string): Promise<string> {
   const style = await loadStyle(styleName);
 
-  return new Avatar(style, { seed, size: TILE_SIZE }).toString();
+  return new Avatar(style, teaserOptions({ seed, size: TILE_SIZE })).toString();
 }
 
 /**

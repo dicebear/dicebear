@@ -1,27 +1,34 @@
 {
   "presets": [
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "Four steps of warm brown.",
-      "description": "The style requires each shape to differ from the background and from the shapes behind it, so a monochrome set here is a four-step ladder rather than one color repeated.",
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The animation is off by default and `animation: true` switches it on, so a set of these drifts rather than sits still. `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
       "options": {
-        "backgroundColor": ["e3d2b4"],
-        "shape1Color": ["b08e66"],
-        "shape2Color": ["7d6047"],
-        "shape3Color": ["4a3526"]
+        "animation": true
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "Four steps of grey.",
-      "description": "The same four-step ladder without any hue. Useful for a print stylesheet or anywhere color would carry meaning it should not.",
+      "id": "outlines",
+      "name": "Outlines",
+      "summary": "Only the open shapes.",
+      "description": "Rings, frames and lines, without the filled ones.",
       "options": {
-        "backgroundColor": ["ececee"],
-        "shape1Color": ["b6b6b9"],
-        "shape2Color": ["7c7c80"],
-        "shape3Color": ["343437"]
+        "shape01Variant": ["ellipse", "polygon", "rectangle", "line"],
+        "shape02Variant": ["ellipse", "polygon", "rectangle"],
+        "shape03Variant": ["ellipse", "polygon", "line"]
+      }
+    },
+    {
+      "id": "solid",
+      "name": "Solid",
+      "summary": "Only the filled shapes.",
+      "description": "Discs, polygons and rectangles that cover most of the tile.",
+      "options": {
+        "shape01Variant": ["ellipseFilled", "polygonFilled", "rectangleFilled"],
+        "shape02Variant": ["ellipseFilled", "polygonFilled", "rectangleFilled"],
+        "shape03Variant": ["ellipseFilled", "polygonFilled", "rectangleFilled"]
       }
     },
     {
@@ -112,32 +119,27 @@
       }
     },
     {
-      "id": "bold-pop",
-      "name": "Bold Pop",
-      "summary": "Saturated backgrounds, loud on purpose.",
-      "description": "The loud counterpart to Pastel Wall, strong enough that the avatar holds its own against a busy page.",
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Four steps of warm brown.",
+      "description": "The style requires each shape to differ from the background and from the shapes behind it, so a monochrome set here is a four-step ladder rather than one color repeated.",
       "options": {
-        "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"]
+        "backgroundColor": ["e3d2b4"],
+        "shape1Color": ["b08e66"],
+        "shape2Color": ["7d6047"],
+        "shape3Color": ["4a3526"]
       }
     },
     {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient behind the shapes.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top.",
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Four steps of grey.",
+      "description": "The same four-step ladder without any hue. Useful for a print stylesheet or anywhere color would carry meaning it should not.",
       "options": {
-        "backgroundColor": ["ffd9b0", "ffa8bf"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 135
-      }
-    },
-    {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The animation is off by default and `animation: true` switches it on, so a set of these drifts rather than sits still. `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
-      "options": {
-        "animation": true
+        "backgroundColor": ["ececee"],
+        "shape1Color": ["b6b6b9"],
+        "shape2Color": ["7c7c80"],
+        "shape3Color": ["343437"]
       }
     }
   ]

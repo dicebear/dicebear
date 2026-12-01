@@ -12,6 +12,9 @@
  * other style its own spread. Per style the trade disappears, since each search
  * answers to one palette.
  *
+ * The avatars are resolved the way the site draws its teasers, with
+ * `teaserOptions`, so a row is judged on the faces that end up on the page.
+ *
  * What a row is scored on, in order of weight:
  *
  *  1. Distinct artwork. Two tiles drawing the same shapes read as a rendering
@@ -43,6 +46,7 @@ import { createRequire } from 'node:module';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { teaserOptions } from '../.vitepress/theme/utils/avatar/teaser.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -514,7 +518,7 @@ for (const file of files) {
   // Resolve every candidate once, then work on interned ids. Rendering is the
   // only expensive part of the search; scoring is integer comparisons.
   const resolved = allNames.map(
-    (seed) => new Avatar(style, { seed }).toJSON().options,
+    (seed) => new Avatar(style, teaserOptions({ seed })).toJSON().options,
   );
 
   // The union, not the first avatar's keys. Components behind a probability

@@ -1,56 +1,86 @@
 {
   "presets": [
     {
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The animation is off by default and `animation: true` switches it on, so the head tilts and the tail wags. `tiltAnimation: true` or `wagAnimation: true` plays just one of the two, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
+      "options": {
+        "animation": true
+      }
+    },
+    {
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the eyes.",
+      "options": {
+        "tags": ["mood:positive"],
+        "mouthVariant": ["smile", "grin", "open", "cat"],
+        "furColor": ["f2b36b", "f7dcb0"]
+      }
+    },
+    {
       "id": "kittens",
       "name": "Kittens",
-      "summary": "The small skull with the big ears, every time.",
-      "description": "One of the four head builds is a kitten: a smaller head with ears too large for it. Pinning it makes a set read as a litter rather than a shelter.",
+      "summary": "Small heads with big ears.",
+      "description": "One of the four head builds is a kitten.",
       "options": {
-        "headVariant": ["kitten"]
+        "headVariant": ["kitten"],
+        "eyesVariant": ["dilated", "round"],
+        "furColor": ["f5e6d3", "e9d3b8", "f7c9a0"]
       }
     },
     {
-      "id": "tabbies",
-      "name": "Tabbies",
-      "summary": "Stripes or a tabby M on every cat.",
-      "description": "The markings are ink at low opacity, so they darken whatever fur is underneath instead of needing a second color. Seven in ten cats get one; this hands the striped ones to all of them.",
+      "id": "ginger-tabbies",
+      "name": "Ginger Tabbies",
+      "summary": "Orange cats with stripes.",
+      "description": "Stripes or a tabby M on every cat, in the colors of an orange one.",
       "options": {
         "patternProbability": 100,
-        "patternVariant": ["tabbyM", "stripes", "stripesCheeks"]
+        "patternVariant": ["tabbyM", "stripes", "stripesCheeks"],
+        "furColor": ["e8954a", "f0a860", "d9823a"]
       }
     },
     {
-      "id": "plain-coats",
-      "name": "Plain Coats",
-      "summary": "No markings at all.",
-      "description": "Turns the pattern off, which leaves the fur color, the head build and the face to tell two cats apart. Cleaner at the size a comment thread gives an avatar.",
+      "id": "black-cats",
+      "name": "Black Cats",
+      "summary": "Dark fur and a bright collar.",
+      "description": "No markings. The collar is on for everyone, so each tile has a spot of color.",
       "options": {
+        "furColor": ["4a4a52", "5a5560"],
+        "inkColor": ["1c1c20"],
+        "patternProbability": 0,
+        "collarProbability": 100,
+        "collarColor": ["e5484d", "f2b705", "3fb68b"]
+      }
+    },
+    {
+      "id": "white-cats",
+      "name": "White Cats",
+      "summary": "White fur without markings.",
+      "description": "The patch, the stripes and the spots are off.",
+      "options": {
+        "furColor": ["ffffff", "f8f5f0"],
         "patternProbability": 0
-      }
-    },
-    {
-      "id": "collared",
-      "name": "Collared",
-      "summary": "A collar on every cat.",
-      "description": "Fewer than half the cats wear one by default. The collar is the only saturated accent in the style, so putting it on everyone adds a spot of red, blue, green or gold to each tile.",
-      "options": {
-        "collarProbability": 100
       }
     },
     {
       "id": "playtime",
       "name": "Playtime",
-      "summary": "A toy on the ground next to every cat.",
-      "description": "A ball of yarn or a toy mouse lies in the corner, behind the tail, three times out of ten. This makes it every cat. The yarn takes the collar's color.",
+      "summary": "A toy next to every gray cat.",
+      "description": "A ball of yarn or a toy mouse lies in the corner, behind the tail, three times out of ten.",
       "options": {
-        "toyProbability": 100
+        "toyProbability": 100,
+        "furColor": ["b9c0c9", "9aa3ae"],
+        "collarColor": ["e5484d", "f2b705"]
       }
     },
     {
       "id": "indoors",
       "name": "Indoors",
       "summary": "Living room, bedroom or nursery behind the cat.",
-      "description": "Three of the six scenes are rooms. Keeping to those gives a set one kind of place and a narrower band of wall colors.",
+      "description": "Three of the six scenes are rooms.",
       "options": {
         "sceneVariant": ["livingRoom", "bedroom", "nursery"]
       }
@@ -59,9 +89,18 @@
       "id": "outdoors",
       "name": "Outdoors",
       "summary": "Meadow, forest or playground behind the cat.",
-      "description": "The other half of the scenes, all under a sky. The greens and blues sit further from the fur colors than the room walls do.",
+      "description": "The other half of the scenes, all under a sky.",
       "options": {
         "sceneVariant": ["meadow", "forest", "playground"]
+      }
+    },
+    {
+      "id": "candy",
+      "name": "Candy",
+      "summary": "Pastel fur the style does not ship.",
+      "description": "The shipped furs are the colors cats come in. These are not. Pink, lavender and mint cats still read, because the ink features were drawn to hold on light fur of any hue.",
+      "options": {
+        "furColor": ["f7c6d9", "c9d9f7", "d9c9f7", "c6f0e2", "fff0b3"]
       }
     },
     {
@@ -75,46 +114,51 @@
       }
     },
     {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "The scene, the collar, the toy and the blush are off, because no option reaches all of their colors.",
+      "options": {
+        "blushColor": ["dcbe9f"],
+        "collarColor": ["75532e", "8e6941", "c09d78"],
+        "furColor": ["c6a480", "d7b897", "e2c5a7", "f2d9c0"],
+        "inkColor": ["38240c"],
+        "noseColor": ["bb9771"],
+        "backgroundColor": ["e9d8bd"],
+        "sceneProbability": 0,
+        "collarProbability": 0,
+        "cheeksProbability": 0,
+        "toyProbability": 0
+      }
+    },
+    {
       "id": "greyscale",
       "name": "Greyscale",
-      "summary": "Grey fur on a grey ground, scene off.",
-      "description": "The scenes carry their own colors and no option reaches them, so a monochrome set has to drop the scene first. Fur, nose, blush and collar all move to grey; the paws are white and stay.",
+      "summary": "Everything in grays.",
+      "description": "The scene, the collar, the toy and the blush are off, because no option reaches all of their colors.",
+      "options": {
+        "blushColor": ["c4c4c4"],
+        "collarColor": ["5b5b5b", "717171", "a4a4a4"],
+        "furColor": ["aaaaaa", "bebebe", "cacaca", "dedede"],
+        "inkColor": ["292929"],
+        "noseColor": ["9f9f9f"],
+        "sceneProbability": 0,
+        "collarProbability": 0,
+        "cheeksProbability": 0,
+        "toyProbability": 0,
+        "backgroundColor": ["dcdce0"]
+      }
+    },
+    {
+      "id": "night-shift",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The scene is off, and the furs are the ones that stay clear of the ground.",
       "options": {
         "sceneProbability": 0,
-        "backgroundColor": ["f4f4f5"],
-        "furColor": ["d4d4d8", "c1c1c7", "e4e4e7", "a1a1aa"],
-        "noseColor": ["8a8a92"],
-        "blushColor": ["c8c8cd"],
-        "collarColor": ["6b6b73", "55555c"],
-        "inkColor": ["27272a"]
-      }
-    },
-    {
-      "id": "candy",
-      "name": "Candy",
-      "summary": "Pastel fur the style does not ship.",
-      "description": "The shipped furs are the colors cats come in. These are not. Pink, lavender and mint cats still read, because the ink features were drawn to hold on light fur of any hue.",
-      "options": {
-        "furColor": ["f7c6d9", "c9d9f7", "d9c9f7", "c6f0e2", "fff0b3"]
-      }
-    },
-    {
-      "id": "sleepy",
-      "name": "Sleepy",
-      "summary": "Half-closed eyes and the odd yawn.",
-      "description": "Three of the twelve eye sets and three of the seven mouths, picked for a cat that has just woken up or is about to go back to sleep.",
-      "options": {
-        "eyesVariant": ["sleepy", "relaxed", "happy"],
-        "mouthVariant": ["yawn", "smile", "cat"]
-      }
-    },
-    {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The animation is off by default and `animation: true` switches it on, so the head tilts and the tail wags. `tiltAnimation: true` or `wagAnimation: true` plays just one of the two, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
-      "options": {
-        "animation": true
+        "backgroundColor": ["17181f"],
+        "patternProbability": 0,
+        "furColor": ["f2b36b", "f5e6d3", "b9c0c9", "e8954a"]
       }
     }
   ]

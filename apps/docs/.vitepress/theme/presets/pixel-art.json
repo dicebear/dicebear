@@ -1,73 +1,76 @@
 {
   "presets": [
     {
-      "id": "bare",
-      "name": "Bare",
-      "summary": "No hat, glasses, beard or accessory.",
-      "description": "Four optional components switched off at once. On a 16 by 16 grid an accessory costs a lot of the pixels available, so the plain face reads better at small sizes.",
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the mouths. Clothes in bright colors.",
       "options": {
-        "hatProbability": 0,
-        "glassesProbability": 0,
-        "beardProbability": 0,
-        "accessoriesProbability": 0
+        "tags": ["mood:positive"],
+        "mouthColor": ["c98276", "d29985"],
+        "clothingColor": ["ffd000", "ff7a5c", "ff6f91", "5ec9a4"]
       }
     },
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "Brown throughout, skin and clothes included.",
-      "description": "Eight color groups all moved onto one warm ramp. Leaving the skin palette out would keep a natural face in the middle of a monochrome avatar, which is worse than doing nothing.",
+      "id": "masculine",
+      "name": "Masculine",
+      "summary": "Short hair, and a beard or a mustache on many.",
+      "description": "Tags pick short hair or none and allow beards. Hats and earrings are out.",
       "options": {
-        "backgroundColor": ["e7d5b8"],
-        "skinColor": ["c9a678", "b08d5f", "8f6d43", "6d5031"],
-        "hairColor": ["4a3018", "3a2916", "5c4223", "7d6038", "a08256"],
-        "clothingColor": ["8a6a3c", "6d5031", "a88b60", "5a4227"],
-        "eyesColor": ["4a3018"],
-        "mouthColor": ["9c7147"],
-        "glassesColor": ["3a2916"],
-        "hatColor": ["5c4223"],
-        "accessoriesColor": ["b0946a"]
+        "tags": [
+          "hairLength",
+          "hairLength:short",
+          "hairLength:bald",
+          "facialHair",
+          "!headwear",
+          "!accessory",
+          "mood:positive"
+        ],
+        "beardProbability": 60
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "No hue on any of the eight groups.",
-      "description": "For a print stylesheet, a disabled state, or anywhere color already carries meaning. Pixel art holds up well here because the shapes are the identity, not the palette.",
+      "id": "feminine",
+      "name": "Feminine",
+      "summary": "Medium and long hair.",
+      "description": "Tags pick medium and long hair and leave out beards. Most wear earrings, and hats are off.",
       "options": {
-        "backgroundColor": ["e4e4e7"],
-        "skinColor": ["d4d4d8", "b4b4bb", "94949c", "6e6e76"],
-        "hairColor": ["18181b", "3f3f46", "71717a", "a1a1aa"],
-        "clothingColor": ["52525b", "3f3f46", "71717a", "27272a"],
-        "eyesColor": ["27272a"],
-        "mouthColor": ["8a8a92"],
-        "glassesColor": ["18181b"],
-        "hatColor": ["3f3f46"],
-        "accessoriesColor": ["a1a1aa"]
+        "tags": [
+          "hairLength",
+          "hairLength:long",
+          "hairLength:medium",
+          "!facialHair",
+          "accessory:earrings",
+          "mood:positive"
+        ],
+        "accessoriesProbability": 70,
+        "hatProbability": 0
       }
     },
     {
-      "id": "duotone",
-      "name": "Duotone",
-      "summary": "One blue, one cream, nothing else.",
-      "description": "Two colors across the whole avatar. A row of these reads as one set, and only the haircut and expression tell them apart.",
+      "id": "hats",
+      "name": "Hats",
+      "summary": "A hat on every head.",
+      "description": "One in twenty wears a hat by default.",
       "options": {
-        "backgroundColor": ["0f2d4a"],
-        "skinColor": ["9ec9e8"],
-        "hairColor": ["0f2d4a"],
-        "clothingColor": ["1c4f7c"],
-        "eyesColor": ["0f2d4a"],
-        "mouthColor": ["6ba5cc"],
-        "glassesColor": ["0f2d4a"],
-        "hatColor": ["1c4f7c"],
-        "accessoriesColor": ["9ec9e8"]
+        "hatProbability": 100
+      }
+    },
+    {
+      "id": "glasses",
+      "name": "Glasses",
+      "summary": "Glasses on every face.",
+      "description": "Tags leave out the sunglasses.",
+      "options": {
+        "tags": ["eyewear:glasses"],
+        "glassesProbability": 100
       }
     },
     {
       "id": "muted",
       "name": "Muted",
-      "summary": "Dusty clothes and hair, skin untouched.",
-      "description": "The style dresses everyone in twelve saturated colors and ships lime and pillar-box red among the hair. Both move to tones that sit quietly, which helps when a table shows thirty avatars at once. Skin keeps its own palette.",
+      "summary": "Dusty tones instead of the shipped ones.",
+      "description": "The same avatars in colors that hold still, which suits a list where a dozen appear at once. The background stays as it is.",
       "options": {
         "clothingColor": [
           "6b705c",
@@ -90,19 +93,31 @@
       }
     },
     {
-      "id": "electric",
-      "name": "Electric",
-      "summary": "Clothes past anything the style ships.",
-      "description": "The same group pulled the other way, and only that group. Loud clothes under loud hair would cancel out, so the hair keeps the palette it was born with.",
+      "id": "duotone",
+      "name": "Duotone",
+      "summary": "One blue, one cream, nothing else.",
+      "description": "Two colors across the whole avatar. A row of these reads as one set, and only the haircut and expression tell them apart.",
       "options": {
-        "clothingColor": [
-          "ff2e88",
-          "00e5ff",
-          "7cff00",
-          "ffe600",
-          "ff6a00",
-          "b400ff"
-        ]
+        "backgroundColor": ["0f2d4a"],
+        "skinColor": ["9ec9e8"],
+        "hairColor": ["0f2d4a"],
+        "clothingColor": ["1c4f7c"],
+        "eyesColor": ["0f2d4a"],
+        "mouthColor": ["6ba5cc"],
+        "glassesColor": ["0f2d4a"],
+        "hatColor": ["1c4f7c"],
+        "accessoriesColor": ["9ec9e8"]
+      }
+    },
+    {
+      "id": "sunrise",
+      "name": "Sunrise",
+      "summary": "A warm gradient behind the sprite.",
+      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. Both stops stay light so the dark outline of the sprite keeps its edge.",
+      "options": {
+        "backgroundColor": ["ffd5a8", "ff9db4"],
+        "backgroundColorFill": "linear",
+        "backgroundColorAngle": 45
       }
     },
     {
@@ -139,9 +154,9 @@
     },
     {
       "id": "night-shift",
-      "name": "Night Shift",
-      "summary": "Near-black ground, pale hair and clothes.",
-      "description": "For dark interfaces. Hair and clothing move to light tones, because the style's default dark browns and navies vanish against a dark tile.",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The colors in front of it are the ones that stay clear of the ground.",
       "options": {
         "backgroundColor": ["16161a"],
         "hairColor": ["e4e4e7", "cab188", "a78961", "9fb8d9"],
@@ -149,14 +164,36 @@
       }
     },
     {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient behind the sprite.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. Both stops stay light so the dark outline of the sprite keeps its edge.",
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Brown throughout, skin and clothes included.",
+      "description": "Eight color groups all moved onto one warm ramp. Leaving the skin palette out would keep a natural face in the middle of a monochrome avatar, which is worse than doing nothing.",
       "options": {
-        "backgroundColor": ["ffd5a8", "ff9db4"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 45
+        "backgroundColor": ["e7d5b8"],
+        "skinColor": ["c9a678", "b08d5f", "8f6d43", "6d5031"],
+        "hairColor": ["4a3018", "3a2916", "5c4223", "7d6038", "a08256"],
+        "clothingColor": ["8a6a3c", "6d5031", "a88b60", "5a4227"],
+        "eyesColor": ["4a3018"],
+        "mouthColor": ["9c7147"],
+        "glassesColor": ["3a2916"],
+        "hatColor": ["5c4223"],
+        "accessoriesColor": ["b0946a"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "No hue on any of the eight groups.",
+      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
+      "options": {
+        "skinColor": ["d4d4d8", "b4b4bb", "94949c", "6e6e76"],
+        "hairColor": ["18181b", "3f3f46", "71717a", "a1a1aa"],
+        "clothingColor": ["52525b", "3f3f46", "71717a", "27272a"],
+        "eyesColor": ["27272a"],
+        "mouthColor": ["8a8a92"],
+        "glassesColor": ["18181b"],
+        "hatColor": ["3f3f46"],
+        "accessoriesColor": ["a1a1aa"]
       }
     }
   ]

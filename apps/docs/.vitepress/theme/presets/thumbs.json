@@ -1,33 +1,35 @@
 {
   "presets": [
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "Four warm browns behind the thumb.",
-      "description": "The shape color follows the background automatically, picking whichever of black and white contrasts more, so changing the palette is enough to carry the whole picture. The thumb takes the same warm palette, since it is the subject rather than a shape sitting on one.",
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The animation is off by default and `animation: true` switches it on. `glanceAnimation: true` plays just that one, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion, and a static avatar next to an animated one stays static.",
       "options": {
-        "backgroundColor": ["8a6a48", "6b4f35", "a3855f", "54402c"],
-        "shapeColor": ["d8b48c", "c19a70", "a37e58"]
+        "animation": true
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "Four greys, no hue at all.",
-      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not. The shape still flips between black and white for contrast. The thumb goes grey with it; the eyes and mouth still flip to whichever of black and white contrasts more.",
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Laughing thumbs.",
+      "description": "Two of the five mouths, with eyes that laugh. In yellow and orange.",
       "options": {
-        "backgroundColor": ["343437", "5e5e62", "8c8c90", "b6b6b9"],
-        "shapeColor": ["c4c4c8", "9a9a9e", "6e6e72"]
+        "mouthVariant": ["variant01", "variant02"],
+        "eyesVariant": ["variant03", "variant04", "variant07"],
+        "shapeColor": ["ffc93c", "ff8a5c"]
       }
     },
     {
-      "id": "duotone",
-      "name": "Duotone",
-      "summary": "One indigo, one shape color.",
-      "description": "A single background hue means every avatar in a set shares it, and only the thumb changes. The most restrained this style gets.",
+      "id": "in-love",
+      "name": "In Love",
+      "summary": "Heart eyes in pink and red.",
+      "description": "One of the eight pairs of eyes.",
       "options": {
-        "backgroundColor": ["3d4272"],
-        "shapeColor": ["9aa2d2"]
+        "eyesVariant": ["variant01"],
+        "shapeColor": ["f17aa5", "e5484d"],
+        "mouthVariant": ["variant01", "variant04", "variant05"],
+        "backgroundColor": ["ffd9e6", "ffc9d9"]
       }
     },
     {
@@ -65,6 +67,28 @@
       }
     },
     {
+      "id": "duotone",
+      "name": "Duotone",
+      "summary": "One indigo, one shape color.",
+      "description": "A single background hue means every avatar in a set shares it, and only the thumb changes. The most restrained this style gets.",
+      "options": {
+        "backgroundColor": ["3d4272"],
+        "shapeColor": ["9aa2d2"]
+      }
+    },
+    {
+      "id": "sunrise",
+      "name": "Sunrise",
+      "summary": "A warm gradient behind the thumb.",
+      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top.",
+      "options": {
+        "backgroundColor": ["ffd9b0", "ffa8bf"],
+        "backgroundColorFill": "linear",
+        "backgroundColorAngle": 135,
+        "shapeColor": ["fff4e8"]
+      }
+    },
+    {
       "id": "pastel-wall",
       "name": "Pastel Wall",
       "summary": "Five soft backgrounds.",
@@ -85,41 +109,40 @@
       }
     },
     {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient behind the thumb.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top.",
-      "options": {
-        "backgroundColor": ["ffd9b0", "ffa8bf"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 135,
-        "shapeColor": ["fff4e8"]
-      }
-    },
-    {
       "id": "stencil",
-      "name": "Stencil",
-      "summary": "One background for everyone, only the shape varies.",
-      "description": "Every avatar gets the same near-black ground, so nothing distinguishes them but the drawing itself. That turns a set from a group of portraits into an icon sheet, which is what you want in a toolbar or a legend. The thumb goes near white against it.",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The colors in front of it are the ones that stay clear of the ground.",
       "options": {
         "backgroundColor": ["16161c"],
         "shapeColor": ["f2f2f4"]
       }
     },
     {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The animation is off by default and `animation: true` switches it on. `glanceAnimation: true` plays just that one, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion, and a static avatar next to an animated one stays static.",
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Four warm browns behind the thumb.",
+      "description": "The shape color follows the background automatically, picking whichever of black and white contrasts more, so changing the palette is enough to carry the whole picture. The thumb takes the same warm palette, since it is the subject rather than a shape sitting on one.",
       "options": {
-        "animation": true
+        "backgroundColor": ["8a6a48", "6b4f35", "a3855f", "54402c"],
+        "shapeColor": ["d8b48c", "c19a70", "a37e58"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Four greys, no hue at all.",
+      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
+      "options": {
+        "backgroundColor": ["343437", "5e5e62", "8c8c90", "b6b6b9"],
+        "shapeColor": ["c4c4c8", "9a9a9e", "6e6e72"]
       }
     },
     {
       "id": "close-up",
       "name": "Close Up",
-      "summary": "Scaled in, so the shape runs past the edge.",
-      "description": "Uses scale rather than color. Cropping in turns the composition from a complete picture into a detail of a larger one, which reads better at small sizes.",
+      "summary": "Zoomed in on the face.",
+      "description": "A larger scale, so the face fills more of the tile.",
       "options": {
         "scale": 1.4
       }

@@ -1,0 +1,313 @@
+{
+  "presets": [
+    {
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the mouths and brows. Laughing eyes, blush or dimples, and bright clothes.",
+      "options": {
+        "tags": ["mood:positive"],
+        "eyesVariant": ["happy", "round", "wink"],
+        "glassesProbability": 0,
+        "clothesColor": ["f6aa25", "f88cb0", "1fa393"],
+        "detailsProbability": 100,
+        "detailsVariant": ["blush", "dimples", "freckles"]
+      }
+    },
+    {
+      "id": "masculine",
+      "name": "Masculine",
+      "summary": "Short hair, bold brows and many beards.",
+      "description": "Tags pick short hair or none and leave out earrings and headwear. Two out of three have a beard or a mustache.",
+      "options": {
+        "tags": [
+          "hairLength",
+          "hairLength:short",
+          "hairLength:bald",
+          "facialHair",
+          "!headwear",
+          "!accessory"
+        ],
+        "facialHairProbability": 66,
+        "eyebrowsProbability": 100,
+        "eyebrowsVariant": ["bold", "flat"],
+        "eyesVariant": ["round", "downturned", "tapered", "happy"],
+        "bustVariant": ["broad"],
+        "headVariant": ["square", "long", "full"],
+        "noseVariant": ["broad", "long", "straight", "curved"],
+        "mouthVariant": ["smile", "grin", "smirk", "content", "flat"],
+        "clothesVariant": ["crew", "shirt", "hoodie", "blazer", "tie", "polo"],
+        "clothesColor": ["2f67cd", "2b3560", "156245"]
+      }
+    },
+    {
+      "id": "feminine",
+      "name": "Feminine",
+      "summary": "Medium and long hair, lashes, full lips and earrings.",
+      "description": "Tags pick medium and long hair and leave out beards, glasses and headwear. Everyone wears earrings.",
+      "options": {
+        "tags": [
+          "hairLength:long",
+          "hairLength:medium",
+          "!facialHair",
+          "!headwear",
+          "!eyewear",
+          "accessory:earrings"
+        ],
+        "eyesVariant": ["lashes", "upturned"],
+        "eyebrowsProbability": 100,
+        "eyebrowsVariant": ["soft", "lifted"],
+        "bustVariant": ["slim"],
+        "headVariant": ["round", "slim", "long"],
+        "noseVariant": ["button", "soft", "round"],
+        "mouthVariant": ["smilingLips", "smilingFullLips", "lips", "fullLips"],
+        "earringsProbability": 100,
+        "clothesVariant": ["wrap", "scoop", "vee", "roundCollar", "turtleneck"],
+        "clothesColor": ["e53a44", "f88cb0", "7e5bd2"]
+      }
+    },
+    {
+      "id": "curls-and-coils",
+      "name": "Curls and Coils",
+      "summary": "Curly, coily and braided hair.",
+      "description": "Nine of the 47 hairstyles, from an afro to locs.",
+      "options": {
+        "hairVariant": [
+          "afro",
+          "boxBraids",
+          "coiledKnots",
+          "cornrows",
+          "curls",
+          "curly",
+          "curlyBob",
+          "locs",
+          "puffs"
+        ],
+        "hairColor": ["241d22", "3c231b", "553422"],
+        "clothesColor": ["ffffff", "1fa393"]
+      }
+    },
+    {
+      "id": "hats",
+      "name": "Hats",
+      "summary": "Beanies, caps and sun hats.",
+      "description": "Headwear is part of the hair component, because most hats show some hair below them.",
+      "options": {
+        "hairVariant": [
+          "beanie",
+          "beanieLong",
+          "beret",
+          "bucketHat",
+          "bucketHatBob",
+          "cap",
+          "capLong",
+          "sunHat"
+        ],
+        "headwearColor": ["e53a44", "f6aa25", "2b3560"],
+        "clothesColor": ["ffffff", "f6aa25"]
+      }
+    },
+    {
+      "id": "head-coverings",
+      "name": "Head Coverings",
+      "summary": "Headscarves, turbans and headwraps.",
+      "description": "The three head coverings, in jewel colors.",
+      "options": {
+        "hairVariant": ["headscarf", "turban", "headwrap"],
+        "headwearColor": ["0f766e", "7c2d6b", "1e3a8a", "b45309"]
+      }
+    },
+    {
+      "id": "silver",
+      "name": "Silver",
+      "summary": "Gray hair and lines in the face.",
+      "description": "The three grays of the palette, with wrinkles or fine lines.",
+      "options": {
+        "hairColor": ["605a68", "85818f", "aab3c7"],
+        "detailsProbability": 100,
+        "detailsVariant": ["wrinkles", "fineLines"],
+        "hairVariant": [
+          "bob",
+          "sidePart",
+          "crop",
+          "wavy",
+          "lowBun",
+          "balding",
+          "receding",
+          "curls",
+          "curlyBob",
+          "quiff"
+        ],
+        "clothesColor": ["7e5bd2", "2b3560", "a4c3fb"]
+      }
+    },
+    {
+      "id": "at-work",
+      "name": "At Work",
+      "summary": "Aprons, scrubs and work vests in signal colors.",
+      "description": "The three outfits with a job. In the default set they are rarer than the rest.",
+      "options": {
+        "clothesVariant": ["apron", "scrubs", "workVest"],
+        "hairVariant": [
+          "buzz",
+          "crop",
+          "quiff",
+          "sidePart",
+          "swoop",
+          "undercut",
+          "fade",
+          "highTop",
+          "curls",
+          "curtains",
+          "ponytail",
+          "lowBun",
+          "topKnot",
+          "cap",
+          "cornrows"
+        ],
+        "clothesColor": ["ff7a1a", "16a34a"],
+        "accentColor": ["fff34d", "ffffff"]
+      }
+    },
+    {
+      "id": "office",
+      "name": "Office",
+      "summary": "Navy suits and white shirts.",
+      "description": "The outfits for a company directory, all in one palette.",
+      "options": {
+        "clothesVariant": ["blazer", "tie", "bowTie", "knitVest"],
+        "clothesColor": ["25325c"],
+        "accentColor": ["ffffff"],
+        "hairVariant": [
+          "bob",
+          "sidePart",
+          "crop",
+          "quiff",
+          "lowBun",
+          "swoop",
+          "bobPart",
+          "fade",
+          "long",
+          "curls",
+          "cornrows",
+          "topKnot"
+        ],
+        "earringsProbability": 0
+      }
+    },
+    {
+      "id": "dyed",
+      "name": "Dyed",
+      "summary": "Hair in pink, blue and green.",
+      "description": "The style ships natural hair colors only. The contrast rules still apply, so the hair stays apart from the skin and the background.",
+      "options": {
+        "hairColor": ["ff5fa2", "39c6f0", "5fe08a", "ffd23f"],
+        "hairVariant": [
+          "long",
+          "wavy",
+          "bob",
+          "shag",
+          "mop",
+          "undercut",
+          "spaceBuns",
+          "quiff",
+          "curly",
+          "afro",
+          "curtains"
+        ],
+        "clothesColor": ["ffffff", "a4c3fb"]
+      }
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "Lighter hair and clothes, so the outline can get lost without taking the person with it.",
+      "options": {
+        "backgroundColor": ["17181f"],
+        "hairColor": ["85818f", "9c7443", "9b3025", "d9ad5c", "65402a"],
+        "clothesColor": ["2f67cd", "1fa393", "a4c3fb", "f88cb0", "ffffff"]
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "Parts with colors of their own are left out: painted lips, the open laugh, blush and vitiligo.",
+      "options": {
+        "detailsVariant": [
+          "birthmark",
+          "dimples",
+          "fineLines",
+          "freckles",
+          "mole",
+          "wrinkles"
+        ],
+        "mouthVariant": [
+          "aside",
+          "beam",
+          "cheer",
+          "content",
+          "flat",
+          "frown",
+          "grin",
+          "oh",
+          "open",
+          "pout",
+          "smile",
+          "smirk"
+        ],
+        "backgroundColor": ["e9d8bd"],
+        "skinColor": ["8a6244", "a98262", "c7a27f", "dcbf9c"],
+        "hairColor": ["2e1f12", "4a3422", "6b4a2e"],
+        "clothesColor": ["7a5a3c", "9a7a56", "f4e8d3"],
+        "accentColor": ["f4e8d3", "4a3422", "c9ab82"],
+        "headwearColor": ["5c4129", "8a6a48"],
+        "glassesColor": ["2e1f12"],
+        "earringsColor": ["f4e8d3", "4a3422"],
+        "hearingAidColor": ["5c4129", "b5946d"],
+        "inkColor": ["2a1a0e"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Everything in grays.",
+      "description": "Parts with colors of their own are left out: painted lips, the open laugh, blush and vitiligo.",
+      "options": {
+        "detailsVariant": [
+          "birthmark",
+          "dimples",
+          "fineLines",
+          "freckles",
+          "mole",
+          "wrinkles"
+        ],
+        "mouthVariant": [
+          "aside",
+          "beam",
+          "cheer",
+          "content",
+          "flat",
+          "frown",
+          "grin",
+          "oh",
+          "open",
+          "pout",
+          "smile",
+          "smirk"
+        ],
+        "backgroundColor": ["e6e6e8"],
+        "skinColor": ["8f8f93", "a9a9ad", "c2c2c5", "d9d9dc"],
+        "hairColor": ["2a2a2c", "4a4a4d", "6b6b6f"],
+        "clothesColor": ["3a3a3d", "5c5c60", "87878b", "ffffff"],
+        "accentColor": ["ffffff", "d0d0d3", "2a2a2c"],
+        "headwearColor": ["3a3a3d", "5c5c60"],
+        "glassesColor": ["19191b"],
+        "earringsColor": ["ffffff", "2a2a2c"],
+        "hearingAidColor": ["87878b", "3a3a3d"],
+        "inkColor": ["19191b"]
+      }
+    }
+  ]
+}

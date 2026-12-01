@@ -1,0 +1,24 @@
+---
+title: Jonna – Avatar Style
+description: >
+  Free avatar generator for people: busts in flat colors with an open ink line,
+  diverse hair, skin tones and outfits. Create Jonna avatars with the DiceBear
+  avatar API or JavaScript library.
+layout: page
+sidebar: false
+aside: false
+---
+
+<script setup lang="ts">
+import SiteStylePage from "@theme/components/site/SiteStylePage.vue";
+</script>
+
+<SiteStylePage styleName="jonna">
+
+People from the shoulders up, turned slightly to the side. Flat colors make the
+shapes, and a dark line follows only part of their edges. There are 47
+hairstyles and head coverings, 29 outfits, eight skin tones and eight kinds of
+facial hair, and some people wear hearing aids. Children in the same look are in
+[Jonna Kids](/styles/jonna-kids/). The style needs DiceBear 11.1.
+
+</SiteStylePage>

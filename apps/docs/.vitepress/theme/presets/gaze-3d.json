@@ -1,0 +1,119 @@
+{
+  "presets": [
+    {
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The slab glances to the other side and spins once around, while the eyes float and blink. `turnAnimation`, `hopAnimation`, `lookAnimation`, `hoverAnimation` and `blinkAnimation` switch the parts separately, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
+      "options": {
+        "animation": true
+      }
+    },
+    {
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Smiling eyes on warm colors.",
+      "description": "Two of the eleven pairs of eyes are smiles.",
+      "options": {
+        "eyesVariant": ["happy", "grin"],
+        "bodyColor": ["ff8f5c", "f76c8f", "ffb02e"]
+      }
+    },
+    {
+      "id": "angular",
+      "name": "Angular",
+      "summary": "Polygons in slate, pine and leather.",
+      "description": "The slabs with corners, where the side breaks into facets. Small eyes go with them.",
+      "options": {
+        "shapeVariant": ["square", "hexagon", "octagon", "pentagon"],
+        "eyesVariant": ["bars", "small"],
+        "bodyColor": ["5f7f99", "5c8a72", "9a7350"]
+      }
+    },
+    {
+      "id": "round",
+      "name": "Round",
+      "summary": "Circles, eggs and pills in soft tones.",
+      "description": "The slabs without a corner, with the eyes that are large or shining.",
+      "options": {
+        "shapeVariant": ["circle", "egg", "pill"],
+        "eyesVariant": ["big", "shine", "wide"],
+        "bodyColor": ["f3a6bd", "d9b0ee", "ffc4a3"]
+      }
+    },
+    {
+      "id": "nearly-frontal",
+      "name": "Nearly Frontal",
+      "summary": "The smallest of the four turns.",
+      "description": "Closest to Gaze: the side of the slab is a thin edge and the eyes sit almost in the middle.",
+      "options": {
+        "turnVariant": ["slight"],
+        "bodyColor": ["7b5cd6", "5c7bd6", "4f9fb0"]
+      }
+    },
+    {
+      "id": "far-turned",
+      "name": "Far Turned",
+      "summary": "The widest turns, all facing right, on pale slabs.",
+      "description": "Most of the depth shows here. Pose and direction are separate components, so a whole set can face the text next to it.",
+      "options": {
+        "turnVariant": ["wide", "full"],
+        "facingVariant": ["right"],
+        "bodyColor": ["dfe9f5", "f1e6da"]
+      }
+    },
+    {
+      "id": "one-color",
+      "name": "One Color",
+      "summary": "A red slab for everyone.",
+      "description": "The shape, the pose and the eyes are all that separates two avatars.",
+      "options": {
+        "bodyColor": ["ef4444"]
+      }
+    },
+    {
+      "id": "electric",
+      "name": "Electric",
+      "summary": "Neon slabs on deep indigo.",
+      "description": "Bodies past anything the style ships. The ink stays dark by itself, because the neon colors are the lighter side of every pairing.",
+      "options": {
+        "bodyColor": ["39ff88", "ffe600", "ff4fd8"],
+        "backgroundColor": ["2a1a6b"]
+      }
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The shipped bodies are pastel, so nothing else has to change.",
+      "options": {
+        "backgroundColor": ["16161a"]
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "The ink takes whichever of dark brown and cream holds up against the body.",
+      "options": {
+        "backgroundColor": ["e9d8bd"],
+        "bodyColor": ["b98f6c", "a2795a", "8a6244"],
+        "inkColor": ["2e1f12", "fff4e0"],
+        "glintColor": ["fff4e0", "2e1f12"],
+        "sideColor": ["2e1f12", "fff4e0"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Everything in grays.",
+      "description": "The side is the body in shade, so the depth survives without color.",
+      "options": {
+        "backgroundColor": ["ececee"],
+        "bodyColor": ["c9c9cb", "aeaeb0", "94949a"],
+        "inkColor": ["18181b", "ffffff"],
+        "glintColor": ["ffffff", "18181b"]
+      }
+    }
+  ]
+}

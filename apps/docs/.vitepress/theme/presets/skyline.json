@@ -1,0 +1,115 @@
+{
+  "presets": [
+    {
+      "id": "windows",
+      "name": "Windows",
+      "summary": "Windows on every tower.",
+      "description": "Windows are off by default, because the fronts read best without them at small sizes. Seven patterns are there when the avatar is shown larger.",
+      "options": {
+        "facadeProbability": 100,
+        "towerVariant": [
+          "slab",
+          "slope",
+          "pitch",
+          "chamfer",
+          "curve",
+          "notch",
+          "step",
+          "setback",
+          "dome"
+        ]
+      }
+    },
+    {
+      "id": "flat-roofs",
+      "name": "Flat Roofs",
+      "summary": "Straight edges on every building.",
+      "description": "Keeps to the plain roofs. The quietest set, and the one closest to a logo.",
+      "options": {
+        "towerVariant": ["slab", "notch", "step", "setback", "antenna"],
+        "blockLeftVariant": ["flat", "low", "tall"]
+      }
+    },
+    {
+      "id": "curved-roofs",
+      "name": "Curved Roofs",
+      "summary": "Arches, domes and quarter circles.",
+      "description": "The roofs without a corner at the top, on the tower and on the buildings next to it.",
+      "options": {
+        "towerVariant": ["curve", "dome", "drum", "vault", "scoop"],
+        "blockLeftVariant": ["curve", "vault", "silo"]
+      }
+    },
+    {
+      "id": "pointed-roofs",
+      "name": "Pointed Roofs",
+      "summary": "Gables and slopes.",
+      "description": "The roofs that rise to one side or to a ridge.",
+      "options": {
+        "towerVariant": ["gable", "slope", "pitch", "wedge", "butterfly"],
+        "blockLeftVariant": ["gable", "lean", "shed"]
+      }
+    },
+    {
+      "id": "bright-walls",
+      "name": "Bright Walls",
+      "summary": "Stronger inks than the shipped ones.",
+      "description": "The shipped inks are muted on purpose. These are louder, for a page that can take it.",
+      "options": {
+        "inkColor": ["e8590c", "d6336c", "7048e8", "1971c2"]
+      }
+    },
+    {
+      "id": "ink",
+      "name": "Ink",
+      "summary": "Near black walls and lines.",
+      "description": "One dark ink on the shipped grounds, which turns the walls into shadow.",
+      "options": {
+        "inkColor": ["231a36"]
+      }
+    },
+    {
+      "id": "sunset",
+      "name": "Sunset",
+      "summary": "A gradient sky behind violet walls.",
+      "description": "Shows the gradient background options: two colors, a linear fill, a fixed angle and a fixed order, so that the yellow is always at the horizon.",
+      "options": {
+        "backgroundColor": ["f5699a", "ffd08a"],
+        "backgroundColorOrder": "fixed",
+        "backgroundColorFill": "linear",
+        "backgroundColorAngle": 90,
+        "inkColor": ["4b2a78"]
+      }
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The fronts stay white, so the buildings look lit.",
+      "options": {
+        "backgroundColor": ["15171f"],
+        "inkColor": ["5d7fc4", "3f9c93"]
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Brown lines on parchment.",
+      "description": "One warm hue for the walls and the lines.",
+      "options": {
+        "backgroundColor": ["e4d0ae"],
+        "inkColor": ["6b4528"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Everything in grays.",
+      "description": "Useful for a print stylesheet or a chart where color already means something.",
+      "options": {
+        "backgroundColor": ["c9c9cd"],
+        "inkColor": ["3a3a3f"]
+      }
+    }
+  ]
+}

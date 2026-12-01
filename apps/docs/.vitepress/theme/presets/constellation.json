@@ -1,23 +1,22 @@
 {
   "presets": [
     {
-      "id": "deep-space",
-      "name": "Deep Space",
-      "summary": "Near black, stars in cold white.",
-      "description": "Darker and colder than the style's own skies, which pushes the constellation forward and drops everything else away.",
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The animation is off by default and `animation: true` switches it on. `twinkleAnimation: true` plays just that one, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
       "options": {
-        "backgroundColor": ["07080d", "0a0b12"],
-        "constellationColor": ["eaf2ff", "d8e6f5"]
+        "animation": true
       }
     },
     {
-      "id": "warm-night",
-      "name": "Warm Night",
-      "summary": "A brown-violet sky and amber stars.",
-      "description": "The other end of the same idea: a sky closer to city light than to deep space, with stars that read as amber rather than white.",
+      "id": "dippers",
+      "name": "Dippers",
+      "summary": "The two bears and the Big Dipper.",
+      "description": "Three of the nineteen figures. Drawn in gold.",
       "options": {
-        "backgroundColor": ["2a1c2b", "2e1f24"],
-        "constellationColor": ["f2d9a8", "e9c98c"]
+        "constellationVariant": ["bigDipper", "bear", "ursaMinor"],
+        "constellationColor": ["ffd479", "f5b942"]
       }
     },
     {
@@ -31,23 +30,13 @@
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "A grey sky and white stars.",
-      "description": "Strips the color from a style that is mostly one color anyway. What is left is the geometry: points and the lines between them.",
+      "id": "warm-night",
+      "name": "Warm Night",
+      "summary": "A brown-violet sky and amber stars.",
+      "description": "The other end of the same idea: a sky closer to city light than to deep space, with stars that read as amber rather than white.",
       "options": {
-        "backgroundColor": ["1c1c1f"],
-        "constellationColor": ["f0f0f2"]
-      }
-    },
-    {
-      "id": "daylight",
-      "name": "Daylight",
-      "summary": "A pale sky with dark stars.",
-      "description": "The one preset that abandons the night. Inverting sky and stars turns the constellation into a mark on paper, which suits a light interface where a black square would punch a hole.",
-      "options": {
-        "backgroundColor": ["eef2f7", "e8eef5"],
-        "constellationColor": ["2a3550"]
+        "backgroundColor": ["2a1c2b", "2e1f24"],
+        "constellationColor": ["f2d9a8", "e9c98c"]
       }
     },
     {
@@ -61,12 +50,23 @@
       }
     },
     {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The animation is off by default and `animation: true` switches it on. `twinkleAnimation: true` plays just that one, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
+      "id": "daylight",
+      "name": "Daylight",
+      "summary": "A pale sky with dark stars.",
+      "description": "The one preset that abandons the night. Inverting sky and stars turns the constellation into a mark on paper, which suits a light interface where a black square would punch a hole.",
       "options": {
-        "animation": true
+        "backgroundColor": ["eef2f7", "e8eef5"],
+        "constellationColor": ["2a3550"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "A grey sky and white stars.",
+      "description": "Strips the color from a style that is mostly one color anyway. What is left is the geometry: points and the lines between them.",
+      "options": {
+        "backgroundColor": ["1c1c1f"],
+        "constellationColor": ["f0f0f2"]
       }
     }
   ]

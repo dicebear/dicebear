@@ -1,21 +1,12 @@
 {
   "presets": [
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "Four warm browns behind the face.",
-      "description": "The face flips between black and white on its own, picking whichever contrasts more, so changing the background carries the whole picture.",
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The animation is off by default and `animation: true` switches it on. `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
       "options": {
-        "backgroundColor": ["8a6a48", "6b4f35", "a3855f", "54402c"]
-      }
-    },
-    {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "Four greys, no hue at all.",
-      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
-      "options": {
-        "backgroundColor": ["343437", "5e5e62", "8c8c90", "b6b6b9"]
+        "animation": true
       }
     },
     {
@@ -69,15 +60,6 @@
       }
     },
     {
-      "id": "bold-pop",
-      "name": "Bold Pop",
-      "summary": "Five saturated backgrounds.",
-      "description": "The loud counterpart to Pastel Wall, strong enough that the avatar holds its own against a busy page.",
-      "options": {
-        "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"]
-      }
-    },
-    {
       "id": "sunrise",
       "name": "Sunrise",
       "summary": "A warm gradient behind the face.",
@@ -90,29 +72,37 @@
     },
     {
       "id": "stencil",
-      "name": "Stencil",
-      "summary": "One dark ground for everyone.",
-      "description": "Every avatar gets the same near-black ground, so nothing distinguishes them but the face. That turns a set from a group of portraits into an icon sheet.",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "One ground for everyone, and the avatars stay as they are.",
       "options": {
         "backgroundColor": ["16161c"]
       }
     },
     {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The animation is off by default and `animation: true` switches it on. `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Four warm browns behind the face.",
+      "description": "The face flips between black and white on its own, picking whichever contrasts more, so changing the background carries the whole picture.",
       "options": {
-        "animation": true
+        "backgroundColor": ["8a6a48", "6b4f35", "a3855f", "54402c"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Four greys, no hue at all.",
+      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
+      "options": {
+        "backgroundColor": ["343437", "5e5e62", "8c8c90", "b6b6b9"]
       }
     },
     {
       "id": "close-up",
       "name": "Close Up",
       "summary": "Scaled in on the eyes and mouth.",
-      "description": "Uses scale rather than color. The style leaves a wide margin around the features, and cropping in buys it back at small sizes.",
+      "description": "A larger scale, so more of the tile is filled.",
       "options": {
-        "backgroundColor": ["f4f1ea"],
         "scale": 1.3
       }
     }
