@@ -106,16 +106,6 @@ function validatePreset(
       continue;
     }
 
-    // The style page advertises an HTTP-API URL next to every preset, so an
-    // option the deployed API does not know yet would render differently there
-    // than in the gallery.
-    if (key.endsWith('ColorOrder')) {
-      warn(
-        file,
-        `preset "${label}" uses "${key}", which the public HTTP API does not serve yet`,
-      );
-    }
-
     // A preset that sets one of these would advertise an HTTP-API call that
     // renders something else.
     if (HTTP_API_DROPS.has(key)) {

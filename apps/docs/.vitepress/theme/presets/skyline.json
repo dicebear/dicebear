@@ -72,9 +72,10 @@
       "id": "sunset",
       "name": "Sunset",
       "summary": "A gradient sky behind violet walls.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle.",
+      "description": "Shows the gradient background options: two colors, a linear fill, a fixed angle and a fixed order, so that the yellow is always at the horizon.",
       "options": {
-        "backgroundColor": ["ffd08a", "f5699a"],
+        "backgroundColor": ["f5699a", "ffd08a"],
+        "backgroundColorOrder": "fixed",
         "backgroundColorFill": "linear",
         "backgroundColorAngle": 90,
         "inkColor": ["4b2a78"]
