@@ -1,7 +1,7 @@
 <h1><img src="https://www.dicebear.com/logo-readme.svg" width="28" /> DiceBear CLI</h1>
 
-[![stars](https://www.dicebear.com/badges/stars.svg)](https://github.com/dicebear/dicebear/stargazers)
-[![license](https://www.dicebear.com/badges/license.svg)](https://github.com/dicebear/dicebear/blob/11.x/LICENSE)
+[![stars](https://www.dicebear.com/badges/stars.svg?v=1)](https://github.com/dicebear/dicebear/stargazers)
+[![license](https://www.dicebear.com/badges/license.svg?v=1)](https://github.com/dicebear/dicebear/blob/11.x/LICENSE)
 
 Command-line interface for the DiceBear avatar library. Creates avatars from any
 built-in or custom style as SVG, PNG, JPEG, WebP or AVIF, compresses definition
