@@ -8,6 +8,24 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [11.1.0] - 2026-12-01
+
+The first stable release of 11.1. The code is the same as in 11.1.0-rc.2, the
+entries of both release candidates below describe the changes in detail.
+Compared to 11.0.0:
+
+- **Core:** Color groups of a style definition can ask for a minimum contrast to
+  other color groups with `minContrast`. Every core requires schema 3.1.0.
+- **Styles:** Bears, Gaze 3D, Jonna, Jonna Kids, Shape Face and Skyline are new,
+  which makes 69 styles. Jonna and Jonna Kids use `minContrast` and need
+  DiceBear 11.1 in every language. The other styles also work with 11.0, and the
+  avatars of the 63 styles of 11.0 stay the same.
+- **Core:** A component that renders itself is rejected when the style loads.
+- **JavaScript:** `@dicebear/core/lite` runs no validator at all.
+- **Editor:** The standalone editor is gone from this repository, the editor
+  view of the [Playground](https://www.dicebear.com/playground/?mode=editor)
+  replaces it.
+
 ## [11.1.0-rc.2] - 2026-12-01
 
 The second release candidate of 11.1. The code of the cores is the same as in
@@ -926,7 +944,8 @@ See the
 - **BREAKING:** Individual style packages (e.g. `@dicebear/initials`) have been
   removed in favor of `@dicebear/styles`.
 
-[Unreleased]: https://github.com/dicebear/dicebear/compare/v11.1.0-rc.2...HEAD
+[Unreleased]: https://github.com/dicebear/dicebear/compare/v11.1.0...HEAD
+[11.1.0]: https://github.com/dicebear/dicebear/compare/v11.1.0-rc.2...v11.1.0
 [11.1.0-rc.2]:
   https://github.com/dicebear/dicebear/compare/v11.1.0-rc.1...v11.1.0-rc.2
 [11.1.0-rc.1]:
