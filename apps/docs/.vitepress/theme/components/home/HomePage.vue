@@ -14,8 +14,8 @@ import HomeOwnStyle from './HomeOwnStyle.vue';
 import HomeOpenSource from './HomeOpenSource.vue';
 
 // A person in the middle, a character on each side, a scene and an abstract
-// style at the ends. All five are CC0. The avatars come from the HTTP API, so the page
-// loads no definition for them.
+// style at the ends. All five are CC0. The hero draws them with the library, so that every
+// letter typed shows at once. The page loads these definitions for it.
 provideHomeDemo({
   style: 'jonna',
   styles: ['planets', 'thumbs', 'jonna', 'critters', 'glass'],

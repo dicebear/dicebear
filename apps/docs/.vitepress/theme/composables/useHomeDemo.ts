@@ -12,7 +12,6 @@ import {
   type Ref,
 } from 'vue';
 import { useData } from 'vitepress';
-import { useDebounceFn } from '@vueuse/core';
 import type { ThemeOptions } from '@theme/types';
 import { styleDisplayName } from '@theme/utils/styleName';
 
@@ -49,8 +48,6 @@ export interface HomeDemoStyle {
 
 export interface HomeDemo {
   seed: Ref<string>;
-  /** The seed the avatars show. Follows `seed` once the typing pauses. */
-  drawnSeed: Ref<string>;
   styleName: Ref<string>;
   /** The styles of the hero fan, the chosen one among them. */
   styles: ComputedRef<HomeDemoStyle[]>;
@@ -81,14 +78,6 @@ export function provideHomeDemo(config: {
   );
 
   const seed = ref(config.seed ?? DEMO_NAMES[0]);
-  const drawnSeed = ref(seed.value);
-
-  // Every drawn seed is a request per style, so a name being typed counts as
-  // one and not as one per letter. The die draws at once.
-  const draw = useDebounceFn(() => {
-    drawnSeed.value = seed.value;
-  }, 300);
-
   const styleName = ref(config.style);
 
   const style = computed(
@@ -100,25 +89,22 @@ export function provideHomeDemo(config: {
   // Avatars move wherever their style can.
   const options = computed(() =>
     style.value?.animated
-      ? { seed: drawnSeed.value, animation: true }
-      : { seed: drawnSeed.value },
+      ? { seed: seed.value, animation: true }
+      : { seed: seed.value },
   );
 
   function roll() {
     const others = DEMO_NAMES.filter((name) => name !== seed.value);
 
     seed.value = others[Math.floor(Math.random() * others.length)];
-    drawnSeed.value = seed.value;
   }
 
   function setSeed(value: string) {
     seed.value = value;
-    void draw();
   }
 
   const demo: HomeDemo = {
     seed,
-    drawnSeed,
     styleName,
     styles,
     style,
