@@ -1,6 +1,15 @@
 {
   "presets": [
     {
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The animation is off by default and `animation: true` switches it on. `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
+      "options": {
+        "animation": true
+      }
+    },
+    {
       "id": "desert",
       "name": "Desert",
       "summary": "Mesas and dunes in sand and rust.",
@@ -131,15 +140,6 @@
         "hill2Color": ["9a9a9e"],
         "hill3Color": ["6e6e72"],
         "hill4Color": ["3a3a3d"]
-      }
-    },
-    {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The animation is off by default and `animation: true` switches it on. `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
-      "options": {
-        "animation": true
       }
     },
     {

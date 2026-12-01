@@ -1,6 +1,15 @@
 {
   "presets": [
     {
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The animation is off by default and `animation: true` switches it on. `glanceAnimation: true` plays just that one, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion, and a static avatar next to an animated one stays static.",
+      "options": {
+        "animation": true
+      }
+    },
+    {
       "id": "happy",
       "name": "Happy",
       "summary": "Laughing thumbs.",
@@ -127,15 +136,6 @@
       "options": {
         "backgroundColor": ["343437", "5e5e62", "8c8c90", "b6b6b9"],
         "shapeColor": ["c4c4c8", "9a9a9e", "6e6e72"]
-      }
-    },
-    {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The animation is off by default and `animation: true` switches it on. `glanceAnimation: true` plays just that one, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion, and a static avatar next to an animated one stays static.",
-      "options": {
-        "animation": true
       }
     },
     {

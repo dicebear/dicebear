@@ -37,6 +37,7 @@ const note =
         class="site-box is-card studio-same-card"
       >
         <SiteAvatar
+          exact
           style-name="lorelei"
           :options="OPTIONS"
           :size="72"

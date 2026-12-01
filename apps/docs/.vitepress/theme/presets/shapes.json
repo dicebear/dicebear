@@ -1,6 +1,15 @@
 {
   "presets": [
     {
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The animation is off by default and `animation: true` switches it on, so a set of these drifts rather than sits still. `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
+      "options": {
+        "animation": true
+      }
+    },
+    {
       "id": "outlines",
       "name": "Outlines",
       "summary": "Only the open shapes.",
@@ -131,15 +140,6 @@
         "shape1Color": ["b6b6b9"],
         "shape2Color": ["7c7c80"],
         "shape3Color": ["343437"]
-      }
-    },
-    {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The animation is off by default and `animation: true` switches it on, so a set of these drifts rather than sits still. `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
-      "options": {
-        "animation": true
       }
     }
   ]

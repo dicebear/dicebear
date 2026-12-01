@@ -1,6 +1,15 @@
 {
   "presets": [
     {
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The animation is off by default and `animation: true` switches it on, so the head tilts and the tail wags. `tiltAnimation: true` or `wagAnimation: true` plays just one of the two, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
+      "options": {
+        "animation": true
+      }
+    },
+    {
       "id": "happy",
       "name": "Happy",
       "summary": "Friendly faces, nobody sad or angry.",
@@ -150,15 +159,6 @@
         "backgroundColor": ["17181f"],
         "patternProbability": 0,
         "furColor": ["f2b36b", "f5e6d3", "b9c0c9", "e8954a"]
-      }
-    },
-    {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The animation is off by default and `animation: true` switches it on, so the head tilts and the tail wags. `tiltAnimation: true` or `wagAnimation: true` plays just one of the two, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
-      "options": {
-        "animation": true
       }
     }
   ]

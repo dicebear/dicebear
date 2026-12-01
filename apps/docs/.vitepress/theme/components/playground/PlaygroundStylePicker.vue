@@ -13,6 +13,7 @@ import { useStyleFiltering } from '@theme/composables/useStyleFiltering';
 import { usePlaygroundStyles } from '@theme/composables/usePlaygroundStyles';
 import { exampleSeeds } from '@theme/config/styleCategories';
 import useStore from '@theme/stores/playground';
+import { teaserOptions } from '@theme/utils/avatar/teaser';
 import type { ThemeOptions } from '@theme/types';
 import PlaygroundThumb from './PlaygroundThumb.vue';
 
@@ -279,7 +280,7 @@ defineExpose({ focus });
           <span class="pg-picker-thumb">
             <PlaygroundThumb
               :style-name="option.name"
-              :options="option.thumb"
+              :options="teaserOptions(option.thumb)"
               :mode="option.custom ? 'library' : 'http-api'"
             />
           </span>

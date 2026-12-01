@@ -44,6 +44,7 @@ import {
   attributionPrefix,
   isPublicDomain,
 } from './theme/utils/license.ts';
+import { teaserOptions } from './theme/utils/avatar/teaser.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -291,7 +292,7 @@ function creditFor(styleName: string): string | undefined {
 async function renderTile(styleName: string, seed: string): Promise<string> {
   const style = await loadStyle(styleName);
 
-  return new Avatar(style, { seed, size: TILE_SIZE }).toString();
+  return new Avatar(style, teaserOptions({ seed, size: TILE_SIZE })).toString();
 }
 
 /**

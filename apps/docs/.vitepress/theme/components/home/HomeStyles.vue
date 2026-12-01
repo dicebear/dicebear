@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * The styles, as a lilac band across the whole page with two belts of
- * stickers, the most used styles first. The belts are centered and run off
- * both edges at any width. Every sticker leads to its style page.
+ * stickers, the most used styles with the new ones of 11.1 spread among them.
+ * The belts are centered and run off both edges at any width. Every sticker
+ * leads to its style page.
  */
 import { computed } from 'vue';
 import { useData, withBase } from 'vitepress';
@@ -15,46 +16,90 @@ import SiteAvatar from '../site/SiteAvatar.vue';
 
 const { theme } = useData<ThemeOptions>();
 
-// The most used styles, split into two belts. Each holds enough stickers to
-// run off both edges of a wide screen.
+// The new and the most used styles, split into two belts. Each holds enough
+// stickers to run off both edges of a wide screen, and is centered, so what
+// stands in the middle of a list is seen on every screen. Neighbors differ:
+// people next to animals, faces next to patterns.
 const BELTS = [
   [
-    'avataaars',
-    'initials',
+    'shapes',
+    'shape-face',
+    'croodles',
+    'big-smile',
+    'identicon',
     'notionists',
+    'thumbs',
+    'jonna',
+    'pixel-art',
+    'lorelei',
+    'bears',
+    'avataaars',
     'adventurer',
     'bottts',
-    'lorelei',
     'personas',
-    'micah',
-    'pixel-art',
-    'thumbs',
-    'big-smile',
-    'shapes',
-    'identicon',
-    'open-peeps',
-    'miniavs',
-    'croodles',
+    'initials',
   ],
   [
-    'big-ears',
-    'fun-emoji',
-    'glass',
-    'bottts-neutral',
-    'dylan',
-    'big-ears-neutral',
-    'adventurer-neutral',
-    'croodles-neutral',
-    'icons',
-    'notionists-neutral',
-    'avataaars-neutral',
     'waves',
     'rings',
-    'blobs',
-    'cats',
     'critters',
+    'skyline',
+    'blobs',
+    'open-peeps',
+    'dylan',
+    'cats',
+    'micah',
+    'glass',
+    'jonna-kids',
+    'fun-emoji',
+    'big-ears',
+    'gaze-3d',
+    'miniavs',
+    'icons',
   ],
 ];
+
+// The tag keeps sad and angry faces out, neutral ones stay in. Here only one
+// avatar stands for a style, so these take the friendliest of its card seeds.
+const FRIENDLY_SEED: Record<string, number> = {
+  adventurer: 3,
+  bears: 3,
+  'big-ears': 3,
+  'big-smile': 2,
+  bottts: 3,
+  croodles: 2,
+  dylan: 1,
+  'gaze-3d': 1,
+  lorelei: 1,
+  micah: 2,
+  notionists: 1,
+  'open-peeps': 3,
+  personas: 2,
+  'pixel-art': 1,
+  'shape-face': 2,
+  thumbs: 3,
+};
+
+// The styles that draw no background of their own get one, so that no sticker
+// is see-through on the band. Neighbors differ, and none of them is lilac.
+const BACKGROUND: Record<string, string> = {
+  adventurer: 'ffe08a',
+  avataaars: 'c2ecd4',
+  'big-ears': 'c2ecd4',
+  'big-smile': 'ffd9c2',
+  bottts: 'd9f2ea',
+  croodles: 'ffe9b8',
+  'gaze-3d': 'fff0c9',
+  identicon: 'fdf1d4',
+  lorelei: 'ffc9d6',
+  micah: 'b5e3f5',
+  miniavs: 'ffd9c2',
+  notionists: 'ffd35c',
+  'open-peeps': 'ffe08a',
+  personas: 'b5e3f5',
+  'pixel-art': 'b5e3f5',
+  rings: 'fdf1d4',
+};
 
 const belts = computed(() =>
   BELTS.map((belt) =>
@@ -63,7 +108,10 @@ const belts = computed(() =>
       .map((name) => ({
         name,
         title: styleDisplayName(name),
-        seed: getStyleCardSeeds(name)[0] ?? 'Felix',
+        options: {
+          seed: getStyleCardSeeds(name)[FRIENDLY_SEED[name] ?? 0] ?? 'Felix',
+          ...(BACKGROUND[name] ? { backgroundColor: [BACKGROUND[name]] } : {}),
+        },
       })),
   ),
 );
@@ -90,11 +138,7 @@ const belts = computed(() =>
           :aria-label="`${item.title} style`"
           class="home-belt-link"
         >
-          <SiteAvatar
-            sticker
-            :style-name="item.name"
-            :options="{ seed: item.seed }"
-          />
+          <SiteAvatar sticker :style-name="item.name" :options="item.options" />
         </a>
       </li>
     </ul>

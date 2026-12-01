@@ -1,6 +1,15 @@
 {
   "presets": [
     {
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The animation is off by default and `animation: true` switches it on. `swayAnimation: true` plays just that one, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion, and a static avatar next to an animated one stays static.",
+      "options": {
+        "animation": true
+      }
+    },
+    {
       "id": "duo",
       "name": "Duo",
       "summary": "Two blobs at a time.",
@@ -106,15 +115,6 @@
       "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not. The shape still flips between black and white for contrast.",
       "options": {
         "backgroundColor": ["343437", "5e5e62", "8c8c90", "b6b6b9"]
-      }
-    },
-    {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The animation is off by default and `animation: true` switches it on. `swayAnimation: true` plays just that one, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion, and a static avatar next to an animated one stays static.",
-      "options": {
-        "animation": true
       }
     }
   ]

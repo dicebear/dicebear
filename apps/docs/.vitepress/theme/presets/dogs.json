@@ -1,6 +1,15 @@
 {
   "presets": [
     {
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The head tilts slowly from side to side and the tail wags, faster than a cat's.",
+      "options": {
+        "animation": true
+      }
+    },
+    {
       "id": "happy",
       "name": "Happy",
       "summary": "Friendly faces, nobody sad or angry.",
@@ -154,15 +163,6 @@
         "backgroundColor": ["17181f"],
         "patternProbability": 0,
         "furColor": ["e8b36a", "f3dfc1", "c98a4b", "a7afba"]
-      }
-    },
-    {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The head tilts slowly from side to side and the tail wags, faster than a cat's.",
-      "options": {
-        "animation": true
       }
     }
   ]

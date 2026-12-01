@@ -16,6 +16,7 @@ import type { StylePreset } from '@theme/config/presets';
 import { computeCount } from '@theme/utils/avatar/combinationCount';
 import { narrowDefinition } from '@theme/utils/avatar/narrowDefinition';
 import { track, styleLabel } from '@theme/utils/track';
+import { teaserOptions } from '@theme/utils/avatar/teaser';
 import { UiAvatar, UiDialog } from '../ui';
 import StyleOptionsCodePanel from './StyleOptionsCodePanel.vue';
 
@@ -77,7 +78,7 @@ const descriptionParts = computed(() =>
 const avatarOptions = computed(() => {
   const options = props.preset?.options ?? {};
 
-  return props.seeds.map((seed) => ({ seed, ...options }));
+  return props.seeds.map((seed) => teaserOptions({ seed, ...options }));
 });
 
 function onOpenPlayground() {

@@ -1,6 +1,15 @@
 {
   "presets": [
     {
+      "id": "animated",
+      "name": "Animated",
+      "summary": "Turns the style's built-in animation on.",
+      "description": "The slab glances to the other side and spins once around, while the eyes float and blink. `turnAnimation`, `hopAnimation`, `lookAnimation`, `hoverAnimation` and `blinkAnimation` switch the parts separately, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
+      "options": {
+        "animation": true
+      }
+    },
+    {
       "id": "happy",
       "name": "Happy",
       "summary": "Smiling eyes on warm colors.",
@@ -30,15 +39,6 @@
         "shapeVariant": ["circle", "egg", "pill"],
         "eyesVariant": ["big", "shine", "wide"],
         "bodyColor": ["f3a6bd", "d9b0ee", "ffc4a3"]
-      }
-    },
-    {
-      "id": "animated",
-      "name": "Animated",
-      "summary": "Turns the style's built-in animation on.",
-      "description": "The slab glances to the other side and spins once around, while the eyes float and blink. `turnAnimation`, `hopAnimation`, `lookAnimation`, `hoverAnimation` and `blinkAnimation` switch the parts separately, and `animationSpeed` sets the pace. The motion respects prefers-reduced-motion.",
-      "options": {
-        "animation": true
       }
     },
     {

@@ -21,12 +21,21 @@ const props = defineProps<{
 
 const { theme } = useData<ThemeOptions>();
 
-const seed = exampleSeeds[0];
+// One large avatar stands for the whole style here. Where the usual seed draws
+// one that is hard to read, another seed takes its place.
+const CARD_SEEDS: Record<string, string> = {
+  jonna: 'Nina',
+  'jonna-kids': 'Denver',
+};
+
+const seed = computed(
+  () => CARD_SEEDS[kebabCase(props.styleName)] ?? exampleSeeds[0],
+);
 
 const avatarOptions = computed(() =>
   theme.value.avatarStyles[kebabCase(props.styleName)]?.animated
-    ? { seed, animation: true }
-    : { seed },
+    ? { seed: seed.value, animation: true }
+    : { seed: seed.value },
 );
 
 const playgroundUrl = computed(
@@ -48,6 +57,7 @@ function onPlayground() {
   <div class="site-style-card">
     <SiteAvatar
       sticker
+      mode="library"
       class="site-style-card-avatar"
       :style-name="styleName"
       :options="avatarOptions"

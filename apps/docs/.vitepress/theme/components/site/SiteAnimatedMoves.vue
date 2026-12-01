@@ -8,7 +8,6 @@ import { computed, ref } from 'vue';
 import { useData } from 'vitepress';
 import { styleDisplayName } from '@theme/utils/styleName';
 import type { ThemeOptions } from '@theme/types';
-import { getStyleCardSeeds } from '@theme/config/previewRowSeeds';
 import StyleOptionsCodePanel from '../styles/StyleOptionsCodePanel.vue';
 import SiteAvatar from './SiteAvatar.vue';
 import SiteSwitch from './SiteSwitch.vue';
@@ -18,7 +17,8 @@ const { theme } = useData<ThemeOptions>();
 
 const styleName = 'critters';
 const title = styleDisplayName(styleName);
-const seed = getStyleCardSeeds(styleName)[1] ?? 'Felix';
+// Smiles without a tag, so the code above the avatar stays short and exact.
+const seed = 'Mia';
 
 const animatedCount = computed(
   () =>
@@ -91,6 +91,7 @@ const label = computed(() =>
         class="site-animated-moves-stage"
         :style-name="styleName"
         :options="avatarOptions"
+        exact
         mode="library"
         :alt="label"
       />

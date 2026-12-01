@@ -1,34 +1,34 @@
 ---
 title: How Do I Set a Gender?
 description: >
-  DiceBear has no single gender switch, but you can shape avatars to look more
-  masculine or feminine by setting each style's options or by filtering variants
-  with tags.
+  Make DiceBear avatars look more masculine or feminine with the ready-made
+  presets, by filtering variants with tags, or with the options of a style.
 ---
 
 # How do I set a gender?
 
-DiceBear has no `gender` switch, but you can make any avatar look more masculine
-or feminine. Every feature is its own option, so you set the traits that fit the
-look you want, such as the hair or facial hair, and leave the rest to the seed.
+Most styles that draw people have a Masculine and a Feminine preset. Pick one,
+copy its options and you are done. If you want to decide more yourself, filter
+the variants with tags or set single options.
 
-## Find and apply the options
+## Start with a preset
 
-The [Playground](/playground/) previews every option value and lets you combine
-them. Every [style page](/styles/) lists the same options with previews, and the
-Playground's [Editor](/playground/?mode=editor) lets you adjust them without any
-code.
+A [preset](/styles/adventurer/presets/) is a set of ordinary options. Masculine
+and Feminine choose the hair, the beard and the details that people usually read
+that way, and leave everything else to the seed. You find them on the preset
+page of each style, for example:
 
-Pass the options you picked as
-[query parameters in the HTTP API](/integrations/http-api/#options) or as
-options in the [JS library](/integrations/javascript/) and the other libraries.
-In Avataaars, for example, `facialHairProbability=0` turns facial hair off:
+- Adventurer: [Masculine](/playground/?style=adventurer&preset=masculine),
+  [Feminine](/playground/?style=adventurer&preset=feminine)
+- Jonna: [Masculine](/playground/?style=jonna&preset=masculine),
+  [Feminine](/playground/?style=jonna&preset=feminine)
+- Micah: [Masculine](/playground/?style=micah&preset=masculine),
+  [Feminine](/playground/?style=micah&preset=feminine)
+- Open Peeps: [Masculine](/playground/?style=open-peeps&preset=masculine),
+  [Feminine](/playground/?style=open-peeps&preset=feminine)
 
-```http
-https://api.dicebear.com/11.x/avataaars/svg?seed=Casey&facialHairProbability=0
-```
-
-The options differ from style to style, so check the page of the style you use.
+Each link opens the preset in the Playground, where you can adjust it and copy
+the code. Jonna Kids calls the two Boyish and Girlish.
 
 ## Filter by tags
 
@@ -94,19 +94,27 @@ var avatar = new Avatar(style, new JsonObject
 
 :::
 
-Tags combine with the per-feature options, such as `facialHairProbability`.
+Tags combine with the per-feature options, such as `facialHairProbability`. The
+presets use them too, so a preset is a good place to see which tags a style
+answers to.
+
+## Set single options
+
+Every feature is an option of its own. In Avataaars, for example,
+`facialHairProbability=0` turns facial hair off:
+
+```http
+https://api.dicebear.com/11.x/avataaars/svg?seed=Casey&facialHairProbability=0
+```
+
+Every [style page](/styles/) lists the options with previews. The
+[Playground](/playground/) lets you combine them, and its
+[Editor](/playground/?mode=editor) does the same without any code. The options
+work in the [HTTP API](/integrations/http-api/#options) and in all libraries.
 
 ## Why there is no gender option
 
-Every DiceBear option names something that is drawn: a hairstyle, a beard,
-glasses, a hat. None of those features belongs to a gender. Whether long hair, a
-headscarf, or earrings read as masculine or feminine is a matter of convention,
-and conventions differ by culture and by personal taste. A `male`/`female`
-switch would impose one convention on a worldwide audience, and the library
-would decide what a man or a woman looks like. That call belongs to your
-project, not to us.
-
-Even facial hair, the feature that comes closest to a signal, says little.
-People grow a beard or shave it for reasons of taste, culture, and religion. No
-option is tied to a gender unless a style's designer deliberately built it that
-way.
+The options name what is drawn: a hairstyle, a beard, glasses, a hat. What reads
+as masculine or feminine differs between cultures and people, so one switch
+could not fit everyone. The presets are our suggestion. Change them wherever
+your users see it differently, or let your users choose their avatar themselves.

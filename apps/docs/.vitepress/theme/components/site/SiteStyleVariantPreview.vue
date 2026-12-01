@@ -60,6 +60,7 @@ function selectLabel(event: MouseEvent) {
       :options="options"
       :size="80"
       :radius="16"
+      exact
       mode="library"
       :alt="`${component} ${variant}`"
     />
