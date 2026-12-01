@@ -10,24 +10,24 @@
  */
 import { Dices, Scale } from '@lucide/vue';
 import { legalLinks } from '@theme/config/footer-links';
-import { useCombinationCount } from '@theme/composables/useCombinationCount';
+import { usePlaygroundCombinationCount } from '@theme/composables/usePlaygroundCombinationCount';
 import PlaygroundLicenseText from './PlaygroundLicenseText.vue';
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     combinations?: boolean;
   }>(),
   { combinations: true },
 );
 
-const count = useCombinationCount();
+const count = usePlaygroundCombinationCount(() => props.combinations);
 
 const legal = legalLinks.filter((link) => link.label !== 'Licenses');
 </script>
 
 <template>
   <div class="pg-status" :class="{ 'is-inline': !combinations }">
-    <span v-if="count && combinations" class="pg-status-combos">
+    <span v-if="combinations && count" class="pg-status-combos">
       <Dices :size="14" aria-hidden="true" />
       {{ count.display }} combinations
     </span>

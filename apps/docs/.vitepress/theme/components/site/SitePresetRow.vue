@@ -9,8 +9,7 @@ import { kebabCase } from 'change-case';
 import { ArrowRight } from '@lucide/vue';
 import type { StyleDefinition } from '@dicebear/core';
 import type { StylePreset } from '@theme/config/presets';
-import { computeCount } from '@theme/utils/avatar/combinationCount';
-import { narrowDefinition } from '@theme/utils/avatar/narrowDefinition';
+import { useCombinationCount } from '@theme/composables/useCombinationCount';
 import SiteAvatar from './SiteAvatar.vue';
 
 const props = defineProps<{
@@ -25,9 +24,9 @@ defineEmits<{ open: [] }>();
 const optionCount = computed(() => Object.keys(props.preset.options).length);
 
 /** How many distinct avatars the preset still leaves, from the definition it narrows. */
-const count = computed(() =>
+const count = useCombinationCount(() =>
   props.definition
-    ? computeCount(narrowDefinition(props.definition, props.preset.options))
+    ? { definition: props.definition, options: props.preset.options }
     : undefined,
 );
 

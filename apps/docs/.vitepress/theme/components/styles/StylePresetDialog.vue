@@ -13,8 +13,7 @@ import { kebabCase } from 'change-case';
 import { Sparkles } from '@lucide/vue';
 import type { StyleDefinition } from '@dicebear/core';
 import type { StylePreset } from '@theme/config/presets';
-import { computeCount } from '@theme/utils/avatar/combinationCount';
-import { narrowDefinition } from '@theme/utils/avatar/narrowDefinition';
+import { useCombinationCount } from '@theme/composables/useCombinationCount';
 import { track, styleLabel } from '@theme/utils/track';
 import { teaserOptions } from '@theme/utils/avatar/teaser';
 import { UiAvatar, UiDialog } from '../ui';
@@ -45,9 +44,9 @@ const playgroundUrl = computed(() =>
 
 // The same number the playground reports for these options, so a preset that
 // pins colors visibly costs variety instead of claiming the style's full count.
-const count = computed(() =>
-  props.definition && props.preset
-    ? computeCount(narrowDefinition(props.definition, props.preset.options))
+const count = useCombinationCount(() =>
+  props.open && props.definition && props.preset
+    ? { definition: props.definition, options: props.preset.options }
     : undefined,
 );
 

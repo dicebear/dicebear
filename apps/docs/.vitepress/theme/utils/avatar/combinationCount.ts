@@ -33,6 +33,15 @@ function isComponentRef(
   );
 }
 
+function isColorRef(node: unknown): node is { type: 'color'; name: string } {
+  return (
+    typeof node === 'object' &&
+    node !== null &&
+    (node as { type?: unknown }).type === 'color' &&
+    typeof (node as { name?: unknown }).name === 'string'
+  );
+}
+
 function isVariableRef(
   node: unknown,
 ): node is { type: 'variable'; name: string } {
@@ -44,73 +53,65 @@ function isVariableRef(
   );
 }
 
-function walkElements(node: unknown, visit: (node: object) => void): void {
-  if (node === null || typeof node !== 'object') {
-    return;
-  }
-
-  visit(node);
-
-  if (Array.isArray(node)) {
-    for (const item of node) {
-      walkElements(item, visit);
-    }
-
-    return;
-  }
-
-  for (const value of Object.values(node as Record<string, unknown>)) {
-    walkElements(value, visit);
-  }
-}
-
-function collectComponentRefs(node: unknown): Set<string> {
-  const out = new Set<string>();
-
-  walkElements(node, (n) => {
-    if (isComponentRef(n)) {
-      out.add(n.name);
-    }
-  });
-
-  return out;
-}
-
-function isColorRef(node: unknown): node is { type: 'color'; name: string } {
-  return (
-    typeof node === 'object' &&
-    node !== null &&
-    (node as { type?: unknown }).type === 'color' &&
-    typeof (node as { name?: unknown }).name === 'string'
-  );
-}
-
-function collectColorRefs(node: unknown): Set<string> {
-  const out = new Set<string>();
-
-  walkElements(node, (n) => {
-    if (isColorRef(n)) {
-      out.add(n.name);
-    }
-  });
-
-  return out;
-}
-
 type InitialsUsage = { initial: boolean; initials: boolean };
 
-function collectInitialsUsage(node: unknown, usage: InitialsUsage): void {
-  walkElements(node, (n) => {
-    if (!isVariableRef(n)) {
+/** What the elements of a canvas or a variant refer to. */
+type ElementScan = {
+  components: ReadonlySet<string>;
+  colors: ReadonlySet<string>;
+  variables: ReadonlySet<string>;
+};
+
+// A count asks for the references of the same elements many times, and
+// `narrowDefinition` hands the elements of the definition on untouched, so one
+// walk per element tree lasts for every count of a style.
+const scans = new WeakMap<object, ElementScan>();
+
+function scanElements(elements: unknown): ElementScan {
+  const known =
+    typeof elements === 'object' && elements !== null
+      ? scans.get(elements)
+      : undefined;
+
+  if (known) {
+    return known;
+  }
+
+  const components = new Set<string>();
+  const colors = new Set<string>();
+  const variables = new Set<string>();
+
+  const walk = (node: unknown): void => {
+    if (typeof node !== 'object' || node === null) {
       return;
     }
 
-    if (n.name === 'initial') {
-      usage.initial = true;
-    } else if (n.name === 'initials') {
-      usage.initials = true;
+    if (Array.isArray(node)) {
+      node.forEach(walk);
+
+      return;
     }
-  });
+
+    if (isComponentRef(node)) {
+      components.add(node.name);
+    } else if (isColorRef(node)) {
+      colors.add(node.name);
+    } else if (isVariableRef(node)) {
+      variables.add(node.name);
+    }
+
+    Object.values(node).forEach(walk);
+  };
+
+  walk(elements);
+
+  const scan = { components, colors, variables };
+
+  if (typeof elements === 'object' && elements !== null) {
+    scans.set(elements, scan);
+  }
+
+  return scan;
 }
 
 export function resolveBase(
@@ -270,17 +271,15 @@ class GroupIndex {
   maskOf(node: unknown): GroupMask {
     let mask = this.always;
 
-    for (const name of collectColorRefs(node)) {
+    for (const name of scanElements(node).colors) {
       mask |= this.#bits.get(name) ?? 0n;
     }
 
     return mask;
   }
 
-  has(name: string, mask: GroupMask): boolean {
-    const bit = this.#bits.get(name);
-
-    return bit !== undefined && (mask & bit) !== 0n;
+  bitOf(name: string): GroupMask {
+    return this.#bits.get(name) ?? 0n;
   }
 }
 
@@ -320,7 +319,7 @@ function outcomes(
   for (const variant of effectiveVariants(base.component)) {
     let product: Outcomes = new Map([[groups.maskOf(variant.elements), 1n]]);
 
-    for (const ref of collectComponentRefs(variant.elements)) {
+    for (const ref of scanElements(variant.elements).components) {
       product = productOutcomes(
         product,
         outcomes(definition, groups, ref, visited),
@@ -360,7 +359,7 @@ function componentOutcomes(
   const elements = definition.canvas?.elements;
   let total: Outcomes = new Map([[groups.maskOf(elements), 1n]]);
 
-  for (const ref of collectComponentRefs(elements)) {
+  for (const ref of scanElements(elements).components) {
     total = productOutcomes(
       total,
       outcomes(definition, groups, ref, new Set()),
@@ -414,31 +413,32 @@ function luminance(hex: string): number {
   );
 }
 
-function contrastRatio(a: string, b: string): number {
-  const lumA = luminance(a);
-  const lumB = luminance(b);
+type Swatch = { hex: string; luminance: number };
 
-  return (Math.max(lumA, lumB) + 0.05) / (Math.min(lumA, lumB) + 0.05);
+function toSwatch(value: string): Swatch {
+  const hex = normalizeHex(value);
+
+  return { hex, luminance: luminance(hex) };
 }
 
-function sortByContrast(candidates: readonly string[], ref: string): string[] {
-  return Array.from(candidates)
-    .map((color) => ({ color, ratio: contrastRatio(color, ref) }))
-    .sort((a, b) => b.ratio - a.ratio)
-    .map((e) => e.color);
+function contrastRatio(a: Swatch, b: Swatch): number {
+  return (
+    (Math.max(a.luminance, b.luminance) + 0.05) /
+    (Math.min(a.luminance, b.luminance) + 0.05)
+  );
 }
 
 // Mirrors Color.filterMinContrast in the core: the candidates that reach every
 // minimum, or the ones that come closest when none does.
 function filterMinContrast(
-  candidates: string[],
-  references: readonly { color: string; ratio: number }[],
-): string[] {
-  const score = (color: string) =>
+  candidates: Swatch[],
+  references: readonly { swatch: Swatch; ratio: number }[],
+): Swatch[] {
+  const scores = candidates.map((color) =>
     Math.min(
-      ...references.map((ref) => contrastRatio(color, ref.color) / ref.ratio),
-    );
-  const scores = candidates.map(score);
+      ...references.map((ref) => contrastRatio(color, ref.swatch) / ref.ratio),
+    ),
+  );
   const passing = candidates.filter((_, i) => scores[i] >= 1);
 
   if (passing.length > 0) {
@@ -450,124 +450,228 @@ function filterMinContrast(
   return candidates.filter((_, i) => scores[i] === best);
 }
 
-// The groups whose pick decides about the pick of `group`.
-function colorReferences(group: ColorGroup): string[] {
-  return [
-    ...(group.contrastTo ? [group.contrastTo] : []),
-    ...(group.notEqualTo ?? []),
-    ...Object.keys(group.minContrast ?? {}),
-  ];
+// A color group with everything that decides about its pick, the other groups
+// given as positions in the list of groups.
+type Palette = {
+  bit: GroupMask;
+  swatches: Swatch[];
+  contrastTo: number | undefined;
+  notEqualTo: number[];
+  minContrast: { group: number; ratio: number }[];
+  /** The groups the pick depends on, each once. */
+  references: number[];
+  /** The positions left to pick from, by what the references picked. */
+  candidates: Map<number, readonly number[]>;
+};
+
+const HIDDEN = -1;
+
+function nextRadix(key: number, size: number): number {
+  const next = key * size;
+
+  if (!Number.isSafeInteger(next)) {
+    throw new RangeError('The color groups have too many combinations.');
+  }
+
+  return next;
 }
 
-function topoSortColorGroups(
-  groups: Record<string, ColorGroup>,
-): string[] | undefined {
-  const names = Object.keys(groups);
-  const incoming = new Map<string, Set<string>>();
+/**
+ * Counts the color tuples a set of visible groups can produce.
+ *
+ * Goes through the groups one by one and only keeps what later groups still
+ * ask for: the number of tuples per pick of those groups. A group nobody
+ * asks for just multiplies, and groups that constrain each other cost the
+ * combinations of the few that are open at the same time instead of the
+ * product of all palettes. What a group can pick, given the picks it depends
+ * on, is worked out once and shared by all sets of visible groups.
+ */
+class ColorCounter {
+  readonly #palettes: Palette[];
 
-  for (const name of names) {
-    incoming.set(name, new Set());
+  constructor(definition: StyleDefinition, groups: GroupIndex) {
+    const entries = Object.entries(definition.colors ?? {});
+    const positions = new Map(entries.map(([name], i) => [name, i]));
+    const position = (name: string | undefined) =>
+      name === undefined ? undefined : positions.get(name);
+
+    this.#palettes = entries.map(([name, group]) => {
+      const contrastTo = position(group.contrastTo);
+      const notEqualTo = (group.notEqualTo ?? [])
+        .map(position)
+        .filter((i) => i !== undefined);
+      const minContrast = Object.entries(group.minContrast ?? {}).flatMap(
+        ([ref, ratio]) => {
+          const i = position(ref);
+
+          return i === undefined ? [] : [{ group: i, ratio }];
+        },
+      );
+
+      return {
+        bit: groups.bitOf(name),
+        swatches: (group.values ?? []).map(toSwatch),
+        contrastTo,
+        notEqualTo,
+        minContrast,
+        references: [
+          ...new Set([
+            ...(contrastTo === undefined ? [] : [contrastTo]),
+            ...notEqualTo,
+            ...minContrast.map((minimum) => minimum.group),
+          ]),
+        ],
+        candidates: new Map<number, readonly number[]>(),
+      };
+    });
   }
 
-  for (const [name, group] of Object.entries(groups)) {
-    incoming.set(
-      name,
-      new Set(
-        colorReferences(group).filter((ref) => Object.hasOwn(groups, ref)),
-      ),
-    );
-  }
+  /**
+   * The distinct color tuples over the groups in `mask`. Groups outside the
+   * mask are dropped along with the constraints that point at them: a
+   * `notEqualTo` against a color nobody sees excludes no visible outcome
+   * (every hidden palette with two or more colors lets the visible group
+   * reach its whole palette), and a `contrastTo` against a hidden color is
+   * counted as a free pick over its palette, which can overcount by that
+   * palette's size (2 in every shipped style, and never reached). A
+   * `minContrast` against a hidden color is counted as a free pick too. That
+   * overcounts where a value has too little contrast to the whole hidden
+   * palette.
+   */
+  count(mask: GroupMask): bigint {
+    const order = this.#order(mask);
 
-  const order: string[] = [];
-  const ready = names.filter((n) => incoming.get(n)!.size === 0);
-
-  while (ready.length > 0) {
-    const name = ready.shift()!;
-
-    order.push(name);
-
-    for (const other of names) {
-      const deps = incoming.get(other)!;
-
-      if (deps.delete(name) && deps.size === 0 && !order.includes(other)) {
-        ready.push(other);
-      }
-    }
-  }
-
-  if (order.length !== names.length) {
-    return undefined;
-  }
-
-  return order;
-}
-
-function jointColorCount(groups: Record<string, ColorGroup>): bigint {
-  if (Object.keys(groups).length === 0) {
-    return 1n;
-  }
-
-  const order = topoSortColorGroups(groups);
-
-  if (!order) {
-    return 1n;
-  }
-
-  // Per-position flag: does any later group consume this group's pick
-  // (via `notEqualTo`, `contrastTo` or `minContrast`)? If not, the recursion below
-  // produces the same count for every candidate — we can multiply
-  // instead of enumerating. This collapses an N₁ × N₂ × … × Nₖ
-  // cartesian product into k group-walks for constraint-free styles
-  // (e.g. pixel-art's 5.3M leaves → 8).
-  const consumedByLater = new Array<boolean>(order.length).fill(false);
-
-  for (let j = 0; j < order.length; j++) {
-    for (const ref of colorReferences(groups[order[j]])) {
-      const refIdx = order.indexOf(ref);
-
-      if (refIdx >= 0 && refIdx < j) {
-        consumedByLater[refIdx] = true;
-      }
-    }
-  }
-
-  const picks = new Map<string, string>();
-
-  function enumerate(idx: number): bigint {
-    if (idx === order!.length) {
+    if (!order) {
       return 1n;
     }
 
-    const name = order![idx];
-    const spec = groups![name];
-    const raw = (spec.values ?? []).map(normalizeHex);
+    // The last group of the order that asks for the pick of a group.
+    const lastUse = new Map<number, number>();
 
-    if (raw.length === 0) {
-      return enumerate(idx + 1);
+    order.forEach((group, step) => {
+      for (const ref of this.#palettes[group].references) {
+        lastUse.set(ref, step);
+      }
+    });
+
+    const picks = new Array<number>(this.#palettes.length).fill(HIDDEN);
+    let open: number[] = [];
+    let tuples = new Map<number, bigint>([[0, 1n]]);
+
+    order.forEach((group, step) => {
+      const { swatches } = this.#palettes[group];
+
+      if (swatches.length === 0) {
+        return;
+      }
+
+      const stillAsked = (g: number) => (lastUse.get(g) ?? -1) > step;
+      const kept = open.filter(stillAsked);
+      const asked = stillAsked(group);
+      const next = new Map<number, bigint>();
+
+      for (const [key, count] of tuples) {
+        this.#readPicks(key, open, picks);
+
+        const candidates = this.#candidates(group, picks);
+        const base = this.#writePicks(kept, picks);
+
+        if (!asked) {
+          next.set(
+            base,
+            (next.get(base) ?? 0n) + count * BigInt(candidates.length),
+          );
+
+          continue;
+        }
+
+        const shifted = nextRadix(base, swatches.length);
+
+        for (const pick of candidates) {
+          const target = shifted + pick;
+
+          next.set(target, (next.get(target) ?? 0n) + count);
+        }
+      }
+
+      for (const g of open) {
+        picks[g] = HIDDEN;
+      }
+
+      open = asked ? [...kept, group] : kept;
+      tuples = next;
+    });
+
+    let total = 0n;
+
+    for (const count of tuples.values()) {
+      total += count;
     }
 
-    // The rules apply in the order of Resolver.#resolveColor.
-    const contrastRef = spec.contrastTo
-      ? picks.get(spec.contrastTo)
-      : undefined;
-    let candidates = contrastRef ? sortByContrast(raw, contrastRef) : raw;
+    return total;
+  }
 
-    const excluded = new Set(
-      (spec.notEqualTo ?? []).map((ref) => picks.get(ref)),
-    );
-    const different = candidates.filter((c) => !excluded.has(c));
+  #writePicks(open: readonly number[], picks: readonly number[]): number {
+    let key = 0;
+
+    for (const group of open) {
+      key =
+        nextRadix(key, this.#palettes[group].swatches.length) + picks[group];
+    }
+
+    return key;
+  }
+
+  #readPicks(key: number, open: readonly number[], picks: number[]): void {
+    for (let i = open.length - 1; i >= 0; i--) {
+      const size = this.#palettes[open[i]].swatches.length;
+
+      picks[open[i]] = key % size;
+      key = Math.floor(key / size);
+    }
+  }
+
+  // The rules apply in the order of Resolver.#resolveColor.
+  #candidates(group: number, picks: readonly number[]): readonly number[] {
+    const palette = this.#palettes[group];
+    let key = 0;
+
+    for (const ref of palette.references) {
+      key =
+        nextRadix(key, this.#palettes[ref].swatches.length + 1) +
+        picks[ref] +
+        1;
+    }
+
+    const known = palette.candidates.get(key);
+
+    if (known) {
+      return known;
+    }
+
+    const picked = (ref: number): Swatch | undefined =>
+      this.#palettes[ref].swatches[picks[ref]];
+    const contrastRef =
+      palette.contrastTo === undefined ? undefined : picked(palette.contrastTo);
+    let candidates = contrastRef
+      ? palette.swatches.toSorted(
+          (a, b) =>
+            contrastRatio(b, contrastRef) - contrastRatio(a, contrastRef),
+        )
+      : palette.swatches;
+
+    const excluded = new Set(palette.notEqualTo.map((ref) => picked(ref)?.hex));
+    const different = candidates.filter(({ hex }) => !excluded.has(hex));
 
     if (different.length > 0) {
       candidates = different;
     }
 
-    const minimums = Object.entries(spec.minContrast ?? {}).flatMap(
-      ([ref, ratio]) => {
-        const color = picks.get(ref);
+    const minimums = palette.minContrast.flatMap(({ group: ref, ratio }) => {
+      const swatch = picked(ref);
 
-        return color === undefined ? [] : [{ color, ratio }];
-      },
-    );
+      return swatch ? [{ swatch, ratio }] : [];
+    });
 
     if (minimums.length > 0) {
       candidates = filterMinContrast(candidates, minimums);
@@ -577,29 +681,81 @@ function jointColorCount(groups: Record<string, ColorGroup>): bigint {
       candidates = candidates.slice(0, 1);
     }
 
-    if (!consumedByLater[idx]) {
-      return BigInt(candidates.length) * enumerate(idx + 1);
-    }
+    const positions = candidates.map((swatch) =>
+      palette.swatches.indexOf(swatch),
+    );
 
-    let total = 0n;
+    palette.candidates.set(key, positions);
 
-    for (const hex of candidates) {
-      picks.set(name, hex);
-      total += enumerate(idx + 1);
-    }
-
-    picks.delete(name);
-
-    return total;
+    return positions;
   }
 
-  return enumerate(0);
+  /**
+   * The visible groups, each after the groups it depends on, or `undefined`
+   * when they depend on each other in a circle. Among the groups that could
+   * come next, the one that leaves the fewest combinations open goes first.
+   */
+  #order(mask: GroupMask): number[] | undefined {
+    const visible = this.#palettes.flatMap(({ bit }, group) =>
+      (bit & mask) === 0n ? [] : [group],
+    );
+    const pending = new Map(
+      visible.map((group) => [
+        group,
+        this.#palettes[group].references.filter((ref) => visible.includes(ref)),
+      ]),
+    );
+    const order: number[] = [];
+
+    const openAfter = (group: number): number => {
+      const asked = new Set(
+        [...pending].flatMap(([g, refs]) => (g === group ? [] : refs)),
+      );
+
+      return [...order, group]
+        .filter((g) => asked.has(g))
+        .reduce((n, g) => n * this.#palettes[g].swatches.length, 1);
+    };
+
+    while (pending.size > 0) {
+      const ready = [...pending.keys()].filter((group) =>
+        pending.get(group)!.every((ref) => !pending.has(ref)),
+      );
+
+      if (ready.length === 0) {
+        return undefined;
+      }
+
+      let best = ready[0];
+      let fewest = openAfter(best);
+
+      for (const group of ready.slice(1)) {
+        const open = openAfter(group);
+
+        if (open < fewest) {
+          best = group;
+          fewest = open;
+        }
+      }
+
+      order.push(best);
+      pending.delete(best);
+    }
+
+    return order;
+  }
 }
 
 function initialsUsage(definition: StyleDefinition): InitialsUsage {
   const usage: InitialsUsage = { initial: false, initials: false };
+  const collect = (elements: unknown): void => {
+    const { variables } = scanElements(elements);
 
-  collectInitialsUsage(definition.canvas?.elements, usage);
+    usage.initial ||= variables.has('initial');
+    usage.initials ||= variables.has('initials');
+  };
+
+  collect(definition.canvas?.elements);
 
   for (const component of Object.values(definition.components ?? {})) {
     if (isAlias(component)) {
@@ -607,7 +763,7 @@ function initialsUsage(definition: StyleDefinition): InitialsUsage {
     }
 
     for (const variant of Object.values(component.variants ?? {})) {
-      collectInitialsUsage(variant.elements, usage);
+      collect(variant.elements);
     }
   }
 
@@ -616,9 +772,11 @@ function initialsUsage(definition: StyleDefinition): InitialsUsage {
 
 // Counts distinct uppercased characters reachable through `\p{L}` — the
 // character class Initials.fromSeed (src/js/core/src/Utils/Initials.ts:21)
-// uses to match base letters. Computed once at module load; reflects the
-// host runtime's Unicode tables (~140k codepoints, ~200 ms).
-const LETTER_CARDINALITY: number = (() => {
+// uses to match base letters. Reflects the host runtime's Unicode tables (~140k
+// codepoints, ~200 ms), so it only runs for a style that draws letters, once.
+let letterCardinality: number | undefined;
+
+function countLetters(): number {
   const upper = new Set<string>();
   const letter = /\p{L}/u;
 
@@ -631,7 +789,7 @@ const LETTER_CARDINALITY: number = (() => {
   }
 
   return upper.size;
-})();
+}
 
 // Distinct text outcomes the renderer can emit when a definition references
 // the `initial` and/or `initials` variables. `initials` returns 0, 1, or 2
@@ -641,17 +799,19 @@ const LETTER_CARDINALITY: number = (() => {
 // they extend the symbol space without changing the leading-letter cardinality
 // the seed actually drives.
 function initialsTextCardinality(usage: InitialsUsage): bigint {
-  const n = BigInt(LETTER_CARDINALITY);
+  if (!usage.initial && !usage.initials) {
+    return 1n;
+  }
+
+  letterCardinality ??= countLetters();
+
+  const n = BigInt(letterCardinality);
 
   if (usage.initials) {
     return n * n + n + 1n;
   }
 
-  if (usage.initial) {
-    return n + 1n;
-  }
-
-  return 1n;
+  return n + 1n;
 }
 
 // Below this many digits the number is shown as comma-grouped digits;
@@ -722,60 +882,13 @@ function bigintLog10(n: bigint): number {
   return s.length - headLength + Math.log10(head);
 }
 
-// Counts the distinct color tuples over the groups in `mask`. Groups
-// outside the mask are dropped along with the constraints that point at
-// them: a `notEqualTo` against a color nobody sees excludes no visible
-// outcome (every hidden palette with two or more colors lets the visible
-// group reach its whole palette), and a `contrastTo` against a hidden
-// color is counted as a free pick over its palette, which can overcount
-// by that palette's size (2 in every shipped style, and never reached). A
-// `minContrast` against a hidden color is counted as a free pick too. That
-// overcounts where a value has too little contrast to the whole hidden
-// palette.
-function visibleColorCount(
-  definition: StyleDefinition,
-  groups: GroupIndex,
-  mask: GroupMask,
-): bigint {
-  const visible: Record<string, ColorGroup> = {};
-
-  for (const [name, group] of Object.entries(definition.colors ?? {})) {
-    if (!groups.has(name, mask)) {
-      continue;
-    }
-
-    visible[name] = {
-      ...group,
-      notEqualTo: group.notEqualTo?.filter((ref) => groups.has(ref, mask)),
-      contrastTo:
-        group.contrastTo && groups.has(group.contrastTo, mask)
-          ? group.contrastTo
-          : undefined,
-      minContrast: Object.fromEntries(
-        Object.entries(group.minContrast ?? {}).filter(([ref]) =>
-          groups.has(ref, mask),
-        ),
-      ),
-    };
-  }
-
-  return jointColorCount(visible);
-}
-
 export function computeCount(definition: StyleDefinition): AvatarUniqueCount {
   const groups = new GroupIndex(definition);
-  const colorCounts = new Map<GroupMask, bigint>();
+  const colors = new ColorCounter(definition, groups);
   let count = 0n;
 
   for (const [mask, renderings] of componentOutcomes(definition, groups)) {
-    let colors = colorCounts.get(mask);
-
-    if (colors === undefined) {
-      colors = visibleColorCount(definition, groups, mask);
-      colorCounts.set(mask, colors);
-    }
-
-    count += renderings * colors;
+    count += renderings * colors.count(mask);
   }
 
   count *= initialsTextCardinality(initialsUsage(definition));

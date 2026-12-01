@@ -9,9 +9,9 @@ import {
 } from './combinationCount';
 import { toTagTokens } from './tags';
 
-// `structuredClone` hands us a private copy of the definition, so the `readonly`
-// modifiers the core types carry no longer protect anything. These mirrors drop
-// them on exactly the fields this module writes to.
+// `copyDefinition` hands us private component and color objects, so the
+// `readonly` modifiers the core types carry no longer protect anything. These
+// mirrors drop them on exactly the fields this module writes to.
 type MutableComponentBase = Omit<ComponentBase, 'probability' | 'variants'> & {
   probability?: number;
   variants: Record<string, Variant>;
@@ -26,8 +26,32 @@ type MutableDefinition = Omit<StyleDefinition, 'components' | 'colors'> & {
   colors?: Record<string, MutableColorGroup>;
 };
 
+function copyEntries<T extends object>(
+  entries: Record<string, T> | undefined,
+): Record<string, T> | undefined {
+  return (
+    entries &&
+    Object.fromEntries(
+      Object.entries(entries).map(([name, entry]) => [name, { ...entry }]),
+    )
+  );
+}
+
 /**
- * Produces a deep clone of `definition` with the user's playground option
+ * Copies the definition down to the fields this module writes to. Variants and
+ * their elements stay the objects of `definition`, so `combinationCount` has to
+ * walk the elements of a style only once.
+ */
+function copyDefinition(definition: StyleDefinition): MutableDefinition {
+  return {
+    ...definition,
+    components: copyEntries(definition.components),
+    colors: copyEntries(definition.colors),
+  } as MutableDefinition;
+}
+
+/**
+ * Produces a copy of `definition` with the user's playground option
  * choices applied — restricting variant lists, probability, and color
  * palettes so that `computeCount` reflects the narrowed space.
  *
@@ -41,7 +65,7 @@ export function narrowDefinition(
   definition: StyleDefinition,
   options: Record<string, unknown>,
 ): StyleDefinition {
-  const next = structuredClone(definition) as MutableDefinition;
+  const next = copyDefinition(definition);
   const entries = Object.entries(options).filter(([, v]) => v !== undefined);
 
   // Probability first, then variants — so an empty-variant override can
