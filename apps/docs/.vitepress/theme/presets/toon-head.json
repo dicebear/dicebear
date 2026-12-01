@@ -1,39 +1,63 @@
 {
   "presets": [
     {
-      "id": "bare",
-      "name": "Bare",
-      "summary": "No beard, no hair behind the shoulders.",
-      "description": "Both components appear on half the avatars by default. Off, the silhouette tightens to the head and the shirt, which reads more evenly down a list.",
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the brows and mouths. Clothes in bright colors.",
       "options": {
-        "beardProbability": 0,
-        "rearHairProbability": 0
+        "tags": ["mood:positive"],
+        "eyesVariant": ["happy", "wink", "bow"],
+        "clothesColor": ["ffc93c", "ff8a5c", "ff6f91", "5ec9a4"]
       }
     },
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "Skin, hair and shirt on one brown ramp.",
-      "description": "Two mouths are excluded: they open onto a bright tongue that is painted into the artwork rather than taking a color option. One thing stays warm through all of this: the iris is painted a dark brown that no option reaches, so each eye keeps a small colored dot.",
+      "id": "masculine",
+      "name": "Masculine",
+      "summary": "Short hair, and a beard on most.",
+      "description": "Without the hair at the back, so the cuts stay short. Tags and probability give a beard to seven in ten.",
       "options": {
-        "backgroundColor": ["ede2ce"],
-        "skinColor": ["d9bd94", "c4a377", "a8865a", "8a6a43", "e3cdb0"],
-        "hairColor": ["3a2916", "4a3018", "5c4223", "7d6038", "a08256"],
-        "clothesColor": ["8a6a3c", "6d5031", "a88b60", "5a4227", "3a2916"],
-        "mouthVariant": ["angry", "sad", "smile"]
+        "tags": ["facialHair", "mood:positive"],
+        "beardProbability": 70,
+        "rearHairProbability": 0,
+        "hairVariant": ["sideComed", "spiky", "undercut"],
+        "clothesVariant": ["shirt", "openJacket", "tShirt"],
+        "clothesColor": ["2f4b7c", "3f5f4a", "4a4a52"],
+        "hairColor": ["2b2118", "4a3527", "6b4a2e"]
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "No hue on skin, hair or shirt.",
-      "description": "The style outlines everything in a dark line and shades with flat blocks, both of which survive losing color. Same mouth exclusion as Sepia. One thing stays warm through all of this: the iris is painted a dark brown that no option reaches, so each eye keeps a small colored dot.",
+      "id": "feminine",
+      "name": "Feminine",
+      "summary": "Long and medium hair, no beards.",
+      "description": "The hair at the back is on for everyone. Tags leave out beards.",
       "options": {
-        "backgroundColor": ["ececee"],
-        "skinColor": ["d4d4d8", "b4b4bb", "94949c", "76767e", "e4e4e7"],
-        "hairColor": ["18181b", "3f3f46", "52525b", "71717a", "a1a1aa"],
-        "clothesColor": ["3f3f46", "52525b", "71717a", "27272a", "e4e4e7"],
-        "mouthVariant": ["angry", "sad", "smile"]
+        "tags": [
+          "!facialHair",
+          "hairLength",
+          "hairLength:long",
+          "hairLength:medium",
+          "mood:positive"
+        ],
+        "rearHairProbability": 100,
+        "clothesVariant": ["dress", "turtleNeck", "tShirt"],
+        "clothesColor": ["c2567f", "8f5cb0", "e58f6b"]
+      }
+    },
+    {
+      "id": "electric",
+      "name": "Electric",
+      "summary": "Neon instead of the shipped colors.",
+      "description": "Colors past anything the style ships. The background stays as it is.",
+      "options": {
+        "clothesColor": [
+          "ff2e88",
+          "00e5ff",
+          "7cff00",
+          "ffe600",
+          "ff6a00",
+          "b400ff"
+        ]
       }
     },
     {
@@ -50,36 +74,14 @@
       }
     },
     {
-      "id": "muted",
-      "name": "Muted",
-      "summary": "Dusty shirts, skin and hair untouched.",
-      "description": "The style ships ten shirt colors, most of them fully saturated. These are the same garments in tones that sit quietly next to each other.",
+      "id": "sunrise",
+      "name": "Sunrise",
+      "summary": "A warm gradient behind the shoulders.",
+      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. Both stops stay light so the dark outline around the head keeps its edge.",
       "options": {
-        "clothesColor": [
-          "6b705c",
-          "a5a58d",
-          "b98b73",
-          "7c9082",
-          "8e9aaf",
-          "9c6b58",
-          "8a7f6d"
-        ]
-      }
-    },
-    {
-      "id": "electric",
-      "name": "Electric",
-      "summary": "Shirts past anything the style ships.",
-      "description": "The same group the other way, and only that group. The hair keeps its natural palette, because loud hair over a loud shirt leaves nothing for the eye to land on.",
-      "options": {
-        "clothesColor": [
-          "ff2e88",
-          "00e5ff",
-          "7cff00",
-          "ffe600",
-          "ff6a00",
-          "b400ff"
-        ]
+        "backgroundColor": ["ffd5a8", "ff9db4"],
+        "backgroundColorFill": "linear",
+        "backgroundColorAngle": 45
       }
     },
     {
@@ -116,40 +118,34 @@
     },
     {
       "id": "night-shift",
-      "name": "Night Shift",
-      "summary": "Near-black ground, pale shirts.",
-      "description": "For dark interfaces. The shirt palette moves to light tones, because the style's default charcoal and navy shirts merge into a dark tile.",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The colors in front of it are the ones that stay clear of the ground.",
       "options": {
         "backgroundColor": ["16161a"],
         "clothesColor": ["e8e9e6", "d4d4d8", "eab308", "f97316", "9ca3af"]
       }
     },
     {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient behind the shoulders.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. Both stops stay light so the dark outline around the head keeps its edge.",
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "Left out, because no option reaches their colors: some clothes and some eyes.",
       "options": {
-        "backgroundColor": ["ffd5a8", "ff9db4"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 45
-      }
-    },
-    {
-      "id": "full-cast",
-      "name": "Full Cast",
-      "summary": "Beard and long hair on everyone.",
-      "description": "Both optional components turned up. The style ships five beards and four back-hair shapes that half the seeds never reach.",
-      "options": {
-        "beardProbability": 100,
-        "rearHairProbability": 100
+        "clothesColor": ["201304", "6d4d29", "86623a", "bc9973", "fae5ce"],
+        "hairColor": ["2d1c08", "684926", "8b673f", "aa855d", "d2b290"],
+        "skinColor": ["583c1c", "987249", "b5906a", "e4c8ab"],
+        "strokeColor": ["201304"],
+        "backgroundColor": ["e9d8bd"],
+        "clothesVariant": ["dress", "openJacket", "tShirt", "turtleNeck"],
+        "eyesVariant": ["bow", "humble"]
       }
     },
     {
       "id": "close-up",
       "name": "Close Up",
-      "summary": "The head scaled up, shoulders cropped.",
-      "description": "The style frames head and shoulders, and the shoulders cost size at small dimensions. This trades them for a face that carries at 32 pixels.",
+      "summary": "Zoomed in on the face.",
+      "description": "A larger scale, so the face fills more of the tile.",
       "options": {
         "scale": 1.2
       }

@@ -1,24 +1,6 @@
 {
   "presets": [
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "Four warm browns behind the panes.",
-      "description": "The shape color follows the background automatically, picking whichever of black and white contrasts more, so changing the palette is enough to carry the whole picture.",
-      "options": {
-        "backgroundColor": ["8a6a48", "6b4f35", "a3855f", "54402c"]
-      }
-    },
-    {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "Four greys, no hue at all.",
-      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not. The shape still flips between black and white for contrast.",
-      "options": {
-        "backgroundColor": ["343437", "5e5e62", "8c8c90", "b6b6b9"]
-      }
-    },
-    {
       "id": "duotone",
       "name": "Duotone",
       "summary": "One indigo, one shape color.",
@@ -69,15 +51,6 @@
       }
     },
     {
-      "id": "bold-pop",
-      "name": "Bold Pop",
-      "summary": "Five saturated backgrounds.",
-      "description": "The loud counterpart to Pastel Wall, strong enough that the avatar holds its own against a busy page.",
-      "options": {
-        "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"]
-      }
-    },
-    {
       "id": "sunrise",
       "name": "Sunrise",
       "summary": "A warm gradient behind the panes.",
@@ -86,6 +59,24 @@
         "backgroundColor": ["ffd9b0", "ffa8bf"],
         "backgroundColorFill": "linear",
         "backgroundColorAngle": 135
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Four warm browns behind the panes.",
+      "description": "The shape color follows the background automatically, picking whichever of black and white contrasts more, so changing the palette is enough to carry the whole picture.",
+      "options": {
+        "backgroundColor": ["8a6a48", "6b4f35", "a3855f", "54402c"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Four greys, no hue at all.",
+      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not. The shape still flips between black and white for contrast.",
+      "options": {
+        "backgroundColor": ["343437", "5e5e62", "8c8c90", "b6b6b9"]
       }
     },
     {

@@ -1,157 +1,33 @@
 {
   "presets": [
     {
-      "id": "bare",
-      "name": "Bare",
-      "summary": "No background, no surface texture.",
-      "description": "The style stripped back: no background, so the robot sits on whatever your page is, and the texture overlay switched off for a flat, clean shell.",
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the eyes and mouths.",
       "options": {
-        "backgroundColor": [],
-        "textureProbability": 0
+        "tags": ["mood:positive"]
       }
     },
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "A brass robot on tanned paper.",
-      "description": "Bottts has one color group for the whole shell, so a warm palette turns the machine into brass. The texture stays on, which reads as patina here. Five eye sets, one mouth and three antennas carry a color painted into the artwork rather than exposed as a group, so those variants drop out. A single blue LED undoes the whole treatment.",
+      "id": "rusty",
+      "name": "Rusty",
+      "summary": "Worn metal in rust and ochre.",
+      "description": "Dirt and grunge on every robot.",
       "options": {
-        "backgroundColor": ["dfc9a3"],
-        "baseColor": ["8a6a3f", "a3814f", "6f5433", "b59463"],
-        "eyesVariant": [
-          "bulging",
-          "dizzy",
-          "glow",
-          "happy",
-          "robocop",
-          "round",
-          "roundFrame01",
-          "roundFrame02",
-          "sensor"
-        ],
-        "mouthVariant": [
-          "bite",
-          "grill01",
-          "grill02",
-          "grill03",
-          "smile01",
-          "smile02",
-          "square01",
-          "square02"
-        ],
-        "topVariant": [
-          "bulb01",
-          "glowingBulb01",
-          "glowingBulb02",
-          "horns",
-          "lights",
-          "pyramid",
-          "radar"
-        ],
-        "sidesVariant": [
-          "antenna02",
-          "cables01",
-          "cables02",
-          "round",
-          "square",
-          "squareAssymetric"
-        ]
+        "textureProbability": 100,
+        "textureVariant": ["dirty01", "dirty02", "grunge01", "grunge02"],
+        "baseColor": ["a0522d", "b8743a", "8a5a3c", "c08a4a"]
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "Bare metal, four steps of grey.",
-      "description": "The shell drops to grey, which suits the subject better than most styles: a robot in steel is not a compromise. Useful anywhere color would carry meaning it should not. Five eye sets, one mouth and three antennas carry a color painted into the artwork rather than exposed as a group, so those variants drop out. A single blue LED undoes the whole treatment.",
+      "id": "bare-metal",
+      "name": "Bare Metal",
+      "summary": "Clean robots in steel tones.",
+      "description": "No texture at all, and colors of unpainted metal.",
       "options": {
-        "backgroundColor": ["ececed"],
-        "baseColor": ["4a4d52", "6b6f75", "8d9197", "b2b6bc"],
-        "eyesVariant": [
-          "bulging",
-          "dizzy",
-          "glow",
-          "happy",
-          "robocop",
-          "round",
-          "roundFrame01",
-          "roundFrame02",
-          "sensor"
-        ],
-        "mouthVariant": [
-          "bite",
-          "grill01",
-          "grill02",
-          "grill03",
-          "smile01",
-          "smile02",
-          "square01",
-          "square02"
-        ],
-        "topVariant": [
-          "bulb01",
-          "glowingBulb01",
-          "glowingBulb02",
-          "horns",
-          "lights",
-          "pyramid",
-          "radar"
-        ],
-        "sidesVariant": [
-          "antenna02",
-          "cables01",
-          "cables02",
-          "round",
-          "square",
-          "squareAssymetric"
-        ]
-      }
-    },
-    {
-      "id": "duotone",
-      "name": "Duotone",
-      "summary": "One indigo shell on a pale indigo wall.",
-      "description": "Background and shell take the same hue at two lightnesses. The most restrained this style gets, and the easiest to place next to an existing brand color. Five eye sets, one mouth and three antennas carry a color painted into the artwork rather than exposed as a group, so those variants drop out. A single blue LED undoes the whole treatment.",
-      "options": {
-        "backgroundColor": ["dfe3f5"],
-        "baseColor": ["3d4272"],
-        "eyesVariant": [
-          "bulging",
-          "dizzy",
-          "glow",
-          "happy",
-          "robocop",
-          "round",
-          "roundFrame01",
-          "roundFrame02",
-          "sensor"
-        ],
-        "mouthVariant": [
-          "bite",
-          "grill01",
-          "grill02",
-          "grill03",
-          "smile01",
-          "smile02",
-          "square01",
-          "square02"
-        ],
-        "topVariant": [
-          "bulb01",
-          "glowingBulb01",
-          "glowingBulb02",
-          "horns",
-          "lights",
-          "pyramid",
-          "radar"
-        ],
-        "sidesVariant": [
-          "antenna02",
-          "cables01",
-          "cables02",
-          "round",
-          "square",
-          "squareAssymetric"
-        ]
+        "textureProbability": 0,
+        "baseColor": ["8f9aa6", "a9b4bf", "6f7a86"]
       }
     },
     {
@@ -227,31 +103,51 @@
       }
     },
     {
-      "id": "pastel-wall",
-      "name": "Pastel Wall",
-      "summary": "Five soft backgrounds, the shell untouched.",
-      "description": "Changes nothing about the robots, only what they stand in front of. The shell keeps all 22 of its colors, so the set stays as varied as the plain style.",
+      "id": "duotone",
+      "name": "Duotone",
+      "summary": "One indigo shell on a pale indigo wall.",
+      "description": "Background and shell take the same hue at two lightnesses. The most restrained this style gets, and the easiest to place next to an existing brand color. Five eye sets, one mouth and three antennas carry a color painted into the artwork rather than exposed as a group, so those variants drop out. A single blue LED undoes the whole treatment.",
       "options": {
-        "backgroundColor": ["ffe3ea", "e3edff", "e2f5e9", "fdf1d4", "efe6ff"]
-      }
-    },
-    {
-      "id": "bold-pop",
-      "name": "Bold Pop",
-      "summary": "Saturated backgrounds behind a saturated shell.",
-      "description": "The loud counterpart to Pastel Wall. The style already has a bright palette, and a strong background pushes it further rather than calming it down.",
-      "options": {
-        "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"]
-      }
-    },
-    {
-      "id": "night-shift",
-      "name": "Night Shift",
-      "summary": "Near black behind, a glowing shell in front.",
-      "description": "For dark interfaces. The shell pool drops to the bright end of the style's own palette so the robot does not disappear into the background.",
-      "options": {
-        "backgroundColor": ["14161a"],
-        "baseColor": ["15a894", "1499da", "7681f5", "ca62bb", "7a9f12"]
+        "backgroundColor": ["dfe3f5"],
+        "baseColor": ["3d4272"],
+        "eyesVariant": [
+          "bulging",
+          "dizzy",
+          "glow",
+          "happy",
+          "robocop",
+          "round",
+          "roundFrame01",
+          "roundFrame02",
+          "sensor"
+        ],
+        "mouthVariant": [
+          "bite",
+          "grill01",
+          "grill02",
+          "grill03",
+          "smile01",
+          "smile02",
+          "square01",
+          "square02"
+        ],
+        "topVariant": [
+          "bulb01",
+          "glowingBulb01",
+          "glowingBulb02",
+          "horns",
+          "lights",
+          "pyramid",
+          "radar"
+        ],
+        "sidesVariant": [
+          "antenna02",
+          "cables01",
+          "cables02",
+          "round",
+          "square",
+          "squareAssymetric"
+        ]
       }
     },
     {
@@ -266,22 +162,118 @@
       }
     },
     {
-      "id": "full-cast",
-      "name": "Full Cast",
-      "summary": "Every robot gets the surface texture.",
-      "description": "The texture overlay sits at fifty percent, so half the robots come out flat. This puts it on all of them, which makes a set read as one production run rather than two.",
+      "id": "pastel-wall",
+      "name": "Pastel Wall",
+      "summary": "Five soft backgrounds, the shell untouched.",
+      "description": "Changes nothing about the robots, only what they stand in front of. The shell keeps all 22 of its colors, so the set stays as varied as the plain style.",
       "options": {
-        "backgroundColor": ["f4f1ea"],
-        "textureProbability": 100
+        "backgroundColor": ["ffe3ea", "e3edff", "e2f5e9", "fdf1d4", "efe6ff"]
+      }
+    },
+    {
+      "id": "bold-pop",
+      "name": "Bold Pop",
+      "summary": "Saturated backgrounds behind a saturated shell.",
+      "description": "The loud counterpart to Pastel Wall.",
+      "options": {
+        "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"]
+      }
+    },
+    {
+      "id": "night-shift",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The colors in front of it are the ones that stay clear of the ground.",
+      "options": {
+        "backgroundColor": ["14161a"],
+        "baseColor": ["15a894", "1499da", "7681f5", "ca62bb", "7a9f12"]
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "Left out, because no option reaches their colors: some eyes, some mouths and some tops.",
+      "options": {
+        "baseColor": ["6b4f35", "8a6a48", "a3855f", "c2a57c"],
+        "backgroundColor": ["e9d8bd"],
+        "sidesVariant": ["antenna02", "round", "square", "squareAssymetric"],
+        "eyesVariant": [
+          "bulging",
+          "dizzy",
+          "glow",
+          "happy",
+          "robocop",
+          "round",
+          "roundFrame01",
+          "roundFrame02",
+          "sensor"
+        ],
+        "mouthVariant": [
+          "bite",
+          "grill01",
+          "grill02",
+          "grill03",
+          "smile01",
+          "smile02",
+          "square01",
+          "square02"
+        ],
+        "topVariant": [
+          "bulb01",
+          "glowingBulb01",
+          "glowingBulb02",
+          "horns",
+          "lights",
+          "pyramid",
+          "radar"
+        ]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Everything in grays.",
+      "description": "Left out, because no option reaches their colors: some eyes, some mouths and some tops.",
+      "options": {
+        "baseColor": ["5e5e62", "8c8c90", "b6b6b9", "44464a"],
+        "sidesVariant": ["antenna02", "round", "square", "squareAssymetric"],
+        "eyesVariant": [
+          "dizzy",
+          "glow",
+          "happy",
+          "robocop",
+          "round",
+          "roundFrame01",
+          "sensor"
+        ],
+        "mouthVariant": [
+          "bite",
+          "grill01",
+          "grill02",
+          "grill03",
+          "smile01",
+          "smile02",
+          "square01",
+          "square02"
+        ],
+        "topVariant": [
+          "bulb01",
+          "glowingBulb01",
+          "glowingBulb02",
+          "horns",
+          "lights",
+          "pyramid",
+          "radar"
+        ]
       }
     },
     {
       "id": "close-up",
       "name": "Close Up",
-      "summary": "Scaled in on the face plate, for small avatars.",
-      "description": "Uses scale rather than color. At the size a comment thread gives an avatar, the antennas and side parts eat most of the frame, and cropping in buys the face back.",
+      "summary": "Zoomed in on the face.",
+      "description": "A larger scale, so more of the tile is filled.",
       "options": {
-        "backgroundColor": ["f4f1ea"],
         "scale": 1.2
       }
     }

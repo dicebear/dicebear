@@ -1,0 +1,276 @@
+{
+  "presets": [
+    {
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the mouths and brows. Laughing and sparkling eyes, and bright clothes.",
+      "options": {
+        "tags": ["mood:positive"],
+        "eyesVariant": ["happy", "sparkle", "squeezed", "wink"],
+        "glassesProbability": 0,
+        "clothesColor": ["f6aa25", "f88cb0", "1fa393"],
+        "detailsProbability": 100,
+        "detailsVariant": ["blush", "freckles", "dimples"]
+      }
+    },
+    {
+      "id": "masculine",
+      "name": "Boyish",
+      "summary": "Short hair, hoodies and jerseys.",
+      "description": "Tags pick short hair, with or without a cap, and leave out earrings. Raised brows and sporty clothes.",
+      "options": {
+        "tags": ["hairLength", "hairLength:short", "!accessory"],
+        "eyesVariant": ["round", "tapered", "happy", "downturned"],
+        "eyebrowsProbability": 100,
+        "eyebrowsVariant": ["raised", "soft"],
+        "headVariant": ["round", "full"],
+        "clothesVariant": [
+          "hoodie",
+          "jersey",
+          "ringer",
+          "dino",
+          "polo",
+          "raglan"
+        ],
+        "clothesColor": ["2f67cd", "219e6e", "2b3560"]
+      }
+    },
+    {
+      "id": "feminine",
+      "name": "Girlish",
+      "summary": "Medium and long hair, pigtails and hair ties.",
+      "description": "Tags pick medium and long hair, pigtails and bows included. Sparkling eyes and earrings.",
+      "options": {
+        "tags": [
+          "hairLength:long",
+          "hairLength:medium",
+          "!headwear:beanie",
+          "!headwear:cap",
+          "!headwear:hat",
+          "!headwear:headscarf",
+          "!headwear:turban",
+          "!eyewear"
+        ],
+        "eyesVariant": ["sparkle", "happy", "wink"],
+        "eyebrowsProbability": 100,
+        "eyebrowsVariant": ["soft", "tiny"],
+        "headVariant": ["oval", "round"],
+        "noseVariant": ["button", "dot"],
+        "clothesVariant": [
+          "pinafore",
+          "roundCollar",
+          "cardigan",
+          "heart",
+          "dots"
+        ],
+        "clothesColor": ["f88cb0", "7e5bd2", "e53a44"],
+        "earringsProbability": 100
+      }
+    },
+    {
+      "id": "motifs",
+      "name": "Motifs",
+      "summary": "A dinosaur, a heart, a star or arches on every shirt.",
+      "description": "Four shirts carry a picture. The picture takes the accent color, here a bright yellow on red.",
+      "options": {
+        "clothesVariant": ["dino", "heart", "star", "arches"],
+        "clothesColor": ["e53a44"],
+        "accentColor": ["ffe24d"],
+        "hairVariant": [
+          "crop",
+          "bob",
+          "curls",
+          "messy",
+          "buzz",
+          "puffs",
+          "pigtails",
+          "cowlick",
+          "mop",
+          "topKnot",
+          "cornrows"
+        ]
+      }
+    },
+    {
+      "id": "cold-day",
+      "name": "Cold Day",
+      "summary": "Duffle coats, scarves and beanies in the snow.",
+      "description": "The warm outfits, with a beanie on every head.",
+      "options": {
+        "clothesVariant": ["duffleCoat", "puffer", "scarf", "turtleneck"],
+        "hairVariant": ["beanie", "beanieLong", "catBeanie"],
+        "headwearColor": ["e53a44", "2f67cd", "156245"],
+        "clothesColor": ["2b3560", "7e5bd2", "1fa393"],
+        "backgroundColor": ["eef5fb"]
+      }
+    },
+    {
+      "id": "sports-day",
+      "name": "Sports Day",
+      "summary": "Jerseys, headbands and helmets on the grass.",
+      "description": "The sporty outfits with headwear to match.",
+      "options": {
+        "clothesVariant": ["jersey", "tank", "raglan"],
+        "hairVariant": ["headband", "cap", "capBack", "helmet"],
+        "clothesColor": ["ffffff", "f6aa25"],
+        "headwearColor": ["e53a44", "2f67cd"],
+        "accentColor": ["e53a44", "2b3560"],
+        "backgroundColor": ["7ac96f"]
+      }
+    },
+    {
+      "id": "capes",
+      "name": "Capes",
+      "summary": "A red cape on every child.",
+      "description": "The cape is the rarest outfit of the style. Here everyone gets one.",
+      "options": {
+        "clothesVariant": ["cape"],
+        "clothesColor": ["2f4fc9"],
+        "accentColor": ["e0263c"],
+        "hairVariant": [
+          "crop",
+          "messy",
+          "curls",
+          "afro",
+          "cowlick",
+          "buzz",
+          "pigtails",
+          "topKnot",
+          "puffs",
+          "bob"
+        ]
+      }
+    },
+    {
+      "id": "curls-and-coils",
+      "name": "Curls and Coils",
+      "summary": "Curly, coily and braided hair.",
+      "description": "Nine hairstyles, from an afro to locs.",
+      "options": {
+        "hairVariant": [
+          "afro",
+          "boxBraids",
+          "coiledKnots",
+          "cornrows",
+          "curls",
+          "curly",
+          "curlyBob",
+          "locs",
+          "puffs"
+        ],
+        "hairColor": ["1f191c", "3d241a", "553422"],
+        "clothesColor": ["ffffff", "1fa393"]
+      }
+    },
+    {
+      "id": "head-coverings",
+      "name": "Head Coverings",
+      "summary": "Headscarves, turbans and headwraps.",
+      "description": "The three head coverings, in jewel colors.",
+      "options": {
+        "hairVariant": ["headscarf", "turban", "headwrap"],
+        "headwearColor": ["0f766e", "7c2d6b", "1e3a8a", "b45309"]
+      }
+    },
+    {
+      "id": "dyed",
+      "name": "Dyed",
+      "summary": "Hair in pink, blue and green.",
+      "description": "The style ships natural hair colors only. The contrast rules still apply, so the hair stays apart from the skin and the background.",
+      "options": {
+        "hairColor": ["ff5fa2", "39c6f0", "5fe08a", "ffd23f"],
+        "hairVariant": [
+          "long",
+          "wavy",
+          "bob",
+          "shag",
+          "mop",
+          "spaceBuns",
+          "curly",
+          "afro",
+          "curtains",
+          "pigtails"
+        ],
+        "clothesColor": ["ffffff", "a4c3fb"]
+      }
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "Lighter hair and clothes, so the outline can get lost without taking the child with it.",
+      "options": {
+        "backgroundColor": ["17181f"],
+        "hairColor": ["a2733f", "9b3025", "d8ab52", "65402a"],
+        "clothesColor": ["2f67cd", "1fa393", "a4c3fb", "f88cb0", "ffffff"]
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "Parts with colors of their own are left out: the open laugh, the tongue, blush, vitiligo and the eye patch.",
+      "options": {
+        "detailsVariant": ["birthmark", "dimples", "freckles", "mole"],
+        "mouthVariant": [
+          "aside",
+          "beam",
+          "content",
+          "flat",
+          "gap",
+          "grin",
+          "oh",
+          "open",
+          "pout",
+          "smile",
+          "teeth"
+        ],
+        "glassesVariant": ["panto", "square"],
+        "backgroundColor": ["e9d8bd"],
+        "skinColor": ["8a6244", "a98262", "c7a27f", "dcbf9c"],
+        "hairColor": ["2e1f12", "4a3422", "6b4a2e"],
+        "clothesColor": ["7a5a3c", "9a7a56", "f4e8d3"],
+        "accentColor": ["f4e8d3", "4a3422", "c9ab82"],
+        "headwearColor": ["5c4129", "8a6a48"],
+        "glassesColor": ["2e1f12"],
+        "earringsColor": ["f4e8d3", "4a3422"],
+        "hearingAidColor": ["5c4129", "b5946d"],
+        "inkColor": ["2a1a0e"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Everything in grays.",
+      "description": "Parts with colors of their own are left out: the open laugh, the tongue, blush, vitiligo and the eye patch.",
+      "options": {
+        "detailsVariant": ["birthmark", "dimples", "freckles", "mole"],
+        "mouthVariant": [
+          "aside",
+          "beam",
+          "content",
+          "flat",
+          "gap",
+          "grin",
+          "oh",
+          "open",
+          "pout",
+          "smile",
+          "teeth"
+        ],
+        "glassesVariant": ["panto", "square"],
+        "backgroundColor": ["e6e6e8"],
+        "skinColor": ["8f8f93", "a9a9ad", "c2c2c5", "d9d9dc"],
+        "hairColor": ["2a2a2c", "4a4a4d", "6b6b6f"],
+        "clothesColor": ["3a3a3d", "5c5c60", "87878b", "ffffff"],
+        "accentColor": ["ffffff", "d0d0d3", "2a2a2c"],
+        "headwearColor": ["3a3a3d", "5c5c60"],
+        "glassesColor": ["19191b"],
+        "earringsColor": ["ffffff", "2a2a2c"],
+        "hearingAidColor": ["87878b", "3a3a3d"],
+        "inkColor": ["19191b"]
+      }
+    }
+  ]
+}

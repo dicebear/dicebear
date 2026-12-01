@@ -1,23 +1,29 @@
 {
   "presets": [
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "Warm brown rings on tanned paper.",
-      "description": "The style has a single color group for all five rings, so one palette change carries the whole picture.",
+      "id": "full-circles",
+      "name": "Full Circles",
+      "summary": "Closed rings only.",
+      "description": "Every ring runs all the way around, so only the colors vary.",
       "options": {
-        "backgroundColor": ["e3d2b4"],
-        "ringColor": ["8a6a48", "6b4f35", "a3855f", "54402c"]
+        "ring01Variant": ["full"],
+        "ring02Variant": ["full"],
+        "ring03Variant": ["full"],
+        "ring04Variant": ["full"],
+        "ring05Variant": ["full"]
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "Four steps of grey.",
-      "description": "No hue anywhere. Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
+      "id": "fragments",
+      "name": "Fragments",
+      "summary": "Short pieces of each ring.",
+      "description": "Eighths and quarters, with a lot of space between them.",
       "options": {
-        "backgroundColor": ["ececee"],
-        "ringColor": ["343437", "5e5e62", "8c8c90", "b6b6b9"]
+        "ring01Variant": ["eighth", "quarter"],
+        "ring02Variant": ["eighth", "quarter"],
+        "ring03Variant": ["eighth", "quarter"],
+        "ring04Variant": ["eighth", "quarter"],
+        "ring05Variant": ["eighth", "quarter"]
       }
     },
     {
@@ -65,32 +71,23 @@
       }
     },
     {
-      "id": "pastel-wall",
-      "name": "Pastel Wall",
-      "summary": "Soft backgrounds, the rings untouched.",
-      "description": "Changes only what the rings sit on. The lightest way to make a set of avatars feel like it belongs together.",
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Warm brown rings on tanned paper.",
+      "description": "The style has a single color group for all five rings, so one palette change carries the whole picture.",
       "options": {
-        "backgroundColor": ["ffe3ea", "e3edff", "e2f5e9", "fdf1d4", "efe6ff"]
+        "backgroundColor": ["e3d2b4"],
+        "ringColor": ["8a6a48", "6b4f35", "a3855f", "54402c"]
       }
     },
     {
-      "id": "bold-pop",
-      "name": "Bold Pop",
-      "summary": "Saturated backgrounds, loud on purpose.",
-      "description": "The loud counterpart to Pastel Wall, strong enough that the avatar holds its own against a busy page.",
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Four steps of grey.",
+      "description": "No hue anywhere. Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
       "options": {
-        "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"]
-      }
-    },
-    {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient behind the shapes.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top.",
-      "options": {
-        "backgroundColor": ["ffd9b0", "ffa8bf"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 135
+        "backgroundColor": ["ececee"],
+        "ringColor": ["343437", "5e5e62", "8c8c90", "b6b6b9"]
       }
     }
   ]

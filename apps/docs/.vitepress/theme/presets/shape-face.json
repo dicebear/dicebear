@@ -1,0 +1,115 @@
+{
+  "presets": [
+    {
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the mouths and eyes. In warm colors.",
+      "options": {
+        "tags": ["mood:positive"],
+        "bodyColor": ["ff7a59", "f4558f", "ff9f1c"]
+      }
+    },
+    {
+      "id": "angular",
+      "name": "Angular",
+      "summary": "Polygons in slate, pine and leather.",
+      "description": "The shapes with straight edges and plain eyes.",
+      "options": {
+        "shapeVariant": [
+          "square",
+          "block",
+          "hexagon",
+          "pentagon",
+          "parallelogram"
+        ],
+        "eyesVariant": ["brows", "bars", "beads"],
+        "mouthVariant": ["flat", "smirk", "short"],
+        "bodyColor": ["47637a", "3f6f5a", "84603f"]
+      }
+    },
+    {
+      "id": "round",
+      "name": "Round",
+      "summary": "Blossoms, drops and leaves in soft tones.",
+      "description": "Curved shapes and open faces.",
+      "options": {
+        "shapeVariant": ["blossom", "drop", "leaf", "circle"],
+        "eyesVariant": ["wide", "ovals", "wink", "arcs"],
+        "mouthVariant": ["smile", "content", "oh", "peep"],
+        "bodyColor": ["f7a1bd", "c9a3ee", "ffbf9e"]
+      }
+    },
+    {
+      "id": "from-below",
+      "name": "From Below",
+      "summary": "White shapes rise from the lower edge.",
+      "description": "One of eight directions decides where the shape comes in. Keeping to the lower three makes a set look like a row of heads.",
+      "options": {
+        "positionVariant": ["south", "southEast", "southWest"],
+        "bodyColor": ["ffffff"]
+      }
+    },
+    {
+      "id": "one-color",
+      "name": "One Color",
+      "summary": "A blue shape on pale blue for everyone.",
+      "description": "A single pairing across a whole set. The shape, the direction and the face are all that separates two avatars.",
+      "options": {
+        "backgroundColor": ["cfe2fd"],
+        "bodyColor": ["2f6fe0"]
+      }
+    },
+    {
+      "id": "ink",
+      "name": "Ink",
+      "summary": "Near black shapes.",
+      "description": "The shape goes dark and the face goes light, because the ink follows by contrast.",
+      "options": {
+        "bodyColor": ["231a36"]
+      }
+    },
+    {
+      "id": "quiet",
+      "name": "Quiet",
+      "summary": "Closed eyes and dusty tones.",
+      "description": "For a set that should stay in the background.",
+      "options": {
+        "eyesVariant": ["calm", "asleep"],
+        "mouthVariant": ["content", "short", "flat"],
+        "bodyColor": ["a5a58d", "8fa38f", "9c9a8a"]
+      }
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The shipped shapes are bright enough to hold on it.",
+      "options": {
+        "backgroundColor": ["16161a"]
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "The face takes whichever of dark brown and cream holds up against the shape.",
+      "options": {
+        "backgroundColor": ["e9d8bd"],
+        "bodyColor": ["a2795a", "8a6244", "6f4c33"],
+        "inkColor": ["2e1f12", "fff4e0"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Everything in grays.",
+      "description": "Shape, ground and face, nothing is left in color.",
+      "options": {
+        "backgroundColor": ["e2e2e4"],
+        "bodyColor": ["8a8a8e", "6c6c70", "a8a8ac"],
+        "inkColor": ["18181b", "ffffff"]
+      }
+    }
+  ]
+}

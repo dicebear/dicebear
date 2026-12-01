@@ -1,60 +1,53 @@
 {
   "presets": [
     {
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the mouths. In warm colors.",
+      "options": {
+        "tags": ["mood:positive"],
+        "eyesVariant": ["happy", "dots", "wide", "wink"],
+        "sphereColor": ["ffc93c", "ff9a6b", "ff8fae"],
+        "tintColor": ["fff3d6"]
+      }
+    },
+    {
+      "id": "hats",
+      "name": "Hats",
+      "summary": "A hat or a beanie on every marble.",
+      "description": "Tags pick the headwear. Headphones, bows and antennas count as well.",
+      "options": {
+        "tags": ["headwear"]
+      }
+    },
+    {
+      "id": "curls",
+      "name": "Curls",
+      "summary": "Curly tops in warm tones.",
+      "description": "Five of the twenty tops.",
+      "options": {
+        "topVariant": ["afro", "curl", "curls", "ringlets", "crimp"],
+        "sphereColor": ["f6c9a0", "e0a37a", "b97a56"],
+        "tintColor": ["ffe3c2"]
+      }
+    },
+    {
       "id": "bare",
       "name": "Bare",
-      "summary": "No nose on anyone.",
-      "description": "The nose is the style's one optional piece and it appears on three of four seeds. Without it the face is eyes and a mouth, which is closer to how the smaller drawing styles handle a face at avatar size.",
+      "summary": "No nose, and a tuft at most.",
+      "description": "The quietest version of the style.",
       "options": {
-        "noseProbability": 0
-      }
-    },
-    {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "One warm brown marble.",
-      "description": "The sphere is shaded by three blurred ellipses rather than a gradient definition, so a monochrome set has to move all of them together: the second color, the pale tint and the ground.",
-      "options": {
-        "backgroundColor": ["f1e7d8"],
-        "sphereColor": ["b98f6c"],
-        "blendColor": ["8a6244"],
-        "tintColor": ["e6d3ba"],
-        "inkColor": ["2f2016"]
-      }
-    },
-    {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "The same marble without hue.",
-      "description": "The face is one ink weight on a shaded ball, and both survive losing color. Useful for a print stylesheet or anywhere color would carry meaning it should not.",
-      "options": {
-        "backgroundColor": ["ececee"],
-        "sphereColor": ["b6b6b9"],
-        "blendColor": ["7c7c80"],
-        "tintColor": ["dcdce0"],
-        "inkColor": ["1a1a1e"]
-      }
-    },
-    {
-      "id": "duotone",
-      "name": "Duotone",
-      "summary": "One indigo at three lightnesses.",
-      "description": "Sphere, blend and tint take the same hue at three steps, which is as close to a single color as the shading allows. The style requires the blend to differ from the sphere, so the two cannot collapse into one.",
-      "options": {
-        "backgroundColor": ["e6e8f5"],
-        "sphereColor": ["8e97d6"],
-        "blendColor": ["5a63a8"],
-        "tintColor": ["cfd4ee"],
-        "inkColor": ["1d2040"]
+        "noseProbability": 0,
+        "topVariant": ["tuft", "cowlick"]
       }
     },
     {
       "id": "muted",
       "name": "Muted",
-      "summary": "Dusty marbles instead of the candy palette.",
-      "description": "The style ships fifteen spheres at full saturation. These are the same marbles in tones that hold still, which suits a list where a dozen appear at once.",
+      "summary": "Dusty tones instead of the shipped ones.",
+      "description": "The same avatars in colors that hold still, which suits a list where a dozen appear at once.",
       "options": {
-        "backgroundColor": ["ece8e0"],
         "sphereColor": [
           "a5a58d",
           "b98b73",
@@ -102,32 +95,16 @@
       }
     },
     {
-      "id": "pastel-wall",
-      "name": "Pastel Wall",
-      "summary": "Pale grounds instead of the one paper white.",
-      "description": "The style ships a single background. Five pale ones turn a set from a sheet of specimens into something that belongs to whatever page it sits on.",
+      "id": "duotone",
+      "name": "Duotone",
+      "summary": "One indigo at three lightnesses.",
+      "description": "Sphere, blend and tint take the same hue at three steps, which is as close to a single color as the shading allows. The style requires the blend to differ from the sphere, so the two cannot collapse into one.",
       "options": {
-        "backgroundColor": ["ffe3ea", "e3edff", "e2f5e9", "fdf1d4", "efe6ff"]
-      }
-    },
-    {
-      "id": "bold-pop",
-      "name": "Bold Pop",
-      "summary": "Saturated ground, pale ink over it.",
-      "description": "Loud enough that the avatar holds its own against a busy page. The ink goes near white, since the hair reaches past the sphere and onto the ground.",
-      "options": {
-        "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"],
-        "inkColor": ["f8f8fa"]
-      }
-    },
-    {
-      "id": "night-shift",
-      "name": "Night Shift",
-      "summary": "Near black ground, pale ink.",
-      "description": "For dark interfaces. The marbles are bright already, so only the ink has to move, and it moves because the hair is drawn outside the sphere.",
-      "options": {
-        "backgroundColor": ["16161a"],
-        "inkColor": ["f4f4f6"]
+        "backgroundColor": ["e6e8f5"],
+        "sphereColor": ["8e97d6"],
+        "blendColor": ["5a63a8"],
+        "tintColor": ["cfd4ee"],
+        "inkColor": ["1d2040"]
       }
     },
     {
@@ -142,19 +119,56 @@
       }
     },
     {
-      "id": "full-cast",
-      "name": "Full Cast",
-      "summary": "A nose on everyone.",
-      "description": "The nose is a two variant component at three quarters probability. Turned all the way up, every face gets the extra mark and the set reads as one drawing rather than two.",
+      "id": "bold-pop",
+      "name": "Bold Pop",
+      "summary": "Saturated ground, pale ink over it.",
+      "description": "Loud enough that the avatar holds its own against a busy page. The ink goes near white, since the hair reaches past the sphere and onto the ground.",
       "options": {
-        "noseProbability": 100
+        "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"],
+        "inkColor": ["f8f8fa"]
+      }
+    },
+    {
+      "id": "night-shift",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The colors in front of it are the ones that stay clear of the ground.",
+      "options": {
+        "backgroundColor": ["16161a"],
+        "inkColor": ["f4f4f6"]
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "One warm brown marble.",
+      "description": "The sphere is shaded by three blurred ellipses rather than a gradient definition, so a monochrome set has to move all of them together: the second color, the pale tint and the ground.",
+      "options": {
+        "backgroundColor": ["f1e7d8"],
+        "sphereColor": ["b98f6c"],
+        "blendColor": ["8a6244"],
+        "tintColor": ["e6d3ba"],
+        "inkColor": ["2f2016"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "The same marble without hue.",
+      "description": "The face is one ink weight on a shaded ball, and both survive losing color. Useful for a print stylesheet or anywhere color would carry meaning it should not.",
+      "options": {
+        "backgroundColor": ["ececee"],
+        "sphereColor": ["b6b6b9"],
+        "blendColor": ["7c7c80"],
+        "tintColor": ["dcdce0"],
+        "inkColor": ["1a1a1e"]
       }
     },
     {
       "id": "close-up",
       "name": "Close Up",
-      "summary": "Scaled in as far as the tops allow.",
-      "description": "Uses scale rather than color. This one stops at 1.1 where the other styles go further, because the hair and the antenna are drawn above the sphere and reach the top of the frame. Anything tighter cuts them off mid stroke.",
+      "summary": "Zoomed in on the face.",
+      "description": "A larger scale, so the face fills more of the tile.",
       "options": {
         "scale": 1.1
       }

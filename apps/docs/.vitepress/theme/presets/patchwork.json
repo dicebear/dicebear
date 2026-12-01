@@ -1,27 +1,35 @@
 {
   "presets": [
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "Three browns for the quilt.",
-      "description": "The three fabrics take a warm ladder and the paper goes tan, which reads like a quilt photographed decades ago.",
+      "id": "pinwheels",
+      "name": "Pinwheels",
+      "summary": "Pinwheels, geese and hourglasses.",
+      "description": "Blocks made of triangles.",
       "options": {
-        "backgroundColor": ["e3d2b4"],
-        "fabricAColor": ["8a6a48"],
-        "fabricBColor": ["6b4f35"],
-        "fabricCColor": ["a3855f"]
+        "blockVariant": [
+          "pinwheel",
+          "geese",
+          "hourglass",
+          "brokenDishes",
+          "halfSquare"
+        ]
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "Three greys, no hue at all.",
-      "description": "The block geometry carries the picture on its own, which makes this style one of the few where a greyscale set loses almost nothing.",
+      "id": "rings",
+      "name": "Rings",
+      "summary": "Circles, shells and petals.",
+      "description": "The blocks with a curve.",
       "options": {
-        "backgroundColor": ["ececee"],
-        "fabricAColor": ["5e5e62"],
-        "fabricBColor": ["343437"],
-        "fabricCColor": ["8c8c90"]
+        "blockVariant": [
+          "rings",
+          "shells",
+          "petals",
+          "fan",
+          "target",
+          "sunrise",
+          "swirl"
+        ]
       }
     },
     {
@@ -82,6 +90,30 @@
         "fabricAColor": ["e63946"],
         "fabricBColor": ["1d3557"],
         "fabricCColor": ["f4a261"]
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Three browns for the quilt.",
+      "description": "The three fabrics take a warm ladder and the paper goes tan, which reads like a quilt photographed decades ago.",
+      "options": {
+        "backgroundColor": ["e3d2b4"],
+        "fabricAColor": ["8a6a48"],
+        "fabricBColor": ["6b4f35"],
+        "fabricCColor": ["a3855f"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Three greys, no hue at all.",
+      "description": "The block geometry carries the picture on its own, which makes this style one of the few where a greyscale set loses almost nothing.",
+      "options": {
+        "backgroundColor": ["ececee"],
+        "fabricAColor": ["5e5e62"],
+        "fabricBColor": ["343437"],
+        "fabricCColor": ["8c8c90"]
       }
     },
     {

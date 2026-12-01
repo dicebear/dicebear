@@ -1,126 +1,90 @@
 {
   "presets": [
     {
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the eyes.",
+      "options": {
+        "tags": ["mood:positive"],
+        "mouthVariant": ["grin", "lolling", "pant", "smile"],
+        "furColor": ["e8b36a", "f0c98a"]
+      }
+    },
+    {
       "id": "puppies",
       "name": "Puppies",
-      "summary": "Round muzzles and big glossy or button eyes.",
-      "description": "The round muzzle is the shortest of the six, and the puppy and button eyes are the two youngest of the ten eye sets. Ears, coat and everything else keep varying.",
+      "summary": "Round muzzles and big eyes in cream.",
+      "description": "The round muzzle is the shortest of the six, and the puppy and button eyes are the two youngest.",
       "options": {
         "muzzleVariant": ["round"],
-        "eyesVariant": ["puppy", "button"]
+        "eyesVariant": ["puppy", "button"],
+        "furColor": ["f3dfc1", "ecd0a6"]
       }
     },
     {
       "id": "floppy-ears",
       "name": "Floppy Ears",
-      "summary": "Ears that hang: drop, long and curly.",
-      "description": "Three of the eight ear shapes lie on the head as flaps: the labrador's drop ear, the basset's long ear down past the chin, and the poodle's ear of curls.",
+      "summary": "Ears that hang, on brown dogs.",
+      "description": "Three of the eight ear shapes lie on the head as flaps: the drop ear, the long ear down past the chin, and the ear of curls.",
       "options": {
-        "earsVariant": ["drop", "long", "pompon"]
+        "earsVariant": ["drop", "long", "pompon"],
+        "furColor": ["8a5a3c", "a06b45", "6f4630"]
       }
     },
     {
       "id": "pointed-ears",
       "name": "Pointed Ears",
-      "summary": "Ears that stand: prick and bat.",
-      "description": "The shepherd's tall prick ear and the broad, round bat ear of a corgi or a french bulldog. Both stand behind the skull with a darker inside.",
+      "summary": "Ears that stand, on gray dogs.",
+      "description": "The tall prick ear and the broad, round bat ear.",
       "options": {
-        "earsVariant": ["prick", "bat"]
-      }
-    },
-    {
-      "id": "one-up-one-down",
-      "name": "One Up, One Down",
-      "summary": "One ear stands, the other tips over.",
-      "description": "The mongrel's ear: a prick ear on one side and a folded one on the other. The muzzle, the coat and the hair still vary.",
-      "options": {
-        "earsVariant": ["half"]
-      }
-    },
-    {
-      "id": "long-noses",
-      "name": "Long Noses",
-      "summary": "The long muzzle with the nose low on every dog.",
-      "description": "The collie's and the shepherd's muzzle: a bridge from between the eyes down past the chin. A white blaze runs into it without a seam.",
-      "options": {
-        "muzzleVariant": ["long"]
-      }
-    },
-    {
-      "id": "flat-faces",
-      "name": "Flat Faces",
-      "summary": "Short or heavy muzzles under small ears.",
-      "description": "The dark mask of a pug and the flews of a boxer, under ears that stay small or stand like a french bulldog's.",
-      "options": {
-        "muzzleVariant": ["short", "wide"],
-        "earsVariant": ["small", "bat", "button"]
+        "earsVariant": ["prick", "bat"],
+        "furColor": ["8d96a3", "a7afba", "747d8a"],
+        "muzzleVariant": ["long", "short"]
       }
     },
     {
       "id": "scruffy",
       "name": "Scruffy",
       "summary": "Beards, fluffy muzzles and hair on every head.",
-      "description": "The schnauzer's beard with its brows or the doodle's cloud of a muzzle, and always a tuft, a topknot or bangs on top.",
+      "description": "The beard with its brows or the cloud of a muzzle, and always a tuft, a topknot or bangs on top.",
       "options": {
         "muzzleVariant": ["beard", "fluffy"],
-        "hairProbability": 100
+        "hairProbability": 100,
+        "furColor": ["b8a58c", "9c8a73", "d0c3ad"]
       }
     },
     {
       "id": "tricolour",
-      "name": "Tricolour",
-      "summary": "Dark sides or a cap, and a white blaze between them.",
-      "description": "A dark marking and a white one on every dog, the way a beagle, a bernese or a husky wears them. The fur colour decides what the three tones are.",
+      "name": "Tricolor",
+      "summary": "Dark sides or a cap, and a white blaze.",
+      "description": "A dark marking and a white one on every dog, over warm fur.",
       "options": {
         "patternProbability": 100,
         "patternVariant": ["sides", "cap"],
         "blazeProbability": 100,
-        "blazeVariant": ["stripe", "bib"]
+        "blazeVariant": ["stripe", "bib"],
+        "furColor": ["c98a4b", "b5733f"]
       }
     },
     {
-      "id": "plain-coats",
-      "name": "Plain Coats",
-      "summary": "No markings at all.",
-      "description": "Neither a dark marking nor a white one. The lighter muzzle stays, it is part of the muzzle and not of the coat.",
+      "id": "black-dogs",
+      "name": "Black Dogs",
+      "summary": "Dark fur and a red collar.",
+      "description": "No markings, and a collar on every dog.",
       "options": {
+        "furColor": ["4a4a52", "5a5560"],
         "patternProbability": 0,
-        "blazeProbability": 0
-      }
-    },
-    {
-      "id": "playtime",
-      "name": "Playtime",
-      "summary": "A toy on the ground next to every dog.",
-      "description": "A ball, a stick, a bone or a frisbee lies in the corner three times out of ten. This makes it every dog. The frisbee takes the collar's colour.",
-      "options": {
-        "toyProbability": 100
-      }
-    },
-    {
-      "id": "bandanas",
-      "name": "Bandanas",
-      "summary": "A bandana around every neck.",
-      "description": "Dogs wear a collar six times out of ten, and one collar in four is a bandana. This makes it every dog, in the four collar colours.",
-      "options": {
+        "blazeProbability": 0,
         "collarProbability": 100,
-        "collarVariant": ["bandana"]
-      }
-    },
-    {
-      "id": "bare-neck",
-      "name": "Bare Neck",
-      "summary": "No collar on anyone.",
-      "description": "Turns the collar off, tags and bandanas included.",
-      "options": {
-        "collarProbability": 0
+        "collarColor": ["e5484d"]
       }
     },
     {
       "id": "indoors",
       "name": "Indoors",
       "summary": "Living room or kitchen behind the dog.",
-      "description": "The two rooms of the seven scenes: the living room the pets share and the kitchen with the bowl.",
+      "description": "Two of the seven scenes are rooms.",
       "options": {
         "sceneVariant": ["livingRoom", "kitchen"]
       }
@@ -128,10 +92,10 @@
     {
       "id": "outdoors",
       "name": "Outdoors",
-      "summary": "Meadow, forest, yard, street or beach behind the dog.",
-      "description": "The five scenes under open sky, from the meadow and the forest the pets share to the yard with the kennel, the street and the beach.",
+      "summary": "Beach, forest or meadow behind the dog.",
+      "description": "Three of the seven scenes, all under a sky.",
       "options": {
-        "sceneVariant": ["meadow", "forest", "yard", "street", "beach"]
+        "sceneVariant": ["beach", "forest", "meadow"]
       }
     },
     {
@@ -145,19 +109,51 @@
       }
     },
     {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "The scene, the collar, the toy and the blush are off, because no option reaches all of their colors.",
+      "options": {
+        "blushColor": ["dcbe9f"],
+        "collarColor": ["75532e", "8e6941", "c09d78"],
+        "furColor": ["785630", "af8a63", "d6b797", "f2dac1"],
+        "inkColor": ["38240c"],
+        "tongueColor": ["bb9771"],
+        "backgroundColor": ["e9d8bd"],
+        "sceneProbability": 0,
+        "collarProbability": 0,
+        "cheeksProbability": 0,
+        "toyProbability": 0
+      }
+    },
+    {
       "id": "greyscale",
       "name": "Greyscale",
-      "summary": "Grey fur on a grey ground, scene and toys off.",
-      "description": "Every colour slot in grey and the scene off. The ball and the stick have colours of their own, so the toys are off as well.",
+      "summary": "Everything in grays.",
+      "description": "The scene, the collar, the toy and the blush are off, because no option reaches all of their colors.",
+      "options": {
+        "blushColor": ["c4c4c4"],
+        "collarColor": ["5b5b5b", "717171", "a4a4a4"],
+        "furColor": ["5e5e5e", "929292", "bdbdbd", "dedede"],
+        "inkColor": ["292929"],
+        "tongueColor": ["9f9f9f"],
+        "sceneProbability": 0,
+        "collarProbability": 0,
+        "cheeksProbability": 0,
+        "toyProbability": 0,
+        "backgroundColor": ["dcdce0"]
+      }
+    },
+    {
+      "id": "night-shift",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The scene is off, and the furs are the ones that stay clear of the ground.",
       "options": {
         "sceneProbability": 0,
-        "toyProbability": 0,
-        "backgroundColor": ["f4f4f5"],
-        "furColor": ["d4d4d8", "c1c1c7", "e4e4e7", "a1a1aa"],
-        "tongueColor": ["8a8a92"],
-        "blushColor": ["c8c8cd"],
-        "collarColor": ["6b6b73", "55555c"],
-        "inkColor": ["27272a"]
+        "backgroundColor": ["17181f"],
+        "patternProbability": 0,
+        "furColor": ["e8b36a", "f3dfc1", "c98a4b", "a7afba"]
       }
     },
     {

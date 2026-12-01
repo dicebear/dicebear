@@ -1,39 +1,59 @@
 {
   "presets": [
     {
+      "id": "round",
+      "name": "Round",
+      "summary": "Arcs and rings.",
+      "description": "The shapes drawn with a compass.",
+      "options": {
+        "shapeVariant": [
+          "variant08",
+          "variant15",
+          "variant17",
+          "variant20",
+          "variant22",
+          "variant23",
+          "variant24",
+          "variant25",
+          "variant26",
+          "variant27",
+          "variant28",
+          "variant30",
+          "variant31",
+          "variant32",
+          "variant33"
+        ]
+      }
+    },
+    {
+      "id": "angular",
+      "name": "Angular",
+      "summary": "Corners, bars and squares.",
+      "description": "The shapes drawn with a ruler.",
+      "options": {
+        "shapeVariant": [
+          "variant01",
+          "variant03",
+          "variant05",
+          "variant06",
+          "variant07",
+          "variant09",
+          "variant10",
+          "variant11",
+          "variant12",
+          "variant13",
+          "variant14",
+          "variant29"
+        ]
+      }
+    },
+    {
       "id": "ink",
       "name": "Ink",
       "summary": "One near-black glyph on its own pale ground.",
       "description": "The plainest the style gets. Worth knowing while you read the rest of these: Glyphs paints its own background as a pale version of the glyph color, so the `backgroundColor` option never reaches the canvas and every preset here moves one color, not two.",
       "options": {
         "glyphColor": ["1f1f22"]
-      }
-    },
-    {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "A brown glyph on tanned ground.",
-      "description": "One color carries both the mark and the ground it sits on, which is what makes this style so cheap to retint.",
-      "options": {
-        "glyphColor": ["6b4f35"]
-      }
-    },
-    {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "Four greys, no hue at all.",
-      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
-      "options": {
-        "glyphColor": ["343437", "5e5e62", "8c8c90", "4a4d52"]
-      }
-    },
-    {
-      "id": "duotone",
-      "name": "Duotone",
-      "summary": "One deep teal for every avatar.",
-      "description": "A single glyph color means every avatar in a set shares both mark and ground, and only the shape changes.",
-      "options": {
-        "glyphColor": ["0f3d38"]
       }
     },
     {
@@ -84,6 +104,24 @@
       "description": "The other half of the same wheel, and the counterpart to Cool.",
       "options": {
         "glyphColor": ["c4443f", "c67a2c", "b8542f", "c43f7a", "a8842c"]
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "A brown glyph on tanned ground.",
+      "description": "One color carries both the mark and the ground it sits on, which is what makes this style so cheap to retint.",
+      "options": {
+        "glyphColor": ["6b4f35"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Four greys, no hue at all.",
+      "description": "Useful for a print stylesheet, a disabled state, or anywhere color would carry meaning it should not.",
+      "options": {
+        "glyphColor": ["343437", "5e5e62", "8c8c90", "4a4d52"]
       }
     }
   ]

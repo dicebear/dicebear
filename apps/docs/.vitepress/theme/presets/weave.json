@@ -1,29 +1,27 @@
 {
   "presets": [
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "Three browns woven on tanned paper.",
-      "description": "The three band colors have to differ from each other, so a monochrome weave is really a three-step ladder. The accent line goes with them.",
+      "id": "straight",
+      "name": "Straight",
+      "summary": "Level weave with wide bands.",
+      "description": "One of the three directions.",
       "options": {
-        "backgroundColor": ["e3d2b4"],
-        "colorAColor": ["8a6a48"],
-        "colorBColor": ["6b4f35"],
-        "colorCColor": ["a3855f"],
-        "lineColor": ["54402c"]
+        "weaveVariant": ["straight"],
+        "bandAVariant": ["wide"],
+        "bandBVariant": ["wide"],
+        "bandCVariant": ["wide"]
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "Three greys, no hue at all.",
-      "description": "The same three-step ladder without color. The weave structure carries the picture on its own.",
+      "id": "thin-threads",
+      "name": "Thin Threads",
+      "summary": "Fine bands on the diagonal.",
+      "description": "Thin and twin bands, so more of the ground shows.",
       "options": {
-        "backgroundColor": ["ececee"],
-        "colorAColor": ["5e5e62"],
-        "colorBColor": ["8c8c90"],
-        "colorCColor": ["343437"],
-        "lineColor": ["b6b6b9"]
+        "weaveVariant": ["diagonal", "diagonalBack"],
+        "bandAVariant": ["thin", "twin"],
+        "bandBVariant": ["thin"],
+        "bandCVariant": ["thin", "twin"]
       }
     },
     {
@@ -108,32 +106,29 @@
       }
     },
     {
-      "id": "pastel-wall",
-      "name": "Pastel Wall",
-      "summary": "Soft backgrounds, the weave untouched.",
-      "description": "Changes only what the weave sits on. The lightest way to make a set feel like it belongs together.",
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Three browns woven on tanned paper.",
+      "description": "The three band colors have to differ from each other, so a monochrome weave is really a three-step ladder. The accent line goes with them.",
       "options": {
-        "backgroundColor": ["ffe3ea", "e3edff", "e2f5e9", "fdf1d4", "efe6ff"]
+        "backgroundColor": ["e3d2b4"],
+        "colorAColor": ["8a6a48"],
+        "colorBColor": ["6b4f35"],
+        "colorCColor": ["a3855f"],
+        "lineColor": ["54402c"]
       }
     },
     {
-      "id": "bold-pop",
-      "name": "Bold Pop",
-      "summary": "Saturated backgrounds, loud on purpose.",
-      "description": "The loud counterpart to Pastel Wall, strong enough that the avatar holds its own against a busy page.",
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Three greys, no hue at all.",
+      "description": "The same three-step ladder without color. The weave structure carries the picture on its own.",
       "options": {
-        "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"]
-      }
-    },
-    {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient under the weave.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle.",
-      "options": {
-        "backgroundColor": ["ffd9b0", "ffa8bf"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 135
+        "backgroundColor": ["ececee"],
+        "colorAColor": ["5e5e62"],
+        "colorBColor": ["8c8c90"],
+        "colorCColor": ["343437"],
+        "lineColor": ["b6b6b9"]
       }
     },
     {

@@ -1,6 +1,30 @@
 {
   "presets": [
     {
+      "id": "ringed",
+      "name": "Ringed",
+      "summary": "A bold ring around every planet.",
+      "description": "Fewer than half of the planets have a ring by default. Planets in gold.",
+      "options": {
+        "ringProbability": 100,
+        "ringVariant": ["bold", "double"],
+        "moonsProbability": 0,
+        "planetColor": ["d8a640", "c1982a", "d88a40"]
+      }
+    },
+    {
+      "id": "cratered",
+      "name": "Cratered",
+      "summary": "Gray rocks full of craters.",
+      "description": "Two of the ten surfaces, in the colors of a moon.",
+      "options": {
+        "surfaceProbability": 100,
+        "surfaceVariant": ["cratered", "cracked"],
+        "planetColor": ["a8adb5", "8f949c", "b8b1a6"],
+        "ringProbability": 0
+      }
+    },
+    {
       "id": "warm-system",
       "name": "Warm System",
       "summary": "Reds, oranges and golds only.",
@@ -26,37 +50,6 @@
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "A monochrome sky and a grey planet.",
-      "description": "Strips the color from a style that is mostly color. What is left is the composition: a disc, a moon and a field of stars.",
-      "options": {
-        "backgroundColor": ["16181d"],
-        "planetColor": ["8c8c90", "6e6e72", "aeaeb2"],
-        "moonColor": ["d8d8dc"]
-      }
-    },
-    {
-      "id": "duotone",
-      "name": "Duotone",
-      "summary": "One indigo for sky, planet and moon.",
-      "description": "Three steps of the same hue. The most restrained this style gets, and the easiest to place next to an existing brand color.",
-      "options": {
-        "backgroundColor": ["141833"],
-        "planetColor": ["4a55a8"],
-        "moonColor": ["9aa2d2"]
-      }
-    },
-    {
-      "id": "muted",
-      "name": "Muted",
-      "summary": "Dusty planets against a deep sky.",
-      "description": "The style's planets are fully saturated. These are not, which turns them from marbles into something more like photographs.",
-      "options": {
-        "planetColor": ["9c6b58", "7c9082", "8e9aaf", "a5a58d", "b98b73"]
-      }
-    },
-    {
       "id": "electric",
       "name": "Electric",
       "summary": "Neon planets on black.",
@@ -74,6 +67,28 @@
       "options": {
         "backgroundColor": ["e6ecf5", "eef1f7"],
         "moonColor": ["8c93a3"]
+      }
+    },
+    {
+      "id": "duotone",
+      "name": "Duotone",
+      "summary": "One indigo for sky, planet and moon.",
+      "description": "Three steps of the same hue. The most restrained this style gets, and the easiest to place next to an existing brand color.",
+      "options": {
+        "backgroundColor": ["141833"],
+        "planetColor": ["4a55a8"],
+        "moonColor": ["9aa2d2"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "A monochrome sky and a grey planet.",
+      "description": "Strips the color from a style that is mostly color. What is left is the composition: a disc, a moon and a field of stars.",
+      "options": {
+        "backgroundColor": ["16181d"],
+        "planetColor": ["8c8c90", "6e6e72", "aeaeb2"],
+        "moonColor": ["d8d8dc"]
       }
     },
     {

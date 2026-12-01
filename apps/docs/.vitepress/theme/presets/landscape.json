@@ -1,6 +1,41 @@
 {
   "presets": [
     {
+      "id": "desert",
+      "name": "Desert",
+      "summary": "Mesas and dunes in sand and rust.",
+      "description": "Two of the eight hill shapes, under a pale yellow sky.",
+      "options": {
+        "hill1Variant": ["mesa", "dunes"],
+        "hill2Variant": ["mesa", "dunes"],
+        "hill3Variant": ["dunes", "mesa"],
+        "hill4Variant": ["dunes"],
+        "backgroundColor": ["fdeec2"],
+        "hill1Color": ["f0cf9a"],
+        "hill2Color": ["e0a86a"],
+        "hill3Color": ["c67a45"],
+        "hill4Color": ["8a4628"],
+        "orbColor": ["f5a13a", "ffc04d"]
+      }
+    },
+    {
+      "id": "mountains",
+      "name": "Mountains",
+      "summary": "Peaks and ridges in slate.",
+      "description": "The steep hill shapes, without a sun.",
+      "options": {
+        "hill1Variant": ["peak", "rugged"],
+        "hill2Variant": ["peak", "ridge"],
+        "hill3Variant": ["rugged", "peak"],
+        "hill4Variant": ["ridge", "rugged"],
+        "hill1Color": ["c9d3dc"],
+        "hill2Color": ["93a4b3"],
+        "hill3Color": ["5d7183"],
+        "hill4Color": ["2f3f4d"],
+        "orbProbability": 0
+      }
+    },
+    {
       "id": "dawn",
       "name": "Dawn",
       "summary": "Pale sky, low sun, hills still cool.",
@@ -71,20 +106,6 @@
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "The depth ladder without any color.",
-      "description": "Landscape builds its depth from four hill layers that get darker towards the front. Stripping the color leaves that ladder intact, which makes this the clearest way to see how the style works.",
-      "options": {
-        "backgroundColor": ["f0f0f2"],
-        "orbColor": ["d8d8dc"],
-        "hill1Color": ["c2c2c6"],
-        "hill2Color": ["9a9a9e"],
-        "hill3Color": ["6e6e72"],
-        "hill4Color": ["3a3a3d"]
-      }
-    },
-    {
       "id": "electric",
       "name": "Electric",
       "summary": "An acid sky over neon ridges.",
@@ -96,6 +117,20 @@
         "hill2Color": ["00b3d6"],
         "hill3Color": ["7a2ff2"],
         "hill4Color": ["3d0f8f"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "The depth ladder without any color.",
+      "description": "Landscape builds its depth from four hill layers that get darker towards the front. Stripping the color leaves that ladder intact, which makes this the clearest way to see how the style works.",
+      "options": {
+        "backgroundColor": ["f0f0f2"],
+        "orbColor": ["d8d8dc"],
+        "hill1Color": ["c2c2c6"],
+        "hill2Color": ["9a9a9e"],
+        "hill3Color": ["6e6e72"],
+        "hill4Color": ["3a3a3d"]
       }
     },
     {

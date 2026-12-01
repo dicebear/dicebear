@@ -1,15 +1,61 @@
 {
   "presets": [
     {
-      "id": "bare",
-      "name": "Bare",
-      "summary": "No background, no blush, glasses or moustache.",
-      "description": "The style stripped back: no background, so the avatar sits on whatever your page is, and the three components that only show on a fifth of seeds switched off.",
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the eyes. Shirts in bright colors.",
       "options": {
-        "backgroundColor": [],
+        "tags": ["mood:positive"],
+        "blushProbability": 100,
+        "bodyColor": ["ffc93c", "ff6f91", "5ec9a4"]
+      }
+    },
+    {
+      "id": "masculine",
+      "name": "Masculine",
+      "summary": "Short hair, and a beard or a mustache on many.",
+      "description": "Tags pick short hair or none and allow beards. Nobody blushes, and the shirts are dark.",
+      "options": {
+        "tags": [
+          "hairLength",
+          "hairLength:short",
+          "hairLength:bald",
+          "facialHair",
+          "!headwear",
+          "mood:positive"
+        ],
+        "mustacheProbability": 65,
         "blushProbability": 0,
-        "glassesProbability": 0,
-        "mustacheProbability": 0
+        "bodyColor": ["2f4b7c", "3f5f4a", "4a4a52"]
+      }
+    },
+    {
+      "id": "feminine",
+      "name": "Feminine",
+      "summary": "Medium and long hair.",
+      "description": "Tags pick medium and long hair and leave out beards. Everyone blushes.",
+      "options": {
+        "tags": [
+          "hairLength",
+          "hairLength:long",
+          "hairLength:medium",
+          "!facialHair",
+          "mood:positive"
+        ],
+        "blushProbability": 100,
+        "bodyColor": ["c2567f", "8f5cb0", "e58f6b"]
+      }
+    },
+    {
+      "id": "glasses",
+      "name": "Glasses",
+      "summary": "Glasses on every face.",
+      "description": "One in five wears glasses by default.",
+      "options": {
+        "glassesProbability": 100,
+        "bodyVariant": ["golf"],
+        "bodyColor": ["ffffff", "2f4b7c"]
       }
     },
     {
@@ -36,37 +82,14 @@
       }
     },
     {
-      "id": "muted",
-      "name": "Muted",
-      "summary": "Dusty shirts, hair left natural.",
-      "description": "The style ships three shirt colors and all of them are loud: cobalt, orange and magenta. This replaces them with dusty tones, which is a bigger change here than in most styles because the shirt is a large flat area.",
+      "id": "sunrise",
+      "name": "Sunrise",
+      "summary": "A warm gradient behind, everything else untouched.",
+      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top.",
       "options": {
-        "backgroundColor": ["ece7de"],
-        "bodyColor": [
-          "6b705c",
-          "a5a58d",
-          "b98b73",
-          "7c9082",
-          "8e9aaf",
-          "9c6b58"
-        ]
-      }
-    },
-    {
-      "id": "electric",
-      "name": "Electric",
-      "summary": "Shirts at full saturation on near black.",
-      "description": "The other direction on the same lever: six colors past anything the style ships, on a dark background so they read as lit. Hair and skin still come from the seed.",
-      "options": {
-        "backgroundColor": ["101216"],
-        "bodyColor": [
-          "ff2e88",
-          "00e5ff",
-          "ffe600",
-          "7cff00",
-          "ff6a00",
-          "b400ff"
-        ]
+        "backgroundColor": ["ffd9b0", "ffa8bf"],
+        "backgroundColorFill": "linear",
+        "backgroundColorAngle": 135
       }
     },
     {
@@ -82,51 +105,27 @@
       "id": "bold-pop",
       "name": "Bold Pop",
       "summary": "Saturated backgrounds, loud on purpose.",
-      "description": "The loud counterpart to Pastel Wall. Strong enough that the avatar holds its own against a busy page, and the only preset here that will fight with a colorful interface rather than sit inside it.",
+      "description": "The loud counterpart to Pastel Wall.",
       "options": {
         "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"]
       }
     },
     {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient behind, everything else untouched.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top.",
-      "options": {
-        "backgroundColor": ["ffd9b0", "ffa8bf"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 135
-      }
-    },
-    {
       "id": "night-shift",
-      "name": "Night Shift",
-      "summary": "Near black behind, light shirts in front.",
-      "description": "For dark interfaces. The shirt pool goes light so the body does not disappear into the background, and the hair stays dark, which reads as a silhouette rather than a mistake.",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "The colors in front of it are the ones that stay clear of the ground.",
       "options": {
         "backgroundColor": ["16161c"],
         "bodyColor": ["dfe3f5", "c9d6e8", "e8dcc4"]
       }
     },
     {
-      "id": "full-cast",
-      "name": "Full Cast",
-      "summary": "Blush, glasses and moustaches turned up.",
-      "description": "Three components sit at twenty percent, so most avatars show none of them. This raises all three, which is what you want when showing the style off rather than filling a user list.",
-      "options": {
-        "backgroundColor": ["f4f1ea"],
-        "blushProbability": 60,
-        "glassesProbability": 50,
-        "mustacheProbability": 45
-      }
-    },
-    {
       "id": "close-up",
       "name": "Close Up",
-      "summary": "Scaled in on the face, for small avatars.",
-      "description": "Uses scale rather than color. At the size a comment thread gives an avatar, the default framing spends a lot of it on shoulders, and cropping in buys the detail back.",
+      "summary": "Zoomed in on the face.",
+      "description": "A larger scale, so more of the tile is filled.",
       "options": {
-        "backgroundColor": ["f4f1ea"],
         "scale": 1.2
       }
     }

@@ -1,33 +1,30 @@
 {
   "presets": [
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "summary": "A warm brown grid on tanned paper.",
-      "description": "The style has one color group for the whole grid, so a single palette change carries the picture.",
+      "id": "one-color",
+      "name": "One Color",
+      "summary": "Blue for everyone.",
+      "description": "The pattern is all that separates two avatars.",
       "options": {
-        "backgroundColor": ["e3d2b4"],
-        "rowColor": ["8a6a48", "6b4f35", "a3855f", "54402c"]
+        "rowColor": ["2563eb"]
       }
     },
     {
-      "id": "greyscale",
-      "name": "Greyscale",
-      "summary": "Four steps of grey.",
-      "description": "No hue anywhere, which suits an identicon: the pattern carries the identity, not the color.",
+      "id": "warm",
+      "name": "Warm",
+      "summary": "Reds, oranges and golds.",
+      "description": "Half of the color circle.",
       "options": {
-        "backgroundColor": ["ececee"],
-        "rowColor": ["343437", "5e5e62", "8c8c90"]
+        "rowColor": ["dc2626", "ea580c", "d97706", "e11d48"]
       }
     },
     {
-      "id": "duotone",
-      "name": "Duotone",
-      "summary": "One indigo on a pale indigo ground.",
-      "description": "Background and grid take the same hue at two lightnesses. The most restrained this style gets, and the easiest to place next to an existing brand color.",
+      "id": "cool",
+      "name": "Cool",
+      "summary": "Blues, teals and violets.",
+      "description": "The other half.",
       "options": {
-        "backgroundColor": ["dfe3f5"],
-        "rowColor": ["3d4272"]
+        "rowColor": ["2563eb", "0891b2", "0d9488", "7c3aed"]
       }
     },
     {
@@ -51,32 +48,33 @@
       }
     },
     {
-      "id": "pastel-wall",
-      "name": "Pastel Wall",
-      "summary": "Soft backgrounds, the grid untouched.",
-      "description": "Changes only what the grid sits on. The lightest way to make a set of avatars feel like it belongs together.",
+      "id": "duotone",
+      "name": "Duotone",
+      "summary": "One indigo on a pale indigo ground.",
+      "description": "Background and grid take the same hue at two lightnesses. The most restrained this style gets, and the easiest to place next to an existing brand color.",
       "options": {
-        "backgroundColor": ["ffe3ea", "e3edff", "e2f5e9", "fdf1d4", "efe6ff"]
+        "backgroundColor": ["dfe3f5"],
+        "rowColor": ["3d4272"]
       }
     },
     {
-      "id": "bold-pop",
-      "name": "Bold Pop",
-      "summary": "Saturated backgrounds, loud on purpose.",
-      "description": "The loud counterpart to Pastel Wall, strong enough that the avatar holds its own against a busy page.",
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "A warm brown grid on tanned paper.",
+      "description": "The style has one color group for the whole grid, so a single palette change carries the picture.",
       "options": {
-        "backgroundColor": ["ff5d8f", "ffb703", "43aa8b", "4d96ff", "b57bff"]
+        "backgroundColor": ["e3d2b4"],
+        "rowColor": ["8a6a48", "6b4f35", "a3855f", "54402c"]
       }
     },
     {
-      "id": "sunrise",
-      "name": "Sunrise",
-      "summary": "A warm gradient behind the shapes.",
-      "description": "Shows the gradient background options: two colors, a linear fill and a fixed angle. The seed still decides which of the two ends up on top.",
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Four steps of grey.",
+      "description": "No hue anywhere, which suits an identicon: the pattern carries the identity, not the color.",
       "options": {
-        "backgroundColor": ["ffd9b0", "ffa8bf"],
-        "backgroundColorFill": "linear",
-        "backgroundColorAngle": 135
+        "backgroundColor": ["ececee"],
+        "rowColor": ["343437", "5e5e62", "8c8c90"]
       }
     }
   ]

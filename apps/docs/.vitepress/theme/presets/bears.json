@@ -1,0 +1,232 @@
+{
+  "presets": [
+    {
+      "id": "happy",
+      "name": "Happy",
+      "summary": "Friendly faces, nobody sad or angry.",
+      "description": "The tag `mood:positive` filters the mouths, eyes and brows. Blushing cheeks, and casual clothes in warm colors.",
+      "options": {
+        "tags": ["mood:positive"],
+        "cheeksProbability": 100,
+        "cheeksVariant": ["blush"],
+        "headwearProbability": 0,
+        "clothingVariant": [
+          "stripes",
+          "dots",
+          "tee",
+          "raglan",
+          "dungarees",
+          "colorblock"
+        ],
+        "clothingColor": ["e3a43b", "e46f55", "4a9fe0"]
+      }
+    },
+    {
+      "id": "bedtime",
+      "name": "Bedtime",
+      "summary": "Pajamas and closed eyes, at night.",
+      "description": "One outfit and one pair of eyes for everyone.",
+      "options": {
+        "clothingVariant": ["pyjama"],
+        "eyesVariant": ["closed"],
+        "mouthVariant": ["softSmile", "smile", "bear"],
+        "browsProbability": 0,
+        "headwearProbability": 0,
+        "glassesProbability": 0,
+        "clothingColor": ["4a9fe0", "8bb174", "7e6bbd"],
+        "backgroundColor": ["2b3a67", "33306b"]
+      }
+    },
+    {
+      "id": "cold-day",
+      "name": "Cold Day",
+      "summary": "Beanies, coats and scarves in the snow.",
+      "description": "A beanie on every bear, with the coats, the scarf and the patterned yoke.",
+      "options": {
+        "clothingVariant": ["puffer", "duffle", "scarf", "patternedYoke"],
+        "headwearProbability": 100,
+        "headwearVariant": ["beanie"],
+        "clothingColor": ["3d5a98", "2f8f83", "d9567b"],
+        "backgroundColor": ["eaf3fa", "dfeaf5"]
+      }
+    },
+    {
+      "id": "party",
+      "name": "Party",
+      "summary": "Striped hats and party horns on pink.",
+      "description": "One bear in three blows a horn, every one of them wears the hat, and the clothes are bright.",
+      "options": {
+        "headwearProbability": 100,
+        "headwearVariant": ["partyHat"],
+        "mouthVariant": {
+          "horn": 1,
+          "laugh": 1,
+          "cheer": 1
+        },
+        "clothingVariant": [
+          "dots",
+          "checks",
+          "chevron",
+          "colorblock",
+          "halves"
+        ],
+        "clothingColor": ["d9567b", "4a9fe0", "e3a43b", "7e6bbd"],
+        "backgroundColor": ["e8458b", "f0609e"]
+      }
+    },
+    {
+      "id": "space",
+      "name": "Space",
+      "summary": "A space suit on every bear, in front of a violet sky.",
+      "description": "One of the 32 outfits, without hats and glasses.",
+      "options": {
+        "clothingVariant": ["space"],
+        "headwearProbability": 0,
+        "glassesProbability": 0,
+        "shirtColor": ["f6f3ee", "dce9f5"],
+        "backgroundColor": ["5b3fa0", "4a2f8f"]
+      }
+    },
+    {
+      "id": "polar-bears",
+      "name": "Polar Bears",
+      "summary": "White fur in front of cold water.",
+      "description": "The lightest fur of the style and one lighter still.",
+      "options": {
+        "furColor": ["eadcc6", "f3ece0"],
+        "clothingColor": ["e46f55", "e3a43b", "4a5468"],
+        "backgroundColor": ["1f7a99", "17688a"]
+      }
+    },
+    {
+      "id": "candy",
+      "name": "Candy",
+      "summary": "Pastel fur the style does not ship.",
+      "description": "The shipped furs are the browns and beiges of real bears. The muzzle and the ears are tones over the fur, so they follow any color.",
+      "options": {
+        "furColor": ["ffd9e8", "e6dafc", "d2f5e4", "ffeab8"],
+        "clothingColor": ["8fb7f0", "f29ab8", "9bd3b0"]
+      }
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "summary": "Near black ground for dark interfaces.",
+      "description": "Light and medium furs only, so every bear stays clear of the ground.",
+      "options": {
+        "backgroundColor": ["15161c"],
+        "furColor": ["c88d48", "b9785a", "eadcc6", "b5733f"]
+      }
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "summary": "Everything in warm browns.",
+      "description": "Parts with colors of their own are left out: confetti, flowers, party hats, blush, open mouths and five outfits.",
+      "options": {
+        "clothingVariant": [
+          "backpack",
+          "blazer",
+          "bowtie",
+          "cardigan",
+          "checks",
+          "chevron",
+          "colorblock",
+          "dots",
+          "halves",
+          "hoodie",
+          "patternedYoke",
+          "peterPan",
+          "polo",
+          "puffer",
+          "pullunder",
+          "pyjama",
+          "raglan",
+          "raincoat",
+          "sailor",
+          "scarf",
+          "shirtTie",
+          "stripes",
+          "sweater",
+          "tank",
+          "tee",
+          "turtleneck",
+          "varsity"
+        ],
+        "mouthVariant": [
+          "bear",
+          "bigSmile",
+          "flat",
+          "frown",
+          "smile",
+          "smirk",
+          "softSmile",
+          "wobbly"
+        ],
+        "cheeksProbability": 0,
+        "headwearVariant": ["beanie", "bow", "headband"],
+        "backgroundColor": ["e9d8bd"],
+        "furColor": ["8a6244", "a2795a", "6f4c33", "b98f6c"],
+        "clothingColor": ["5c4129", "7a5a3c", "9a7a56"],
+        "hatColor": ["4a3422", "8a6a48"],
+        "shirtColor": ["f1e4cf"],
+        "accentColor": ["f1e4cf", "4a3422"]
+      }
+    },
+    {
+      "id": "greyscale",
+      "name": "Greyscale",
+      "summary": "Everything in grays.",
+      "description": "Parts with colors of their own are left out: confetti, flowers, party hats, blush, open mouths and five outfits.",
+      "options": {
+        "clothingVariant": [
+          "backpack",
+          "blazer",
+          "bowtie",
+          "cardigan",
+          "checks",
+          "chevron",
+          "colorblock",
+          "dots",
+          "halves",
+          "hoodie",
+          "patternedYoke",
+          "peterPan",
+          "polo",
+          "puffer",
+          "pullunder",
+          "pyjama",
+          "raglan",
+          "raincoat",
+          "sailor",
+          "scarf",
+          "shirtTie",
+          "stripes",
+          "sweater",
+          "tank",
+          "tee",
+          "turtleneck",
+          "varsity"
+        ],
+        "mouthVariant": [
+          "bear",
+          "bigSmile",
+          "flat",
+          "frown",
+          "smile",
+          "smirk",
+          "softSmile",
+          "wobbly"
+        ],
+        "cheeksProbability": 0,
+        "headwearVariant": ["beanie", "bow", "headband"],
+        "backgroundColor": ["d9d9dc"],
+        "furColor": ["77777b", "929296", "5d5d61", "b1b1b5"],
+        "clothingColor": ["3a3a3d", "55555a", "6f6f74"],
+        "hatColor": ["2a2a2c", "86868a"],
+        "shirtColor": ["f1f1f2"],
+        "accentColor": ["ffffff", "3a3a3d"]
+      }
+    }
+  ]
+}
