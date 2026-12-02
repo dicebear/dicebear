@@ -24,6 +24,8 @@ class Resolver
     private Prng $prng;
     /** @var list<string> */
     private array $colorResolving = [];
+    /** @var list<string> */
+    private array $hideResolving = [];
     /** @var array<string, mixed> */
     private array $result = [];
     /**
@@ -204,7 +206,11 @@ class Resolver
             $components = $this->style->components();
             $component = $components[$name] ?? null;
 
-            if ($component === null || !$this->isVisible($name, $component)) {
+            if (
+                $component === null
+                || $this->isHidden($name)
+                || !$this->isVisible($name, $component)
+            ) {
                 return null;
             }
 
@@ -302,6 +308,39 @@ class Resolver
         $raw = $this->options->componentProbability($component->sourceName());
 
         return $raw ?? $component->probability();
+    }
+
+    /**
+     * Whether a variant picked for another component hides this one. It wins
+     * over the `${name}Probability` and `${name}Variant` options. The PRNG draws
+     * by key, so resolving the hiding component early changes none of its
+     * picks, and a hidden component draws nothing.
+     *
+     * The validator rules out chains, so for a valid style this looks one step
+     * ahead. Should a cycle slip through anyway, a component met again on the
+     * way counts as not hidden, so the cycle ends instead of recursing.
+     */
+    private function isHidden(string $name): bool
+    {
+        if (in_array($name, $this->hideResolving, true)) {
+            return false;
+        }
+
+        $this->hideResolving[] = $name;
+
+        try {
+            foreach ($this->style->hidersOf($name) as ['component' => $component, 'variants' => $variants]) {
+                $variant = $this->variant($component);
+
+                if ($variant !== null && in_array($variant, $variants, true)) {
+                    return true;
+                }
+            }
+
+            return false;
+        } finally {
+            array_pop($this->hideResolving);
+        }
     }
 
     private function isVisible(string $name, Style\Component $component): bool

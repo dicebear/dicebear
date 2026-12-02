@@ -13,6 +13,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   for the WCAG contrast ratio the group should keep to each of them, above 1 and up to 21. The export writes the ratios
   as `minContrast` into the definition, the import reads them back. Rendering a definition that uses it needs DiceBear
   11.1.
+- Let a variant hide other component groups while it is picked, such as a beard under a headscarf. The panel of a group
+  has a Hides tab where each variant picks the groups it hides from a list. The export writes them as `hides` into the
+  definition and leaves out groups the definition does not hold and the variant's own group. The import reads them back.
+  DiceBear rejects chains, so a group that hides others cannot be hidden, and a hidden group cannot hide others. A chain
+  that is already there is shown in the panel and reported by the export. Rendering a definition that uses it needs
+  DiceBear 11.2.
 
 ### Changed
 
@@ -22,7 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   panel and reported by the export.
 - The export writes `clip-rule` only on paths that a clip path uses. On all other paths it had no effect, so definitions
   with even-odd shapes get smaller and look the same.
-- Reference `@dicebear/schema@3.1.0` in exported definition files (was `3.0.0`), the version that knows `minContrast`.
+- Reference `@dicebear/schema@3.2.0` in exported definition files (was `3.0.0`), the version that knows `minContrast`
+  and `hides`.
 
 ### Fixed
 

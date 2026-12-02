@@ -1,6 +1,7 @@
 package render
 
 import (
+	"slices"
 	"sort"
 
 	"github.com/dicebear/dicebear-go/v11/internal/color"
@@ -16,12 +17,14 @@ import (
 // the public Avatar.JSON returns. The raw seed is deliberately excluded. The
 // PRNG is key-based and order-independent, so the snapshot doubles as the memo
 // and the only mutable state besides the colorResolving stack that detects
-// circular color references.
+// circular color references and the hideResolving stack that ends a hiding
+// cycle in an unvalidated style.
 type resolver struct {
 	style          *style.Style
 	options        *options
 	rng            *prng.Prng
 	colorResolving []string
+	hideResolving  []string
 	result         map[string]any
 	order          []string
 	tags           *tagFilter
@@ -211,8 +214,16 @@ func (r *resolver) translateX() float64 { return r.floatOpt("translateX", r.opti
 func (r *resolver) translateY() float64 { return r.floatOpt("translateY", r.options.translateY(), 0) }
 
 // variant selects a variant for the given component, or ("", false) when the
-// component is unknown or rolled invisible.
+// component is unknown, hidden by another component's variant, or rolled
+// invisible. Memoized like the JS #memo: hiding resolves a component early, so
+// a pick already made this pass is returned from the snapshot, which keeps
+// repeated calls from drifting even where the hiding guard cut a cycle short.
 func (r *resolver) variant(name string) (string, bool) {
+	if cached, ok := r.result[name+"Variant"]; ok {
+		v, isString := cached.(string)
+		return v, isString
+	}
+
 	v, ok := r.resolveVariant(name)
 	if ok {
 		r.record(name+"Variant", v)
@@ -227,7 +238,7 @@ func (r *resolver) resolveVariant(name string) (string, bool) {
 	if !ok {
 		return "", false
 	}
-	if !r.isVisible(name, comp) {
+	if r.isHidden(name) || !r.isVisible(name, comp) {
 		return "", false
 	}
 
@@ -519,6 +530,31 @@ func (r *resolver) probability(comp *style.Component) float64 {
 		return *p
 	}
 	return comp.Probability()
+}
+
+// isHidden reports whether a variant picked for another component hides this
+// one. It wins over the ${name}Probability and ${name}Variant options. The PRNG
+// draws by key, so resolving the hiding component early changes none of its
+// picks, and a hidden component draws nothing.
+//
+// The validator rules out chains, so for a valid style this looks one step
+// ahead. An unvalidated style may carry a cycle: a component met again on the
+// way counts as not hidden, so the cycle ends instead of recursing.
+func (r *resolver) isHidden(name string) bool {
+	if slices.Contains(r.hideResolving, name) {
+		return false
+	}
+
+	r.hideResolving = append(r.hideResolving, name)
+	defer func() { r.hideResolving = r.hideResolving[:len(r.hideResolving)-1] }()
+
+	for _, hider := range r.style.HidersOf(name) {
+		if variant, ok := r.variant(hider.Component); ok && hider.HidesWith(variant) {
+			return true
+		}
+	}
+
+	return false
 }
 
 func (r *resolver) isVisible(name string, comp *style.Component) bool {

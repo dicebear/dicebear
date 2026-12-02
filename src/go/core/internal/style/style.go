@@ -24,9 +24,9 @@ type definition struct {
 }
 
 // Style is a validated, decomposed wrapper around a style definition. New runs
-// validate.Style (the JSON Schema plus the alias, component cycle and keyframe
-// order checks), then flattens component aliases so the resolver and renderer
-// can treat every entry uniformly.
+// validate.Style (the JSON Schema plus the alias, hides, component cycle and
+// keyframe order checks), then flattens component aliases so the resolver and
+// renderer can treat every entry uniformly.
 type Style struct {
 	id             string
 	schema         string
@@ -35,6 +35,7 @@ type Style struct {
 	attributes     AttrList
 	canvas         Canvas
 	components     map[string]*Component
+	hiders         map[string][]Hider
 	colors         map[string]ColorDef
 	hasAnimations  bool
 	animationNames []string
@@ -46,6 +47,14 @@ func New(definitionJSON []byte) (*Style, error) {
 		return nil, err
 	}
 
+	return NewUnvalidated(definitionJSON)
+}
+
+// NewUnvalidated parses a style definition without validating it, the way the
+// lite entry of the JS port trusts its input. Only tests use it, to reach the
+// resolver guards that a validated definition never trips. Invalid input may
+// render wrongly or not at all.
+func NewUnvalidated(definitionJSON []byte) (*Style, error) {
 	var def definition
 	if err := json.Unmarshal(definitionJSON, &def); err != nil {
 		return nil, err
@@ -56,6 +65,8 @@ func New(definitionJSON []byte) (*Style, error) {
 		return nil, err
 	}
 
+	components := flattenComponents(bases, aliases)
+
 	return &Style{
 		id:             def.ID,
 		schema:         def.Schema,
@@ -63,7 +74,8 @@ func New(definitionJSON []byte) (*Style, error) {
 		meta:           def.Meta,
 		attributes:     def.Attributes,
 		canvas:         def.Canvas,
-		components:     flattenComponents(bases, aliases),
+		components:     components,
+		hiders:         computeHiders(components),
 		colors:         def.Colors,
 		hasAnimations:  computeHasAnimations(&def.Canvas, bases),
 		animationNames: computeAnimationNames(&def.Canvas, bases),
@@ -90,6 +102,14 @@ func (s *Style) Meta() *Meta { return s.meta }
 
 // Components returns the flattened name → component map.
 func (s *Style) Components() map[string]*Component { return s.components }
+
+// HidersOf returns the components that can hide the given one, each with the
+// names of its variants that do, sorted by component name. A variant hides
+// what its hides list names. The name of a base component reaches its aliases
+// too, the name of an alias reaches only that alias. Aliases of a hiding
+// component hide as well, since they share its variants. Callers must not
+// mutate the returned slice.
+func (s *Style) HidersOf(name string) []Hider { return s.hiders[name] }
 
 // Colors returns the name → color-definition map.
 func (s *Style) Colors() map[string]ColorDef { return s.colors }

@@ -10,6 +10,8 @@ pub(crate) struct ComponentVariant {
     weight: Option<f64>,
     #[serde(default)]
     tags: Vec<String>,
+    #[serde(default)]
+    hides: Vec<String>,
 }
 
 impl ComponentVariant {
@@ -27,6 +29,14 @@ impl ComponentVariant {
     /// filter the variant pool.
     pub(crate) fn tags(&self) -> &[String] {
         &self.tags
+    }
+
+    /// The names of the components this variant hides while it is the picked
+    /// variant of its component, whether that component is drawn or not, or an
+    /// empty slice when it hides none. Consumed by the hiding index in
+    /// `Style`.
+    pub(crate) fn hides(&self) -> &[String] {
+        &self.hides
     }
 
     /// Tests this variant against a single tag-filter token's grammar. With no

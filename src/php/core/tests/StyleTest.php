@@ -479,6 +479,218 @@ class StyleTest extends TestCase
         ]);
     }
 
+    // component hiding
+
+    private static function hidingRect(): array
+    {
+        return ['type' => 'element', 'name' => 'rect', 'attributes' => ['width' => '10', 'height' => '10']];
+    }
+
+    /**
+     * @param array<string, mixed> $variants
+     */
+    private static function hidingComponent(array $variants): array
+    {
+        return ['width' => 10, 'height' => 10, 'variants' => $variants];
+    }
+
+    /**
+     * @param array<string, mixed> $components
+     */
+    private static function styleWithHiding(array $components): array
+    {
+        return [
+            'canvas' => [
+                'width' => 10,
+                'height' => 10,
+                'elements' => array_map(
+                    static fn($name) => ['type' => 'component', 'name' => (string) $name],
+                    array_keys($components),
+                ),
+            ],
+            'components' => $components,
+        ];
+    }
+
+    /**
+     * @param list<string> $hides
+     */
+    private static function hat(array $hides): array
+    {
+        return self::hidingComponent([
+            'hood' => ['elements' => [self::hidingRect()], 'hides' => $hides],
+            'none' => ['elements' => [self::hidingRect()]],
+        ]);
+    }
+
+    private static function beard(): array
+    {
+        return self::hidingComponent(['full' => ['elements' => [self::hidingRect()]]]);
+    }
+
+    /**
+     * @param array<string, mixed> $components
+     */
+    private function assertRejects(array $components, string $instancePath, string $message): void
+    {
+        try {
+            new Style(self::styleWithHiding($components));
+            $this->fail('Expected a StyleValidationError');
+        } catch (StyleValidationError $e) {
+            $this->assertContains(
+                ['instancePath' => $instancePath, 'message' => $message],
+                $e->details,
+            );
+        }
+    }
+
+    /**
+     * @return list<array{string, list<string>}>
+     */
+    private static function hiders(Style $style, string $name): array
+    {
+        return array_map(
+            static fn(array $hider) => [$hider['component'], $hider['variants']],
+            $style->hidersOf($name),
+        );
+    }
+
+    public function testHidingIndexesTheHidingVariantsOfEachComponent(): void
+    {
+        $style = new Style(self::styleWithHiding(['hat' => self::hat(['beard']), 'beard' => self::beard()]));
+
+        $this->assertSame([['hat', ['hood']]], self::hiders($style, 'beard'));
+        $this->assertSame([], self::hiders($style, 'hat'));
+    }
+
+    public function testHidingReachesTheAliasesOfABaseComponent(): void
+    {
+        $style = new Style(self::styleWithHiding([
+            'hat' => self::hat(['beard']),
+            'beard' => self::beard(),
+            'beardEcho' => ['extends' => 'beard'],
+        ]));
+
+        $this->assertSame([['hat', ['hood']]], self::hiders($style, 'beardEcho'));
+    }
+
+    public function testHidingReachesOnlyTheAliasAnAliasNameNames(): void
+    {
+        $style = new Style(self::styleWithHiding([
+            'hat' => self::hat(['beardEcho']),
+            'beard' => self::beard(),
+            'beardEcho' => ['extends' => 'beard'],
+        ]));
+
+        $this->assertSame([], self::hiders($style, 'beard'));
+        $this->assertSame([['hat', ['hood']]], self::hiders($style, 'beardEcho'));
+    }
+
+    public function testHidingLetsAnAliasOfTheHidingComponentHideToo(): void
+    {
+        $style = new Style(self::styleWithHiding([
+            'hat' => self::hat(['beard']),
+            'hatTwin' => ['extends' => 'hat'],
+            'beard' => self::beard(),
+        ]));
+
+        $this->assertSame([['hat', ['hood']], ['hatTwin', ['hood']]], self::hiders($style, 'beard'));
+    }
+
+    public function testHidingRejectsAnUnknownComponent(): void
+    {
+        $this->assertRejects(
+            ['hat' => self::hat(['moustache']), 'beard' => self::beard()],
+            '/components/hat/variants/hood/hides/0',
+            'references unknown component "moustache"',
+        );
+    }
+
+    public function testHidingRejectsHidingItsOwnComponent(): void
+    {
+        $this->assertRejects(
+            ['hat' => self::hat(['hat']), 'beard' => self::beard()],
+            '/components/hat/variants/hood/hides/0',
+            'hides "hat", a component of its own',
+        );
+    }
+
+    public function testHidingRejectsHidingItsOwnComponentThroughAnAlias(): void
+    {
+        $this->assertRejects(
+            ['hat' => self::hat(['hatTwin']), 'hatTwin' => ['extends' => 'hat'], 'beard' => self::beard()],
+            '/components/hat/variants/hood/hides/0',
+            'hides "hatTwin", a component of its own',
+        );
+    }
+
+    public function testHidingRejectsAChainAtBothEnds(): void
+    {
+        $components = [
+            'hat' => self::hat(['beard']),
+            'beard' => self::hidingComponent(['full' => ['elements' => [self::hidingRect()], 'hides' => ['mouth']]]),
+            'mouth' => self::hidingComponent(['open' => ['elements' => [self::hidingRect()]]]),
+        ];
+
+        $this->assertRejects(
+            $components,
+            '/components/hat/variants/hood/hides/0',
+            'hides "beard", which hides components itself — chains are not allowed',
+        );
+        $this->assertRejects(
+            $components,
+            '/components/beard/variants/full/hides/0',
+            'belongs to "beard", which is hidden itself — chains are not allowed',
+        );
+    }
+
+    public function testHidingRejectsAChainThroughAnAlias(): void
+    {
+        $this->assertRejects(
+            [
+                'hat' => self::hat(['beardEcho']),
+                'beard' => self::hidingComponent(['full' => ['elements' => [self::hidingRect()], 'hides' => ['mouth']]]),
+                'beardEcho' => ['extends' => 'beard'],
+                'mouth' => self::hidingComponent(['open' => ['elements' => [self::hidingRect()]]]),
+            ],
+            '/components/hat/variants/hood/hides/0',
+            'hides "beardEcho", which hides components itself — chains are not allowed',
+        );
+    }
+
+    public function testHidingReportsEveryErrorAtOnce(): void
+    {
+        try {
+            new Style(self::styleWithHiding([
+                'hat' => self::hat(['moustache', 'hat']),
+                'beard' => self::beard(),
+            ]));
+            $this->fail('Expected a StyleValidationError');
+        } catch (StyleValidationError $e) {
+            $this->assertSame([
+                [
+                    'instancePath' => '/components/hat/variants/hood/hides/0',
+                    'message' => 'references unknown component "moustache"',
+                ],
+                [
+                    'instancePath' => '/components/hat/variants/hood/hides/1',
+                    'message' => 'hides "hat", a component of its own',
+                ],
+            ], $e->details);
+        }
+    }
+
+    public function testHidingAcceptsSeveralComponentsHidingTheSameOne(): void
+    {
+        $style = new Style(self::styleWithHiding([
+            'hat' => self::hat(['beard']),
+            'scarf' => self::hat(['beard']),
+            'beard' => self::beard(),
+        ]));
+
+        $this->assertCount(2, $style->hidersOf('beard'));
+    }
+
     // animation placement, enforced by the schema
 
     private static function opacityTrack(): array

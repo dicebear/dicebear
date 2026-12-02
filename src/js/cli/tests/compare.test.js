@@ -160,6 +160,31 @@ describe('diffDefinition', () => {
     ]);
   });
 
+  it('reports a hides list that was added, changed or removed', () => {
+    const withHides = (hides) => {
+      const definition = baseDefinition();
+
+      if (hides) {
+        definition.components.face.variants.round.hides = hides;
+      }
+
+      return new Style(definition);
+    };
+    const change = (detail) => [
+      { scope: 'variant', kind: 'changed', name: 'face/round', detail },
+    ];
+
+    assert.deepEqual(
+      diffDefinition(withHides(undefined), withHides(['eyes'])),
+      change('hides [] -> ["eyes"]'),
+    );
+    assert.deepEqual(
+      diffDefinition(withHides(['eyes']), withHides(undefined)),
+      change('hides ["eyes"] -> []'),
+    );
+    assert.deepEqual(diffDefinition(withHides(['eyes']), withHides(['eyes'])), []);
+  });
+
   it('reports a minContrast that was added, changed or removed', () => {
     const withMinContrast = (minContrast) => {
       const definition = baseDefinition();

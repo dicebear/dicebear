@@ -40,6 +40,7 @@ export type DefinitionComponentBase = {
       elements: DefinitionElement[];
       weight?: number;
       tags?: string[];
+      hides?: string[];
     }
   >;
 };

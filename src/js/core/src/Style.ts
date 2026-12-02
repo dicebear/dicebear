@@ -15,6 +15,15 @@ export type { StyleDefinition } from './StyleDefinition.js';
 declare const definitionType: unique symbol;
 
 /**
+ * A component that can hide another one, with the names of its variants that
+ * do. See {@link Style.hidersOf}.
+ */
+export type Hider = {
+  readonly component: string;
+  readonly variants: ReadonlySet<string>;
+};
+
+/**
  * Lazily-decomposed wrapper around a style definition. Construction stores a
  * deep clone of the input so that later mutation of the source object cannot
  * leak into the rendered avatar. It validates nothing: the package root runs
@@ -32,6 +41,7 @@ export class Style<D = unknown> {
   #meta?: Meta;
   #canvas?: Canvas;
   #components?: ReadonlyMap<string, Component>;
+  #hiders?: ReadonlyMap<string, readonly Hider[]>;
   #colors?: ReadonlyMap<string, Color>;
   #hasAnimations?: boolean;
   #animationNames?: readonly string[];
@@ -121,6 +131,69 @@ export class Style<D = unknown> {
     this.#components = map;
 
     return this.#components;
+  }
+
+  /**
+   * Returns the components that can hide the given one, each with the names
+   * of its variants that do. A variant hides what its `hides` list names. The
+   * name of a base component reaches its aliases too, the name of an alias
+   * reaches only that alias. Aliases of a hiding component hide as well,
+   * since they share its variants. The index is built once, on first access.
+   */
+  hidersOf(name: string): readonly Hider[] {
+    this.#hiders ??= this.#buildHiders();
+
+    return this.#hiders.get(name) ?? [];
+  }
+
+  #buildHiders(): ReadonlyMap<string, readonly Hider[]> {
+    const index = new Map<string, Map<string, Set<string>>>();
+
+    for (const [hider, component] of this.components()) {
+      for (const [variantName, variant] of component.variants()) {
+        for (const target of variant.hides()) {
+          for (const reached of this.#reachedBy(target)) {
+            const byHider = index.get(reached) ?? new Map();
+            const variants = byHider.get(hider) ?? new Set();
+
+            variants.add(variantName);
+            byHider.set(hider, variants);
+            index.set(reached, byHider);
+          }
+        }
+      }
+    }
+
+    return new Map(
+      [...index].map(([name, byHider]) => [
+        name,
+        [...byHider].map(([component, variants]) => ({ component, variants })),
+      ]),
+    );
+  }
+
+  /**
+   * Returns the components a name in a `hides` list reaches: the component
+   * itself and, for a base component, its aliases. An unknown name reaches
+   * nothing.
+   */
+  #reachedBy(target: string): string[] {
+    const components = this.components();
+    const component = components.get(target);
+
+    if (!component) {
+      return [];
+    }
+
+    if (component.extendsName() !== undefined) {
+      return [target];
+    }
+
+    return [...components]
+      .filter(
+        ([name, entry]) => name === target || entry.extendsName() === target,
+      )
+      .map(([name]) => name);
   }
 
   static #isAlias(

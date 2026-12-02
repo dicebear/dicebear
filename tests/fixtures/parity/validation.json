@@ -449,6 +449,451 @@
       "valid": true
     },
     {
+      "id": "hides-component",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "beard"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "hides-alias",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "beardEcho"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          },
+          "beardEcho": {
+            "extends": "beard"
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "hides-unknown-component",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "moustache"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hides-prototype-member",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "constructor"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hides-own-component",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "hat"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hides-own-component-through-alias",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "hatTwin"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          },
+          "hatTwin": {
+            "extends": "hat"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hides-chain",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "beard"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": [],
+                "hides": [
+                  "mouth"
+                ]
+              }
+            }
+          },
+          "mouth": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "open": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hides-chain-through-alias",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": [
+                  "beardEcho"
+                ]
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": [],
+                "hides": [
+                  "mouth"
+                ]
+              }
+            }
+          },
+          "beardEcho": {
+            "extends": "beard"
+          },
+          "mouth": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "open": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hides-empty-list",
+      "definition": {
+        "canvas": {
+          "width": 10,
+          "height": 10,
+          "elements": [
+            {
+              "type": "component",
+              "name": "hat"
+            },
+            {
+              "type": "component",
+              "name": "beard"
+            }
+          ]
+        },
+        "components": {
+          "hat": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "hood": {
+                "elements": [],
+                "hides": []
+              },
+              "none": {
+                "elements": []
+              }
+            }
+          },
+          "beard": {
+            "width": 10,
+            "height": 10,
+            "variants": {
+              "full": {
+                "elements": []
+              }
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
       "id": "unknown-root-key",
       "definition": {
         "canvas": {

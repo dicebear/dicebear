@@ -13,10 +13,22 @@ import 'style/meta.dart';
 import 'utils/deep_copy.dart';
 import 'validator/style_validator.dart';
 
+/// A component that can hide another one, with the names of its variants
+/// that do. See [Style.hidersOf].
+final class Hider {
+  /// The name of the hiding component.
+  final String component;
+
+  /// The names of the hiding component's variants that hide.
+  final Set<String> variants;
+
+  const Hider(this.component, this.variants);
+}
+
 /// Validated, lazily-decomposed wrapper around a style definition.
 ///
 /// Construction runs the style validator (the JSON Schema plus the alias,
-/// component-cycle and animation keyframe-order checks) and stores a deep
+/// hides, component-cycle and animation keyframe-order checks) and stores a deep
 /// copy of the input so that later mutation of the source map cannot leak
 /// into the rendered avatar (the JS port's `structuredClone`). Build it once,
 /// then reuse it across many avatars.
@@ -25,6 +37,7 @@ class Style {
   Meta? _meta;
   Canvas? _canvas;
   Map<String, Component>? _components;
+  Map<String, List<Hider>>? _hiders;
   Map<String, ColorDefinition>? _colors;
   bool? _hasAnimations;
   List<String>? _animationNames;
@@ -32,10 +45,16 @@ class Style {
   /// Creates a style from an already-decoded style definition.
   ///
   /// Throws a [StyleValidationError] when [definition] violates the style
-  /// definition schema, contains an invalid component alias or a component
-  /// cycle, or lists animation keyframes out of order. See [Style.parse] to
+  /// definition schema, contains an invalid component alias, an invalid
+  /// `hides` list or a component cycle, or lists animation keyframes out of
+  /// order. See [Style.parse] to
   /// build one directly from a raw JSON string.
   Style(Map<String, Object?> definition) : _data = _validatedCopy(definition);
+
+  // Skips validation, the way the lite entry of the JS port trusts its input.
+  // Reached only through [unvalidatedStyle].
+  Style._unvalidated(Map<String, Object?> definition)
+      : _data = deepCopyJsonMap(definition);
 
   /// Parses and validates a style definition from its raw JSON [definition].
   ///
@@ -135,6 +154,62 @@ class Style {
     }
 
     return _components = UnmodifiableMapView(map);
+  }
+
+  /// Returns the components that can hide the one named [name], each with
+  /// the names of its variants that do. A variant hides what its `hides` list
+  /// names. The name of a base component reaches its aliases too, the name of
+  /// an alias reaches only that alias. Aliases of a hiding component hide as
+  /// well, since they share its variants. The index is built once, on first
+  /// access.
+  List<Hider> hidersOf(String name) =>
+      (_hiders ??= _buildHiders())[name] ?? const [];
+
+  Map<String, List<Hider>> _buildHiders() {
+    final index = <String, Map<String, Set<String>>>{};
+
+    for (final MapEntry(key: hider, value: component) in components.entries) {
+      for (final MapEntry(key: variantName, value: variant)
+          in component.variants().entries) {
+        for (final target in variant.hides()) {
+          for (final reached in _reachedBy(target)) {
+            index
+                .putIfAbsent(reached, () => {})
+                .putIfAbsent(hider, () => {})
+                .add(variantName);
+          }
+        }
+      }
+    }
+
+    return {
+      for (final MapEntry(key: name, value: byHider) in index.entries)
+        name: List.unmodifiable([
+          for (final MapEntry(key: component, value: variants)
+              in byHider.entries)
+            Hider(component, Set.unmodifiable(variants)),
+        ]),
+    };
+  }
+
+  /// Returns the components a name in a `hides` list reaches: the component
+  /// itself and, for a base component, its aliases. An unknown name reaches
+  /// nothing.
+  List<String> _reachedBy(String target) {
+    final component = components[target];
+
+    if (component == null) {
+      return const [];
+    }
+
+    if (component.extendsName != null) {
+      return [target];
+    }
+
+    return [
+      for (final MapEntry(key: name, value: entry) in components.entries)
+        if (name == target || entry.extendsName == target) name,
+    ];
   }
 
   /// Returns a name → [ColorDefinition] map for all defined colors, built
@@ -258,3 +333,10 @@ class Style {
   static bool _isAlias(Map<String, Object?> data) =>
       data.containsKey('extends');
 }
+
+/// Builds a [Style] without validating [definition], the way the lite entry of
+/// the JS port trusts its input. Not exported from the package: only tests use
+/// it, to reach the resolver guards that a validated definition never trips.
+/// Invalid input may render wrongly or not at all.
+Style unvalidatedStyle(Map<String, Object?> definition) =>
+    Style._unvalidated(definition);

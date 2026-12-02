@@ -62,25 +62,31 @@ void main() {
     }
   });
 
-  test('glass avatars render byte-identically on this platform', () {
-    final style = Style.parse(glassStyle);
-    final cases = jsonDecode(glassAvatars) as List;
+  // glass covers the renderer broadly, hidden the resolver's component hiding.
+  for (final (name, styleJson, avatarsJson) in [
+    ('glass', glassStyle, glassAvatars),
+    ('hidden', hiddenStyle, hiddenAvatars),
+  ]) {
+    test('$name avatars render byte-identically on this platform', () {
+      final style = Style.parse(styleJson);
+      final cases = jsonDecode(avatarsJson) as List;
 
-    for (final c in cases) {
-      final m = c as Map<String, dynamic>;
-      final options = ((m['options'] ?? <String, Object?>{}) as Map)
-          .cast<String, Object?>();
-      final avatar = Avatar(style, options);
+      for (final c in cases) {
+        final m = c as Map<String, dynamic>;
+        final options = ((m['options'] ?? <String, Object?>{}) as Map)
+            .cast<String, Object?>();
+        final avatar = Avatar(style, options);
 
-      expect(avatar.svg, m['svg'], reason: 'svg of ${m['id']}');
-      expect(jsonEncode(avatar.toJson()['options']),
-          jsonEncode(m['resolvedOptions']),
-          reason: 'resolvedOptions of ${m['id']}');
+        expect(avatar.svg, m['svg'], reason: 'svg of ${m['id']}');
+        expect(jsonEncode(avatar.toJson()['options']),
+            jsonEncode(m['resolvedOptions']),
+            reason: 'resolvedOptions of ${m['id']}');
 
-      if (m.containsKey('dataUri')) {
-        expect(avatar.toDataUri(), m['dataUri'],
-            reason: 'dataUri of ${m['id']}');
+        if (m.containsKey('dataUri')) {
+          expect(avatar.toDataUri(), m['dataUri'],
+              reason: 'dataUri of ${m['id']}');
+        }
       }
-    }
-  });
+    });
+  }
 }

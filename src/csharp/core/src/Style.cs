@@ -21,6 +21,7 @@ namespace DiceBear
         private Meta? _meta;
         private Canvas? _canvas;
         private OrderedMap<Component>? _components;
+        private OrderedMap<IReadOnlyList<Hider>>? _hiders;
         private OrderedMap<StyleColor>? _colors;
         private bool? _hasAnimations;
         private IReadOnlyList<string>? _animationNames;
@@ -30,15 +31,33 @@ namespace DiceBear
         /// </summary>
         /// <exception cref="StyleValidationException">
         /// The definition violates the style definition schema, an
-        /// <c>extends</c> alias points at something that cannot be aliased, or
-        /// the definition nests deeper than this port reads.
+        /// <c>extends</c> alias points at something that cannot be aliased, a
+        /// <c>hides</c> list names an unknown component, the hiding component
+        /// itself or a chain of hiding components, or the definition nests
+        /// deeper than this port reads.
         /// </exception>
         public Style(JsonNode? definition)
+            : this(definition, validate: true)
         {
-            StyleValidator.Validate(definition);
+        }
+
+        private Style(JsonNode? definition, bool validate)
+        {
+            if (validate)
+            {
+                StyleValidator.Validate(definition);
+            }
 
             _data = JsonSnapshot.Of(definition);
         }
+
+        /// <summary>
+        /// Wraps a style definition without validating it, the way the lite
+        /// entry of the JavaScript port trusts its input. Only tests use it,
+        /// to reach the resolver guards that a validated definition never
+        /// trips. Invalid input may render wrongly or not at all.
+        /// </summary>
+        internal static Style Unvalidated(JsonNode? definition) => new Style(definition, validate: false);
 
         /// <summary>
         /// Parses and validates a style definition from its JSON text.
@@ -154,6 +173,106 @@ namespace DiceBear
             }
 
             return _components = map;
+        }
+
+        /// <summary>
+        /// Returns the components that can hide the given one, each with the
+        /// names of its variants that do.
+        /// </summary>
+        /// <remarks>
+        /// A variant hides what its <c>hides</c> list names. The name of a
+        /// base component reaches its aliases too, the name of an alias
+        /// reaches only that alias. Aliases of a hiding component hide as
+        /// well, since they share its variants. The index is built once, on
+        /// first access.
+        /// </remarks>
+        internal IReadOnlyList<Hider> HidersOf(string name)
+        {
+            _hiders ??= BuildHiders();
+
+            return _hiders.TryGetValue(name, out var hiders) ? hiders : Array.Empty<Hider>();
+        }
+
+        private OrderedMap<IReadOnlyList<Hider>> BuildHiders()
+        {
+            var index = new OrderedMap<OrderedMap<List<string>>>();
+
+            foreach (var hider in Components())
+            {
+                foreach (var variant in hider.Value.Variants())
+                {
+                    foreach (var target in variant.Value.Hides())
+                    {
+                        foreach (var reached in ReachedBy(target))
+                        {
+                            if (!index.TryGetValue(reached, out var byHider))
+                            {
+                                byHider = new OrderedMap<List<string>>();
+                                index.Set(reached, byHider);
+                            }
+
+                            if (!byHider.TryGetValue(hider.Key, out var variants))
+                            {
+                                variants = new List<string>();
+                                byHider.Set(hider.Key, variants);
+                            }
+
+                            if (!variants.Contains(variant.Key))
+                            {
+                                variants.Add(variant.Key);
+                            }
+                        }
+                    }
+                }
+            }
+
+            var result = new OrderedMap<IReadOnlyList<Hider>>();
+
+            foreach (var entry in index)
+            {
+                var hiders = new List<Hider>(entry.Value.Count);
+
+                foreach (var byHider in entry.Value)
+                {
+                    hiders.Add(new Hider(byHider.Key, byHider.Value));
+                }
+
+                result.Set(entry.Key, hiders);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the components a name in a <c>hides</c> list reaches: the
+        /// component itself and, for a base component, its aliases. An unknown
+        /// name reaches nothing.
+        /// </summary>
+        private IReadOnlyList<string> ReachedBy(string target)
+        {
+            var components = Components();
+
+            if (!components.TryGetValue(target, out var component))
+            {
+                return Array.Empty<string>();
+            }
+
+            if (component.ExtendsName() is not null)
+            {
+                return new[] { target };
+            }
+
+            var reached = new List<string>();
+
+            foreach (var entry in components)
+            {
+                if (entry.Key == target || entry.Value.ExtendsName() == target)
+                {
+                    reached.Add(entry.Key);
+                }
+            }
+
+            return reached;
         }
 
         /// <summary>

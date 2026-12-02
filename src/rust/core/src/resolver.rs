@@ -5,7 +5,8 @@
 //! a snapshot (`resolved`), which `Avatar::to_json` returns. The raw seed is
 //! deliberately excluded. The PRNG is key-based and order-independent, so the
 //! snapshot doubles as the only mutable state besides the `color_resolving`
-//! stack that detects circular color references.
+//! stack that detects circular color references and the `hide_resolving`
+//! stack that ends a hiding cycle.
 
 use std::cell::{OnceCell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -35,6 +36,7 @@ pub struct Resolver<'a> {
     options: &'a Options,
     prng: Prng,
     color_resolving: RefCell<Vec<String>>,
+    hide_resolving: RefCell<Vec<String>>,
     result: RefCell<serde_json::Map<String, Value>>,
     tags: OnceCell<TagFilter<'a>>,
 }
@@ -48,6 +50,7 @@ impl<'a> Resolver<'a> {
             options,
             prng,
             color_resolving: RefCell::new(Vec::new()),
+            hide_resolving: RefCell::new(Vec::new()),
             result: RefCell::new(serde_json::Map::new()),
             tags: OnceCell::new(),
         }
@@ -208,20 +211,26 @@ impl<'a> Resolver<'a> {
     }
 
     /// Selects a variant for the given component, or `None` when the component
-    /// is unknown or rolled invisible.
+    /// is unknown, hidden by another component's variant, or rolled invisible.
+    /// The pick is read back from the snapshot once made, as in the other
+    /// ports, so a hiding check that resolves another component first cannot
+    /// make the two calls disagree.
     pub fn variant(&self, name: &str) -> Option<String> {
+        let key = format!("{name}Variant");
+
+        if let Some(cached) = self.result.borrow().get(&key) {
+            return cached.as_str().map(str::to_string);
+        }
+
         let value = self.resolve_variant(name);
-        self.record(
-            &format!("{name}Variant"),
-            value.clone().map_or(Value::Null, Value::from),
-        );
+        self.record(&key, value.clone().map_or(Value::Null, Value::from));
         value
     }
 
     fn resolve_variant(&self, name: &str) -> Option<String> {
         let component = self.style.components().get(name)?;
 
-        if !self.is_visible(name, component) {
+        if self.is_hidden(name) || !self.is_visible(name, component) {
             return None;
         }
 
@@ -487,6 +496,32 @@ impl<'a> Resolver<'a> {
         self.options
             .component_probability(component.source_name())
             .unwrap_or(component.probability())
+    }
+
+    /// Whether a variant picked for another component hides this one. It wins
+    /// over the `${name}Probability` and `${name}Variant` options. The PRNG
+    /// draws by key, so resolving the hiding component early changes none of
+    /// its picks, and a hidden component draws nothing.
+    ///
+    /// The validator rules out chains, so for a valid style this looks one
+    /// step ahead. Should a cycle slip through anyway, a component met again
+    /// on the way counts as not hidden, so the cycle ends instead of
+    /// recursing.
+    fn is_hidden(&self, name: &str) -> bool {
+        if self.hide_resolving.borrow().iter().any(|n| n == name) {
+            return false;
+        }
+
+        self.hide_resolving.borrow_mut().push(name.to_string());
+
+        let hidden = self.style.hiders_of(name).iter().any(|hider| {
+            self.variant(hider.component())
+                .is_some_and(|variant| hider.variants().contains(&variant))
+        });
+
+        self.hide_resolving.borrow_mut().pop();
+
+        hidden
     }
 
     fn is_visible(&self, name: &str, component: &Component) -> bool {
@@ -1104,5 +1139,235 @@ mod tests {
             Resolver::new(&style, &again).animation_delay_for(Some("blink")),
             blink
         );
+    }
+
+    mod hiding {
+        use serde_json::{json, Map, Value};
+
+        use super::super::Resolver;
+        use crate::options::Options;
+        use crate::style::Style;
+
+        fn rect() -> Value {
+            json!({ "type": "element", "name": "rect", "attributes": { "width": "10", "height": "10" } })
+        }
+
+        fn component(variants: Value) -> Value {
+            json!({ "width": 10, "height": 10, "variants": variants })
+        }
+
+        /// A hat whose `hood` hides `hides`, a beard, and `more` components.
+        fn definition(hides: &[&str], more: Value) -> Value {
+            let mut components = Map::new();
+
+            components.insert(
+                "hat".into(),
+                component(json!({
+                    "hood": { "elements": [rect()], "hides": hides },
+                    "none": { "elements": [rect()] },
+                })),
+            );
+            components.insert(
+                "beard".into(),
+                component(json!({
+                    "full": { "elements": [rect()] },
+                    "short": { "elements": [rect()] },
+                })),
+            );
+
+            if let Value::Object(more) = more {
+                components.extend(more);
+            }
+
+            json!({
+                "canvas": { "width": 10, "height": 10, "elements": [] },
+                "components": components,
+            })
+        }
+
+        fn hiding() -> Style {
+            Style::from_value(definition(&["beard"], json!({}))).unwrap()
+        }
+
+        /// The same style without `hides`.
+        fn plain() -> Style {
+            let mut definition = definition(&["beard"], json!({}));
+
+            definition["components"]["hat"]["variants"]["hood"]
+                .as_object_mut()
+                .unwrap()
+                .remove("hides");
+
+            Style::from_value(definition).unwrap()
+        }
+
+        fn seeds() -> impl Iterator<Item = String> {
+            (0..40).map(|i| format!("hide-{i}"))
+        }
+
+        fn variant(style: &Style, options: Value, name: &str) -> Option<String> {
+            let options = Options::new(options);
+
+            Resolver::new(style, &options).variant(name)
+        }
+
+        #[test]
+        fn hides_a_component_while_the_hiding_variant_is_picked() {
+            let style = hiding();
+            let mut picks = Vec::new();
+
+            for seed in seeds() {
+                let options = Options::new(json!({ "seed": seed }));
+                let resolver = Resolver::new(&style, &options);
+                let hat = resolver.variant("hat");
+
+                assert_eq!(
+                    resolver.variant("beard").is_none(),
+                    hat.as_deref() == Some("hood"),
+                    "{seed}"
+                );
+                picks.push(hat.unwrap());
+            }
+
+            picks.sort();
+            picks.dedup();
+            assert_eq!(picks, ["hood", "none"]);
+        }
+
+        #[test]
+        fn changes_no_other_pick() {
+            let (hiding, plain) = (hiding(), plain());
+
+            for seed in seeds() {
+                let options = json!({ "seed": seed });
+                let hat = variant(&hiding, options.clone(), "hat");
+
+                assert_eq!(hat, variant(&plain, options.clone(), "hat"), "{seed}");
+
+                if hat.as_deref() != Some("hood") {
+                    assert_eq!(
+                        variant(&hiding, options.clone(), "beard"),
+                        variant(&plain, options, "beard"),
+                        "{seed}"
+                    );
+                }
+            }
+        }
+
+        #[test]
+        fn does_not_depend_on_which_component_is_resolved_first() {
+            let style = hiding();
+
+            for seed in seeds() {
+                let options = Options::new(json!({ "seed": seed }));
+                let first = Resolver::new(&style, &options);
+                let second = Resolver::new(&style, &options);
+                let beard = first.variant("beard");
+
+                second.variant("hat");
+                assert_eq!(second.variant("beard"), beard, "{seed}");
+            }
+        }
+
+        #[test]
+        fn wins_over_the_probability_and_variant_options() {
+            let options = json!({
+                "seed": "hide-options",
+                "hatVariant": "hood",
+                "beardProbability": 100,
+                "beardVariant": "full",
+            });
+
+            assert_eq!(variant(&hiding(), options, "beard"), None);
+        }
+
+        #[test]
+        fn hides_nothing_while_the_hiding_component_is_invisible() {
+            let style = hiding();
+            let options = Options::new(json!({
+                "seed": "hide-invisible",
+                "hatVariant": "hood",
+                "hatProbability": 0,
+            }));
+            let resolver = Resolver::new(&style, &options);
+
+            assert_eq!(resolver.variant("hat"), None);
+            assert!(resolver.variant("beard").is_some());
+        }
+
+        #[test]
+        fn hides_the_aliases_of_a_base_component() {
+            let style = Style::from_value(definition(
+                &["beard"],
+                json!({ "beardEcho": { "extends": "beard" } }),
+            ))
+            .unwrap();
+            let options = Options::new(json!({ "seed": "hide-alias", "hatVariant": "hood" }));
+            let resolver = Resolver::new(&style, &options);
+
+            assert_eq!(resolver.variant("beard"), None);
+            assert_eq!(resolver.variant("beardEcho"), None);
+        }
+
+        #[test]
+        fn hides_only_the_alias_an_alias_name_names() {
+            let style = Style::from_value(definition(
+                &["beardEcho"],
+                json!({ "beardEcho": { "extends": "beard" } }),
+            ))
+            .unwrap();
+            let options = Options::new(json!({ "seed": "hide-alias", "hatVariant": "hood" }));
+            let resolver = Resolver::new(&style, &options);
+
+            assert!(resolver.variant("beard").is_some());
+            assert_eq!(resolver.variant("beardEcho"), None);
+        }
+
+        #[test]
+        fn hides_through_an_alias_of_the_hiding_component() {
+            let style = Style::from_value(definition(
+                &["beard"],
+                json!({ "hatTwin": { "extends": "hat" } }),
+            ))
+            .unwrap();
+
+            for seed in seeds() {
+                let options = Options::new(json!({ "seed": seed }));
+                let resolver = Resolver::new(&style, &options);
+                let hidden = resolver.variant("hat").as_deref() == Some("hood")
+                    || resolver.variant("hatTwin").as_deref() == Some("hood");
+
+                assert_eq!(resolver.variant("beard").is_none(), hidden, "{seed}");
+            }
+        }
+
+        #[test]
+        fn leaves_the_hidden_component_out_of_the_resolved_snapshot() {
+            let style = hiding();
+            let options = Options::new(json!({ "seed": "hide-snapshot", "hatVariant": "hood" }));
+            let resolver = Resolver::new(&style, &options);
+
+            resolver.variant("beard");
+            assert!(resolver.resolved().get("beardVariant").is_none());
+            assert_eq!(resolver.resolved()["hatVariant"], json!("hood"));
+        }
+
+        #[test]
+        fn ends_a_cycle_that_skipped_validation() {
+            // The validator rejects this cycle, so build the style without it.
+            let style = Style::from_value_unchecked(json!({
+                "canvas": { "width": 10, "height": 10, "elements": [] },
+                "components": {
+                    "a": component(json!({ "on": { "elements": [rect()], "hides": ["b"] } })),
+                    "b": component(json!({ "on": { "elements": [rect()], "hides": ["a"] } })),
+                },
+            }))
+            .unwrap();
+            let options = Options::new(json!({ "seed": "hide-cycle" }));
+            let resolver = Resolver::new(&style, &options);
+            let picks = [resolver.variant("a"), resolver.variant("b")];
+
+            assert_eq!(picks.iter().filter(|pick| pick.is_some()).count(), 1);
+        }
     }
 }

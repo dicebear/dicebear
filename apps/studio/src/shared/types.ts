@@ -26,6 +26,8 @@ export type ComponentGroupSettings = {
   defaults: Record<string, boolean>;
   weights: Record<string, number>;
   tags: Record<string, string[]>;
+  /** Per variant, the component groups it hides while it is picked. A variant without an entry hides nothing. */
+  hides: Record<string, string[]>;
   probability: number | null;
   rotation: RangeValue;
   scale: RangeValue;

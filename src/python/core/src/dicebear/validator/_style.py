@@ -24,6 +24,7 @@ class StyleValidator:
         StyleSchemaValidator.validate(data)
 
         StyleValidator._validate_aliases(data)
+        StyleValidator._validate_hides(data)
         StyleValidator._validate_component_cycles(data)
         StyleValidator._validate_animations(data)
 
@@ -64,6 +65,95 @@ class StyleValidator:
                         "message": (
                             f'references alias "{target}" — '
                             "alias chains are not allowed"
+                        ),
+                    }
+                )
+
+        if len(errors) > 0:
+            raise StyleValidationError(errors)
+
+    @staticmethod
+    def _validate_hides(data: dict[str, Any]) -> None:
+        """Check what the schema cannot express about ``hides``.
+
+        Every name is a component of the style, no component hides itself, and
+        no component both hides and is hidden. The last rule rules out chains,
+        so whether a component is drawn never depends on more than one other
+        pick. The name of a base component reaches its aliases, the name of an
+        alias only itself, and aliases of a hiding component hide too. Runs
+        after :meth:`_validate_aliases`, so every alias points at a base
+        component here.
+        """
+        components: dict[str, Any] | None = data.get("components")
+
+        if components is None:
+            return
+
+        def reach(name: str) -> list[str]:
+            if _is_alias(components[name]):
+                return [name]
+
+            return [
+                name,
+                *(
+                    alias
+                    for alias, entry in components.items()
+                    if _is_alias(entry) and entry["extends"] == name
+                ),
+            ]
+
+        uses: list[tuple[str, str, str]] = []
+        errors: list[ErrorDetail] = []
+
+        for hider, component in components.items():
+            if _is_alias(component):
+                continue
+
+            for variant_name, variant in component["variants"].items():
+                for index, target in enumerate(variant.get("hides", [])):
+                    path = f"/components/{hider}/variants/{variant_name}/hides/{index}"
+
+                    if target not in components:
+                        errors.append(
+                            {
+                                "instancePath": path,
+                                "message": f'references unknown component "{target}"',
+                            }
+                        )
+                    else:
+                        uses.append((path, hider, target))
+
+        hiding = {name for _, hider, _ in uses for name in reach(hider)}
+        hidden = {name for _, _, target in uses for name in reach(target)}
+
+        for path, hider, target in uses:
+            own = reach(hider)
+            reached = reach(target)
+
+            if any(name in own for name in reached):
+                errors.append(
+                    {
+                        "instancePath": path,
+                        "message": f'hides "{target}", a component of its own',
+                    }
+                )
+            elif any(name in hiding for name in reached):
+                errors.append(
+                    {
+                        "instancePath": path,
+                        "message": (
+                            f'hides "{target}", which hides components itself — '
+                            "chains are not allowed"
+                        ),
+                    }
+                )
+            elif any(name in hidden for name in own):
+                errors.append(
+                    {
+                        "instancePath": path,
+                        "message": (
+                            f'belongs to "{hider}", which is hidden itself — '
+                            "chains are not allowed"
                         ),
                     }
                 )

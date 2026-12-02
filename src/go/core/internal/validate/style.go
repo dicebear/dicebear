@@ -3,6 +3,7 @@ package validate
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 
 	"github.com/dicebear/dicebear-go/v11/internal/errs"
 )
@@ -10,7 +11,7 @@ import (
 const styleSubject = "style definition"
 
 // Style validates a style definition: the depth check, definition.json, then
-// the cross-key checks the schema cannot express, in the order aliases,
+// the cross-key checks the schema cannot express, in the order aliases, hides,
 // component cycles, animations. The checks read the same generic value the
 // schema validated, so the definition is decoded once.
 func Style(instanceJSON []byte) error {
@@ -27,6 +28,10 @@ func Style(instanceJSON []byte) error {
 	bases, aliases := splitComponents(root)
 
 	if err := checkAliases(bases, aliases); err != nil {
+		return err
+	}
+
+	if err := checkHides(bases, aliases); err != nil {
 		return err
 	}
 
@@ -81,6 +86,105 @@ func checkAliases(bases map[string]map[string]any, aliases map[string]string) er
 			"/components/%s/extends references unknown component \"%s\"",
 			name, target,
 		))
+	}
+
+	if len(details) > 0 {
+		return &errs.ValidationError{Subject: styleSubject, Details: details}
+	}
+	return nil
+}
+
+// checkHides verifies what the schema cannot express about hides: every name
+// is a component of the style, no component hides itself, and no component
+// both hides and is hidden. The last rule rules out chains, so whether a
+// component is drawn never depends on more than one other pick. The name of a
+// base component reaches its aliases, the name of an alias only itself, and
+// aliases of a hiding component hide too. Runs after checkAliases, so every
+// alias points at a base component here. Components and variants are walked
+// in sorted name order (deterministic error order), unknown names reported
+// first, like the JS port.
+func checkHides(bases map[string]map[string]any, aliases map[string]string) error {
+	type use struct {
+		path, hider, target string
+	}
+
+	// reach returns the components a name reaches: an alias only itself, a
+	// base component itself and its aliases.
+	reach := func(name string) []string {
+		if _, isAlias := aliases[name]; isAlias {
+			return []string{name}
+		}
+
+		reached := []string{name}
+		for _, alias := range sortedKeys(aliases) {
+			if aliases[alias] == name {
+				reached = append(reached, alias)
+			}
+		}
+		return reached
+	}
+
+	var uses []use
+	var details []string
+
+	for _, hider := range sortedKeys(bases) {
+		variants, _ := bases[hider]["variants"].(map[string]any)
+
+		for _, variantName := range sortedKeys(variants) {
+			variant, _ := variants[variantName].(map[string]any)
+			hides, _ := variant["hides"].([]any)
+
+			for i, raw := range hides {
+				target, _ := raw.(string)
+				path := fmt.Sprintf("/components/%s/variants/%s/hides/%d", hider, variantName, i)
+
+				_, isBase := bases[target]
+				_, isAlias := aliases[target]
+				if !isBase && !isAlias {
+					details = append(details, fmt.Sprintf(
+						"%s references unknown component \"%s\"",
+						path, target,
+					))
+					continue
+				}
+
+				uses = append(uses, use{path, hider, target})
+			}
+		}
+	}
+
+	hiding := map[string]bool{}
+	hidden := map[string]bool{}
+	for _, u := range uses {
+		for _, name := range reach(u.hider) {
+			hiding[name] = true
+		}
+		for _, name := range reach(u.target) {
+			hidden[name] = true
+		}
+	}
+
+	for _, u := range uses {
+		own := reach(u.hider)
+		reached := reach(u.target)
+
+		switch {
+		case slices.ContainsFunc(reached, func(name string) bool { return slices.Contains(own, name) }):
+			details = append(details, fmt.Sprintf(
+				"%s hides \"%s\", a component of its own",
+				u.path, u.target,
+			))
+		case slices.ContainsFunc(reached, func(name string) bool { return hiding[name] }):
+			details = append(details, fmt.Sprintf(
+				"%s hides \"%s\", which hides components itself — chains are not allowed",
+				u.path, u.target,
+			))
+		case slices.ContainsFunc(own, func(name string) bool { return hidden[name] }):
+			details = append(details, fmt.Sprintf(
+				"%s belongs to \"%s\", which is hidden itself — chains are not allowed",
+				u.path, u.hider,
+			))
+		}
 	}
 
 	if len(details) > 0 {

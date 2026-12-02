@@ -30,6 +30,7 @@ class Resolver:
         self._options = options
         self._prng = Prng(self.seed())
         self._color_resolving: list[str] = []
+        self._hide_resolving: list[str] = []
         self._result: dict[str, Any] = {}
         self._tag_filter_cache: (
             tuple[
@@ -172,7 +173,11 @@ class Resolver:
     def _resolve_variant(self, name: str) -> str | None:
         component = self._style.components().get(name)
 
-        if component is None or not self._is_visible(name, component):
+        if (
+            component is None
+            or self._is_hidden(name)
+            or not self._is_visible(name, component)
+        ):
             return None
 
         return self._prng.weighted_pick(
@@ -379,6 +384,34 @@ class Resolver:
         raw = self._options.component_probability(component.source_name())
 
         return raw if raw is not None else component.probability()
+
+    def _is_hidden(self, name: str) -> bool:
+        """Return whether a variant picked for another component hides this one.
+
+        It wins over the ``{name}Probability`` and ``{name}Variant`` options.
+        The PRNG draws by key, so resolving the hiding component early changes
+        none of its picks, and a hidden component draws nothing.
+
+        The validator rules out chains, so for a valid style this looks one
+        step ahead. A component met again on the way counts as not hidden, so
+        a cycle in a definition that skipped validation ends instead of
+        recursing.
+        """
+        if name in self._hide_resolving:
+            return False
+
+        self._hide_resolving.append(name)
+
+        try:
+            for hider in self._style.hiders_of(name):
+                variant = self.variant(hider.component)
+
+                if variant is not None and variant in hider.variants:
+                    return True
+
+            return False
+        finally:
+            self._hide_resolving.pop()
 
     def _is_visible(self, name: str, component: Component) -> bool:
         return self._prng.bool(f"{name}Probability", self._probability(component))

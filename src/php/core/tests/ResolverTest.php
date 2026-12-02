@@ -546,6 +546,183 @@ class ResolverTest extends TestCase
         $this->assertNotNull($resolver->variant('eyes'));
     }
 
+    // component hiding
+
+    private const HIDING_RECT = ['type' => 'element', 'name' => 'rect', 'attributes' => ['width' => '10', 'height' => '10']];
+
+    /**
+     * @param array<string, mixed> $variants
+     */
+    private static function hidingComponent(array $variants): array
+    {
+        return ['width' => 10, 'height' => 10, 'variants' => $variants];
+    }
+
+    /**
+     * @param list<string>|null $hides `null` builds the hat without `hides`
+     * @param array<string, mixed> $more
+     */
+    private static function hidingDefinition(?array $hides = ['beard'], array $more = []): array
+    {
+        $hood = ['elements' => [self::HIDING_RECT]];
+
+        if ($hides !== null) {
+            $hood['hides'] = $hides;
+        }
+
+        return [
+            'canvas' => ['width' => 10, 'height' => 10, 'elements' => []],
+            'components' => [
+                'hat' => self::hidingComponent(['hood' => $hood, 'none' => ['elements' => [self::HIDING_RECT]]]),
+                'beard' => self::hidingComponent([
+                    'full' => ['elements' => [self::HIDING_RECT]],
+                    'short' => ['elements' => [self::HIDING_RECT]],
+                ]),
+                ...$more,
+            ],
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function hidingSeeds(): array
+    {
+        return array_map(static fn(int $i) => "hide-{$i}", range(0, 39));
+    }
+
+    public function testHidingHidesAComponentWhileTheHidingVariantIsPicked(): void
+    {
+        $style = new Style(self::hidingDefinition());
+        $picks = [];
+
+        foreach (self::hidingSeeds() as $seed) {
+            $resolver = self::makeResolver($style, ['seed' => $seed]);
+            $hat = $resolver->variant('hat');
+
+            $picks[$hat] = true;
+            $this->assertSame($hat === 'hood', $resolver->variant('beard') === null, $seed);
+        }
+
+        ksort($picks);
+        $this->assertSame(['hood', 'none'], array_keys($picks));
+    }
+
+    public function testHidingChangesNoOtherPick(): void
+    {
+        $hiding = new Style(self::hidingDefinition());
+        $plain = new Style(self::hidingDefinition(null));
+
+        foreach (self::hidingSeeds() as $seed) {
+            $a = self::makeResolver($hiding, ['seed' => $seed]);
+            $b = self::makeResolver($plain, ['seed' => $seed]);
+
+            $this->assertSame($b->variant('hat'), $a->variant('hat'), $seed);
+
+            if ($a->variant('hat') !== 'hood') {
+                $this->assertSame($b->variant('beard'), $a->variant('beard'), $seed);
+            }
+        }
+    }
+
+    public function testHidingDoesNotDependOnWhichComponentIsResolvedFirst(): void
+    {
+        $style = new Style(self::hidingDefinition());
+
+        foreach (self::hidingSeeds() as $seed) {
+            $first = self::makeResolver($style, ['seed' => $seed]);
+            $second = self::makeResolver($style, ['seed' => $seed]);
+            $beard = $first->variant('beard');
+
+            $second->variant('hat');
+            $this->assertSame($beard, $second->variant('beard'), $seed);
+        }
+    }
+
+    public function testHidingWinsOverTheProbabilityAndVariantOptions(): void
+    {
+        $resolver = self::makeResolver(new Style(self::hidingDefinition()), [
+            'seed' => 'hide-options',
+            'hatVariant' => 'hood',
+            'beardProbability' => 100,
+            'beardVariant' => 'full',
+        ]);
+
+        $this->assertNull($resolver->variant('beard'));
+    }
+
+    public function testHidingHidesNothingWhileTheHidingComponentIsInvisible(): void
+    {
+        $resolver = self::makeResolver(new Style(self::hidingDefinition()), [
+            'seed' => 'hide-invisible',
+            'hatVariant' => 'hood',
+            'hatProbability' => 0,
+        ]);
+
+        $this->assertNull($resolver->variant('hat'));
+        $this->assertNotNull($resolver->variant('beard'));
+    }
+
+    public function testHidingHidesTheAliasesOfABaseComponent(): void
+    {
+        $style = new Style(self::hidingDefinition(['beard'], ['beardEcho' => ['extends' => 'beard']]));
+        $resolver = self::makeResolver($style, ['seed' => 'hide-alias', 'hatVariant' => 'hood']);
+
+        $this->assertNull($resolver->variant('beard'));
+        $this->assertNull($resolver->variant('beardEcho'));
+    }
+
+    public function testHidingHidesOnlyTheAliasAnAliasNameNames(): void
+    {
+        $style = new Style(self::hidingDefinition(['beardEcho'], ['beardEcho' => ['extends' => 'beard']]));
+        $resolver = self::makeResolver($style, ['seed' => 'hide-alias', 'hatVariant' => 'hood']);
+
+        $this->assertNotNull($resolver->variant('beard'));
+        $this->assertNull($resolver->variant('beardEcho'));
+    }
+
+    public function testHidingHidesThroughAnAliasOfTheHidingComponent(): void
+    {
+        $style = new Style(self::hidingDefinition(['beard'], ['hatTwin' => ['extends' => 'hat']]));
+
+        foreach (self::hidingSeeds() as $seed) {
+            $resolver = self::makeResolver($style, ['seed' => $seed]);
+            $hidden = $resolver->variant('hat') === 'hood' || $resolver->variant('hatTwin') === 'hood';
+
+            $this->assertSame($hidden, $resolver->variant('beard') === null, $seed);
+        }
+    }
+
+    public function testHidingLeavesTheHiddenComponentOutOfTheResolvedSnapshot(): void
+    {
+        $resolver = self::makeResolver(new Style(self::hidingDefinition()), [
+            'seed' => 'hide-snapshot',
+            'hatVariant' => 'hood',
+        ]);
+
+        $resolver->variant('beard');
+        $this->assertArrayNotHasKey('beardVariant', $resolver->resolved());
+    }
+
+    public function testHidingEndsACycleThatSkippedValidation(): void
+    {
+        // The validator rejects this cycle, so build the style without it, as
+        // a definition that skipped validation would arrive.
+        $style = (new \ReflectionClass(Style::class))->newInstanceWithoutConstructor();
+        (new \ReflectionProperty(Style::class, 'data'))->setValue($style, [
+            'canvas' => ['width' => 10, 'height' => 10, 'elements' => []],
+            'components' => [
+                'a' => self::hidingComponent(['on' => ['elements' => [self::HIDING_RECT], 'hides' => ['b']]]),
+                'b' => self::hidingComponent(['on' => ['elements' => [self::HIDING_RECT], 'hides' => ['a']]]),
+            ],
+        ]);
+
+        $resolver = self::makeResolver($style, ['seed' => 'hide-cycle']);
+        $picks = [$resolver->variant('a'), $resolver->variant('b')];
+
+        $this->assertCount(1, array_filter($picks, static fn($pick) => $pick !== null));
+    }
+
     // variant constraints
 
     public function testOnlyPicksFromStyleDefinedVariants(): void

@@ -39,6 +39,15 @@ export class ComponentVariant {
   }
 
   /**
+   * Returns the names of the components this variant hides while it is the
+   * picked variant of its component, whether that component is drawn or not,
+   * or an empty list when it hides none.
+   */
+  hides(): readonly string[] {
+    return this.#data.hides ?? [];
+  }
+
+  /**
    * Tests this variant against a single tag-filter token's grammar. With no
    * `value`, it matches a whole category: the bare `category` tag or any
    * `category:value` tag. With a `value`, it matches only the exact

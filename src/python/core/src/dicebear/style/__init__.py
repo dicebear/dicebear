@@ -7,7 +7,7 @@ definition; the sub-views (:class:`Canvas`, :class:`Component`, :class:`Meta`,
 
 from __future__ import annotations
 
-from ._style import Style
+from ._style import Hider, Style
 from .canvas import Canvas
 from .color import Color
 from .component import Component
@@ -26,6 +26,7 @@ __all__ = [
     "ComponentTranslate",
     "ComponentVariant",
     "Element",
+    "Hider",
     "Meta",
     "MetaCreator",
     "MetaLicense",

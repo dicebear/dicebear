@@ -273,3 +273,167 @@ fn a_trailing_newline_fails_an_anchored_pattern() {
     assert!(Avatar::new(&style, json!({ "backgroundColor": ["#ff0000\n"] })).is_err());
     assert!(Avatar::new(&style, json!({ "fontFamily": ["Foo Bar, Baz"] })).is_ok());
 }
+
+fn hiding_rect() -> Value {
+    json!({ "type": "element", "name": "rect", "attributes": { "width": "10", "height": "10" } })
+}
+
+fn hiding_component(variants: Value) -> Value {
+    json!({ "width": 10, "height": 10, "variants": variants })
+}
+
+/// A hat whose `hood` variant hides the given components.
+fn hiding_hat(hides: &[&str]) -> Value {
+    hiding_component(json!({
+        "hood": { "elements": [hiding_rect()], "hides": hides },
+        "none": { "elements": [hiding_rect()] },
+    }))
+}
+
+fn hiding_beard() -> Value {
+    hiding_component(json!({ "full": { "elements": [hiding_rect()] } }))
+}
+
+/// Asserts that a style with the given components, each placed in the canvas,
+/// is rejected with `message` at `path`.
+fn rejects_hiding(components: Value, path: &str, message: &str) {
+    let elements: Vec<Value> = components
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(|name| json!({ "type": "component", "name": name }))
+        .collect();
+    let result = Style::from_value(json!({
+        "canvas": { "width": 10, "height": 10, "elements": elements },
+        "components": components,
+    }));
+    let expected = format!("{path} {message}");
+
+    match result {
+        Ok(_) => panic!("expected {expected:?}"),
+        Err(Error::Validation(details)) => assert!(
+            details.split("; ").any(|detail| detail == expected),
+            "expected {expected:?} in {details:?}"
+        ),
+        Err(other) => panic!("expected a validation error, got {other}"),
+    }
+}
+
+#[test]
+fn hiding_rejects_an_unknown_component() {
+    rejects_hiding(
+        json!({ "hat": hiding_hat(&["moustache"]), "beard": hiding_beard() }),
+        "/components/hat/variants/hood/hides/0",
+        "references unknown component \"moustache\"",
+    );
+}
+
+#[test]
+fn hiding_rejects_a_name_only_other_languages_inherit() {
+    rejects_hiding(
+        json!({ "hat": hiding_hat(&["constructor"]), "beard": hiding_beard() }),
+        "/components/hat/variants/hood/hides/0",
+        "references unknown component \"constructor\"",
+    );
+}
+
+#[test]
+fn hiding_rejects_hiding_its_own_component() {
+    rejects_hiding(
+        json!({ "hat": hiding_hat(&["hat"]), "beard": hiding_beard() }),
+        "/components/hat/variants/hood/hides/0",
+        "hides \"hat\", a component of its own",
+    );
+}
+
+#[test]
+fn hiding_rejects_hiding_its_own_component_through_an_alias() {
+    rejects_hiding(
+        json!({
+            "hat": hiding_hat(&["hatTwin"]),
+            "hatTwin": { "extends": "hat" },
+            "beard": hiding_beard(),
+        }),
+        "/components/hat/variants/hood/hides/0",
+        "hides \"hatTwin\", a component of its own",
+    );
+}
+
+#[test]
+fn hiding_rejects_a_chain_at_both_ends() {
+    let components = json!({
+        "hat": hiding_hat(&["beard"]),
+        "beard": hiding_component(json!({ "full": { "elements": [hiding_rect()], "hides": ["mouth"] } })),
+        "mouth": hiding_component(json!({ "open": { "elements": [hiding_rect()] } })),
+    });
+
+    rejects_hiding(
+        components.clone(),
+        "/components/hat/variants/hood/hides/0",
+        "hides \"beard\", which hides components itself — chains are not allowed",
+    );
+    rejects_hiding(
+        components,
+        "/components/beard/variants/full/hides/0",
+        "belongs to \"beard\", which is hidden itself — chains are not allowed",
+    );
+}
+
+#[test]
+fn hiding_rejects_a_chain_through_an_alias() {
+    rejects_hiding(
+        json!({
+            "hat": hiding_hat(&["beardEcho"]),
+            "beard": hiding_component(json!({ "full": { "elements": [hiding_rect()], "hides": ["mouth"] } })),
+            "beardEcho": { "extends": "beard" },
+            "mouth": hiding_component(json!({ "open": { "elements": [hiding_rect()] } })),
+        }),
+        "/components/hat/variants/hood/hides/0",
+        "hides \"beardEcho\", which hides components itself — chains are not allowed",
+    );
+}
+
+/// Every error is collected and returned at once. Unknown names come first, as
+/// in the other ports, then the other checks in definition order.
+#[test]
+fn hiding_reports_every_error_at_once() {
+    let result = Style::from_value(json!({
+        "canvas": { "width": 10, "height": 10, "elements": [] },
+        "components": {
+            "hat": hiding_component(json!({
+                "hood": { "elements": [hiding_rect()], "hides": ["beard"] },
+                "cap": { "elements": [hiding_rect()], "hides": ["hat", "moustache"] },
+            })),
+            "beard": hiding_component(json!({ "full": { "elements": [hiding_rect()], "hides": ["mouth"] } })),
+            "mouth": hiding_component(json!({ "open": { "elements": [hiding_rect()] } })),
+        },
+    }));
+
+    match result {
+        Err(Error::Validation(details)) => assert_eq!(
+            details.split("; ").collect::<Vec<_>>(),
+            [
+                "/components/hat/variants/cap/hides/1 references unknown component \"moustache\"",
+                "/components/hat/variants/hood/hides/0 hides \"beard\", which hides components itself — chains are not allowed",
+                "/components/hat/variants/cap/hides/0 hides \"hat\", a component of its own",
+                "/components/beard/variants/full/hides/0 belongs to \"beard\", which is hidden itself — chains are not allowed",
+            ]
+        ),
+        Ok(_) => panic!("expected validation errors"),
+        Err(other) => panic!("expected a validation error, got {other}"),
+    }
+}
+
+#[test]
+fn hiding_accepts_several_components_hiding_the_same_one() {
+    let result = Style::from_value(json!({
+        "canvas": { "width": 10, "height": 10, "elements": [] },
+        "components": {
+            "hat": hiding_hat(&["beard"]),
+            "scarf": hiding_hat(&["beard"]),
+            "beard": hiding_beard(),
+        },
+    }));
+
+    assert!(result.is_ok());
+}

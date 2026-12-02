@@ -8,6 +8,10 @@ type ComponentVariant struct {
 	Elements []Element `json:"elements"`
 	Weight   *float64  `json:"weight"`
 	Tags     []string  `json:"tags"`
+	// Hides holds the names of the components this variant hides while it
+	// is the picked variant of its component, whether that component is
+	// drawn or not, or nil when it hides none.
+	Hides []string `json:"hides"`
 }
 
 // WeightOr1 returns the weighted-pick weight, defaulting to 1.

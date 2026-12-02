@@ -204,6 +204,57 @@ styles.tagged = {
 };
 writeJson(join('styles', 'tagged.json'), styles.tagged);
 
+// A synthetic style for `hides`. The hat's `hood` hides `facialHair`, which
+// reaches its alias `facialHairEcho` too, and `cap` hides only the alias
+// `earringRight`, so `earring` stays. `hatTwin` is an alias of the hat and
+// hides with the same variants. The hidden components come first in the
+// canvas, so the order of drawing cannot decide what is hidden.
+styles.hidden = {
+  canvas: {
+    width: 100,
+    height: 100,
+    elements: [
+      { type: 'component', name: 'facialHair' },
+      { type: 'component', name: 'facialHairEcho' },
+      { type: 'component', name: 'earring' },
+      { type: 'component', name: 'earringRight' },
+      { type: 'component', name: 'hat' },
+      { type: 'component', name: 'hatTwin' },
+    ],
+  },
+  components: {
+    hat: {
+      width: 100,
+      height: 100,
+      variants: {
+        hood: { elements: [tagRect('#111111')], hides: ['facialHair'] },
+        cap: { elements: [tagRect('#222222')], hides: ['earringRight'] },
+        none: { elements: [tagRect('#333333')] },
+      },
+    },
+    hatTwin: { extends: 'hat' },
+    facialHair: {
+      width: 100,
+      height: 100,
+      variants: {
+        beard: { elements: [tagRect('#444444')] },
+        mustache: { elements: [tagRect('#555555')] },
+      },
+    },
+    facialHairEcho: { extends: 'facialHair' },
+    earring: {
+      width: 100,
+      height: 100,
+      variants: {
+        stud: { elements: [tagRect('#666666')] },
+        hoop: { elements: [tagRect('#777777')] },
+      },
+    },
+    earringRight: { extends: 'earring' },
+  },
+};
+writeJson(join('styles', 'hidden.json'), styles.hidden);
+
 // A synthetic style with an opt-in animation component, mirroring the pattern
 // the vendored animated styles use: an untagged static `none` variant with the
 // default weight, and zero-weight speed variants tagged on the `animation`
@@ -1162,6 +1213,28 @@ function nestedGroupsStyle(groups, leaf) {
   return { canvas: { width: 100, height: 100, elements: [element] } };
 }
 
+// A canvas rendering a hat and a beard, where the hat's `hood` variant hides
+// the given names. `more` adds components, for aliases and chains.
+function hidesStyle(hides, more = {}) {
+  const variant = (extra = {}) => ({ elements: [], ...extra });
+
+  return {
+    canvas: {
+      width: 10,
+      height: 10,
+      elements: [
+        { type: 'component', name: 'hat' },
+        { type: 'component', name: 'beard' },
+      ],
+    },
+    components: {
+      hat: { width: 10, height: 10, variants: { hood: variant({ hides }), none: variant() } },
+      beard: { width: 10, height: 10, variants: { full: variant() } },
+      ...more,
+    },
+  };
+}
+
 // A canvas rendering component `a`, with components given as name → list of
 // referenced component names, or name → source name for an alias. Each
 // reference sits inside a group, so the walk into children is covered too.
@@ -1289,6 +1362,36 @@ const styleValidationCases = [
       bCopy: 'b',
     }),
   },
+  // `hides` names components of the same style. A variant must not hide its own
+  // component, and no component may both hide and be hidden.
+  { id: 'hides-component', definition: hidesStyle(['beard']) },
+  {
+    id: 'hides-alias',
+    definition: hidesStyle(['beardEcho'], { beardEcho: { extends: 'beard' } }),
+  },
+  { id: 'hides-unknown-component', definition: hidesStyle(['moustache']) },
+  { id: 'hides-prototype-member', definition: hidesStyle(['constructor']) },
+  { id: 'hides-own-component', definition: hidesStyle(['hat']) },
+  {
+    id: 'hides-own-component-through-alias',
+    definition: hidesStyle(['hatTwin'], { hatTwin: { extends: 'hat' } }),
+  },
+  {
+    id: 'hides-chain',
+    definition: hidesStyle(['beard'], {
+      beard: { width: 10, height: 10, variants: { full: { elements: [], hides: ['mouth'] } } },
+      mouth: { width: 10, height: 10, variants: { open: { elements: [] } } },
+    }),
+  },
+  {
+    id: 'hides-chain-through-alias',
+    definition: hidesStyle(['beardEcho'], {
+      beard: { width: 10, height: 10, variants: { full: { elements: [], hides: ['mouth'] } } },
+      beardEcho: { extends: 'beard' },
+      mouth: { width: 10, height: 10, variants: { open: { elements: [] } } },
+    }),
+  },
+  { id: 'hides-empty-list', definition: hidesStyle([]) },
   {
     id: 'unknown-root-key',
     definition: { canvas: { width: 100, height: 100, elements: [] }, unexpected: true },
@@ -2094,6 +2197,22 @@ const avatarFixtures = {
     { id: 'tags-variant-precedence', options: { seed: 'parity-1', tags: 'tone:warm', hairVariant: 'longLight' } },
     // empty ${name}Variant yields no hair even though the filter would allow some.
     { id: 'tags-empty-variant', options: { seed: 'parity-1', tags: 'tone:cool', hairVariant: [] } },
+  ]),
+  hidden: avatarCases([
+    // hood hides facialHair and its alias, though both come first in the canvas.
+    { id: 'hides-base-and-aliases', options: { seed: 'parity-1', hatVariant: 'hood' } },
+    // cap names the alias earringRight, so only the alias is hidden.
+    { id: 'hides-only-the-alias', options: { seed: 'parity-1', hatVariant: 'cap' } },
+    // A variant without hides hides nothing.
+    { id: 'hides-nothing', options: { seed: 'parity-1', hatVariant: 'none' } },
+    // Hiding wins over the hidden component's own options.
+    { id: 'hides-over-options', options: { seed: 'parity-1', hatVariant: 'hood', facialHairProbability: 100, facialHairVariant: 'beard' } },
+    // An invisible hat hides nothing, whatever variant it would pick.
+    { id: 'hides-not-when-invisible', options: { seed: 'parity-1', hatVariant: 'hood', hatProbability: 0 } },
+    // Seeds where the hat and its twin pick on their own.
+    { id: 'hides-seed-3', options: { seed: 'parity-3' } },
+    { id: 'hides-seed-4', options: { seed: 'parity-4' } },
+    { id: 'hides-seed-5', options: { seed: 'parity-5' } },
   ]),
   animated: avatarCases([
     // The untagged static default outweighs the zero-weight speeds.

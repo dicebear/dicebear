@@ -502,6 +502,138 @@ describe('Style', () => {
     });
   });
 
+  describe('component hiding', () => {
+    const rect = { type: 'element', name: 'rect', attributes: { width: '10', height: '10' } };
+    const component = (variants) => ({ width: 10, height: 10, variants });
+    const styleWith = (components) => ({
+      canvas: {
+        width: 10,
+        height: 10,
+        elements: Object.keys(components).map((name) => ({ type: 'component', name })),
+      },
+      components,
+    });
+    const hat = (hides) =>
+      component({ hood: { elements: [rect], hides }, none: { elements: [rect] } });
+    const beard = component({ full: { elements: [rect] } });
+    const rejects = (components, instancePath, message) =>
+      assert.throws(
+        () => new Style(styleWith(components)),
+        (error) =>
+          error instanceof StyleValidationError &&
+          error.details.some((d) => d.instancePath === instancePath && d.message === message),
+      );
+    const hiders = (style, name) =>
+      style.hidersOf(name).map(({ component, variants }) => [component, [...variants]]);
+
+    it('should index the hiding variants of each component', () => {
+      const style = new Style(styleWith({ hat: hat(['beard']), beard }));
+
+      assert.deepEqual(hiders(style, 'beard'), [['hat', ['hood']]]);
+      assert.deepEqual(hiders(style, 'hat'), []);
+    });
+
+    it('should reach the aliases of a base component', () => {
+      const style = new Style(
+        styleWith({ hat: hat(['beard']), beard, beardEcho: { extends: 'beard' } }),
+      );
+
+      assert.deepEqual(hiders(style, 'beardEcho'), [['hat', ['hood']]]);
+    });
+
+    it('should reach only the alias an alias name names', () => {
+      const style = new Style(
+        styleWith({ hat: hat(['beardEcho']), beard, beardEcho: { extends: 'beard' } }),
+      );
+
+      assert.deepEqual(hiders(style, 'beard'), []);
+      assert.deepEqual(hiders(style, 'beardEcho'), [['hat', ['hood']]]);
+    });
+
+    it('should let an alias of the hiding component hide too', () => {
+      const style = new Style(
+        styleWith({ hat: hat(['beard']), hatTwin: { extends: 'hat' }, beard }),
+      );
+
+      assert.deepEqual(hiders(style, 'beard'), [
+        ['hat', ['hood']],
+        ['hatTwin', ['hood']],
+      ]);
+    });
+
+    it('should reject an unknown component', () => {
+      rejects(
+        { hat: hat(['moustache']), beard },
+        '/components/hat/variants/hood/hides/0',
+        'references unknown component "moustache"',
+      );
+    });
+
+    it('should reject a name inherited from Object.prototype', () => {
+      rejects(
+        { hat: hat(['constructor']), beard },
+        '/components/hat/variants/hood/hides/0',
+        'references unknown component "constructor"',
+      );
+    });
+
+    it('should reject hiding its own component', () => {
+      rejects(
+        { hat: hat(['hat']), beard },
+        '/components/hat/variants/hood/hides/0',
+        'hides "hat", a component of its own',
+      );
+    });
+
+    it('should reject hiding its own component through an alias', () => {
+      rejects(
+        { hat: hat(['hatTwin']), hatTwin: { extends: 'hat' }, beard },
+        '/components/hat/variants/hood/hides/0',
+        'hides "hatTwin", a component of its own',
+      );
+    });
+
+    it('should reject a chain at both ends', () => {
+      const components = {
+        hat: hat(['beard']),
+        beard: component({ full: { elements: [rect], hides: ['mouth'] } }),
+        mouth: component({ open: { elements: [rect] } }),
+      };
+
+      rejects(
+        components,
+        '/components/hat/variants/hood/hides/0',
+        'hides "beard", which hides components itself — chains are not allowed',
+      );
+      rejects(
+        components,
+        '/components/beard/variants/full/hides/0',
+        'belongs to "beard", which is hidden itself — chains are not allowed',
+      );
+    });
+
+    it('should reject a chain through an alias', () => {
+      rejects(
+        {
+          hat: hat(['beardEcho']),
+          beard: component({ full: { elements: [rect], hides: ['mouth'] } }),
+          beardEcho: { extends: 'beard' },
+          mouth: component({ open: { elements: [rect] } }),
+        },
+        '/components/hat/variants/hood/hides/0',
+        'hides "beardEcho", which hides components itself — chains are not allowed',
+      );
+    });
+
+    it('should accept several components hiding the same one', () => {
+      const style = new Style(
+        styleWith({ hat: hat(['beard']), scarf: hat(['beard']), beard }),
+      );
+
+      assert.equal(style.hidersOf('beard').length, 2);
+    });
+  });
+
   describe('colors', () => {
     it('should return colors as a Map', () => {
       const style = new Style(full);

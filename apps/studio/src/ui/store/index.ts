@@ -14,7 +14,7 @@ import { postEvent } from '@/lib/bridge';
 
 export type StyleStatus = 'idle' | 'loading' | 'loaded' | 'none' | 'error';
 export type StageKind = 'general' | 'license' | 'component' | 'color';
-export type ComponentTab = 'settings' | 'weights' | 'tags' | 'normalize';
+export type ComponentTab = 'settings' | 'weights' | 'tags' | 'hides' | 'normalize';
 
 export type Progress = { message: string; fraction: number | null };
 
