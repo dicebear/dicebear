@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
 import { findUncategorizedStyles } from '../theme/config/styleCategories.ts';
+import { checkStyleCollections } from '../theme/config/styleCollections.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -55,6 +56,15 @@ if (uncategorized.length > 0) {
   throw new Error(
     `These styles have no category: ${uncategorized.join(', ')}. ` +
       'Add them to .vitepress/theme/config/styleCategories.ts.',
+  );
+}
+
+const collectionProblems = checkStyleCollections(Object.keys(avatarStyles));
+
+if (collectionProblems.length > 0) {
+  throw new Error(
+    `The style collections do not match the styles: ${collectionProblems.join('; ')}. ` +
+      'Fix .vitepress/theme/config/styleCollections.ts.',
   );
 }
 

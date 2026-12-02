@@ -38,11 +38,11 @@ provideHomeDemo({
   overflow-x: clip;
 
   > :deep(.site-box.is-block) {
-    margin-top: var(--db-edge);
+    margin-top: var(--db-block-gap);
   }
 
   > :deep(.site-box.is-block:last-child) {
-    margin-bottom: var(--db-edge);
+    margin-bottom: var(--db-block-gap);
   }
 }
 </style>

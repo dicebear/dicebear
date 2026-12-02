@@ -1,11 +1,10 @@
 <script setup lang="ts" generic="S extends string">
 /**
- * The filters of the styles overview: one category, any number of licenses,
- * the animated switch and the sort. Every option shows how many styles it
- * would list with the other filters as they are. The sidebar and the phone
- * sheet each render their own copy on the same state.
+ * The filters of the styles overview: one collection, any number of licenses,
+ * the animated switch and the sort. Every license and the animated switch show
+ * how many styles they would list with the other filters as they are.
  */
-import { computed, useId } from 'vue';
+import { computed } from 'vue';
 import { ChevronDown } from '@lucide/vue';
 import SiteCheckbox from './SiteCheckbox.vue';
 import SiteMenu, { type SiteMenuItem } from './SiteMenu.vue';
@@ -17,7 +16,7 @@ export interface SiteStylesFacet {
 }
 
 const props = defineProps<{
-  categoryOptions: SiteStylesFacet[];
+  collectionOptions: SiteStylesFacet[];
   licenseOptions: SiteStylesFacet[];
   animatedCount: number;
   sortOptions: { label: string; value: S }[];
@@ -25,14 +24,10 @@ const props = defineProps<{
   sortHint?: string;
 }>();
 
-const category = defineModel<string>('category', { required: true });
+const collection = defineModel<string>('collection', { required: true });
 const selectedLicenses = defineModel<string[]>('licenses', { required: true });
 const animated = defineModel<boolean>('animated', { required: true });
 const sort = defineModel<S>('sort', { required: true });
-
-// Both copies are in the page at once, and radios sharing a name would form
-// one group across them.
-const name = useId();
 
 const sortLabel = computed(
   () => props.sortOptions.find((option) => option.value === sort.value)?.label,
@@ -48,6 +43,22 @@ const sortItems = computed<SiteMenuItem[]>(() =>
   })),
 );
 
+const collectionLabel = computed(
+  () =>
+    props.collectionOptions.find((option) => option.value === collection.value)
+      ?.label,
+);
+
+const collectionItems = computed<SiteMenuItem[]>(() =>
+  props.collectionOptions.map((option) => ({
+    label: `${option.label} (${option.count})`,
+    checked: option.value === collection.value,
+    command: () => {
+      collection.value = option.value;
+    },
+  })),
+);
+
 function toggleLicense(value: string, on: boolean) {
   selectedLicenses.value = on
     ? [...selectedLicenses.value, value]
@@ -57,28 +68,26 @@ function toggleLicense(value: string, on: boolean) {
 
 <template>
   <div class="site-styles-filters">
-    <fieldset class="site-styles-filters-group">
-      <legend class="site-styles-filters-label">Category</legend>
-      <label
-        v-for="option in categoryOptions"
-        :key="option.value"
-        class="site-pill site-pill-row site-styles-filters-radio"
-        :class="{
-          'is-active': category === option.value,
-          'is-empty': option.count === 0,
-        }"
+    <div class="site-styles-filters-sort">
+      <span class="site-styles-filters-label" aria-hidden="true"
+        >Collection</span
       >
-        <input
-          v-model="category"
-          type="radio"
-          class="sr-only"
-          :name="name"
-          :value="option.value"
-        />
-        {{ option.label }}
-        <span class="site-styles-filters-count">{{ option.count }}</span>
-      </label>
-    </fieldset>
+      <SiteMenu :items="collectionItems" label="Collection" fluid>
+        <template #trigger="{ open, toggle }">
+          <button
+            type="button"
+            class="site-styles-filters-sort-button"
+            :aria-label="`Collection: ${collectionLabel}`"
+            :aria-expanded="open"
+            aria-haspopup="menu"
+            @click="toggle"
+          >
+            {{ collectionLabel }}
+            <ChevronDown :size="16" aria-hidden="true" />
+          </button>
+        </template>
+      </SiteMenu>
+    </div>
 
     <fieldset class="site-styles-filters-group">
       <legend class="site-styles-filters-label">License</legend>
@@ -160,20 +169,6 @@ function toggleLicense(value: string, on: boolean) {
     color: var(--db-ink);
   }
 
-  /* A category is a row pill: yellow while chosen. */
-  &-radio {
-    cursor: pointer;
-
-    &:has(:focus-visible) {
-      outline: 2px solid var(--db-focus);
-      outline-offset: 2px;
-    }
-
-    & + & {
-      margin-top: 2px;
-    }
-  }
-
   /* A license or the motion filter: a checkbox row. */
   &-option {
     display: flex;
@@ -203,10 +198,6 @@ function toggleLicense(value: string, on: boolean) {
     margin-left: auto;
     font-variant-numeric: tabular-nums;
     color: var(--db-ink-2);
-
-    .is-active & {
-      color: inherit;
-    }
   }
 
   &-sort {

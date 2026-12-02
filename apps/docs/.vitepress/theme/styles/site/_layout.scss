@@ -35,6 +35,11 @@
     max-width: 440px;
   }
 
+  &.is-half > :first-child {
+    flex-basis: 480px;
+    max-width: 560px;
+  }
+
   &.is-center {
     align-items: center;
   }

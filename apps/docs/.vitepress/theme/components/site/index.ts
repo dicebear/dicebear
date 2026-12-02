@@ -8,7 +8,7 @@ export { default as SiteAvatar } from './SiteAvatar.vue';
 export { default as SitePageHead } from './SitePageHead.vue';
 export { default as SiteSection } from './SiteSection.vue';
 export { default as SiteSubNav } from './SiteSubNav.vue';
-export { default as SiteStylesTable } from './SiteStylesTable.vue';
+export { default as SiteStylesCatalog } from './SiteStylesCatalog.vue';
 export { default as SiteStylePage } from './SiteStylePage.vue';
 export { default as SiteAnimatedHead } from './SiteAnimatedHead.vue';
 export { default as SiteAnimatedStrip } from './SiteAnimatedStrip.vue';

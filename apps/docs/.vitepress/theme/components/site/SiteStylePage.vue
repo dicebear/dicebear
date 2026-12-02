@@ -8,7 +8,11 @@ import { computed, ref } from 'vue';
 import { kebabCase } from 'change-case';
 import { useData } from 'vitepress';
 import type { ThemeOptions } from '@theme/types';
-import { getStyleCategory } from '@theme/config/styleCategories';
+import {
+  ANIMATED_COLLECTION,
+  collectionsOf,
+  primaryCollection,
+} from '@theme/config/styleCollections';
 import { useStyleRankings } from '@theme/composables/useStyleRankings';
 import { artistHref, isGuestStyle } from '@theme/utils/artists';
 import { formatLicenseName } from '@theme/utils/format';
@@ -36,16 +40,26 @@ const { theme } = useData<ThemeOptions>();
 const slug = computed(() => kebabCase(props.styleName));
 const style = computed(() => theme.value.avatarStyles[slug.value]);
 const title = computed(() => styleDisplayName(slug.value));
-const category = computed(() => getStyleCategory(slug.value));
+// The first collection about what the style shows leads back to the
+// overview, and every collection it sits in gets a chip.
+const home = computed(() => primaryCollection(slug.value));
+const collections = computed(() =>
+  collectionsOf(
+    slug.value,
+    (name) => theme.value.avatarStyles[name]?.animated ?? false,
+  ).filter((collection) => collection.id !== ANIMATED_COLLECTION),
+);
 
 const crumbs = computed(() => [
   { text: 'Styles', link: '/styles/' },
-  { text: category.value, link: `/styles/#${category.value.toLowerCase()}` },
+  ...(home.value
+    ? [{ text: home.value.name, link: `/styles/?collection=${home.value.id}` }]
+    : []),
   { text: title.value },
 ]);
 
 // Every chip leads somewhere: the artist's entry with all their profiles, the
-// license text, the category on the overview, the animated styles. Where a
+// license text, the collections on the overview, the animated styles. Where a
 // style carries no link of its own, the licenses page has the artist and the
 // license.
 const chips = computed<SiteChip[]>(() => {
@@ -65,10 +79,12 @@ const chips = computed<SiteChip[]>(() => {
       href: safeHttpUrl(meta.license.url) ?? '/licenses/',
     });
   }
-  list.push({
-    text: category.value,
-    href: `/styles/#${category.value.toLowerCase()}`,
-  });
+  for (const collection of collections.value) {
+    list.push({
+      text: collection.name,
+      href: `/styles/?collection=${collection.id}`,
+    });
+  }
   if (style.value?.animated) {
     list.push({ text: 'Animated', href: '/animated-avatars/', tone: 'sky' });
   }

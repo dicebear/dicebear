@@ -25,6 +25,11 @@ const props = withDefaults(
     layout?: 'split' | 'stack';
     /** Title size; defaults to the large one when stacked. */
     size?: 'xl' | 'l';
+    /**
+     * The width of the title column in the split layout: `wide` for longer
+     * titles, `half` where the content beside it should stay small.
+     */
+    head?: 'default' | 'wide' | 'half';
   }>(),
   {
     id: undefined,
@@ -32,6 +37,7 @@ const props = withDefaults(
     tone: undefined,
     layout: 'split',
     size: undefined,
+    head: 'default',
   },
 );
 
@@ -61,7 +67,13 @@ const titleClass = computed(() =>
       tone ? ['site-box', 'is-block', `is-${tone}`] : 'site-container',
     ]"
   >
-    <div :class="layout === 'split' ? 'site-split' : 'site-section-stack'">
+    <div
+      :class="
+        layout === 'split'
+          ? ['site-split', head !== 'default' && `is-${head}`]
+          : 'site-section-stack'
+      "
+    >
       <div
         class="site-section-head"
         :class="{ 'site-pair': layout === 'stack' && ($slots.hint || hint) }"

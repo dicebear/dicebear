@@ -25,6 +25,8 @@
      has to stand out from its ground, such as fields and cards on a block. */
   --db-c-raised: var(--db-c-paper);
   --db-c-soft: #f7f1e6;
+  /* A soft tile under the pointer: one step lighter, in both themes. */
+  --db-c-soft-hover: #fcf9f3;
   --db-c-line: #ece4d5;
   /* The edge of a field or a chip: 3:1 on paper, so the control shows. */
   --db-c-field: #8f856b;
@@ -64,6 +66,7 @@
   --db-paper: var(--db-c-paper);
   --db-panel: var(--db-c-panel);
   --db-raised: var(--db-c-raised);
+  --db-soft-hover: var(--db-c-soft-hover);
   --db-checker-light: var(--db-c-checker-light);
   --db-checker-dark: var(--db-c-checker-dark);
   --db-sticker: var(--db-c-sticker);
@@ -123,9 +126,11 @@
   --db-radius-pill: 999px;
 
   /* Layout. Content is 1440px wide at most, with `--db-wrap` on each side.
-     `--db-edge` is the gap between two blocks, `--db-block` the inner room
-     of a block, top and bottom. */
+     `--db-block-gap` is the gap between two blocks stacked on a page,
+     `--db-edge` the smaller one between tiles and cards, `--db-block` the
+     inner room of a block, top and bottom. */
   --db-wrap: clamp(20px, 5.5vw, 80px);
+  --db-block-gap: clamp(28px, 4.4vw, 64px);
   --db-edge: clamp(16px, 2.8vw, 40px);
   --db-block: clamp(48px, 5.6vw, 80px);
   --db-block-x: clamp(24px, 4.5vw, 64px);
@@ -163,6 +168,7 @@
   --db-c-checker-dark: #383632;
   --db-c-sticker: #302e2b;
   --db-c-soft: #302e2b;
+  --db-c-soft-hover: #3b3935;
   --db-c-line: #45423d;
   --db-c-field: #8f8a80;
   --db-c-ink: #f4efe6;

@@ -14,7 +14,7 @@ import { useData } from 'vitepress';
 import {
   SiteAvatar,
   SitePageHead,
-  SiteStylesTable,
+  SiteStylesCatalog,
 } from '@theme/components/site';
 
 const { theme } = useData();
@@ -38,4 +38,4 @@ every one has its own page with presets, options and the license it comes with.
 
 </SitePageHead>
 
-<SiteStylesTable />
+<SiteStylesCatalog />

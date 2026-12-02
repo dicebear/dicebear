@@ -28,7 +28,7 @@
   }
 
   &.is-block + &.is-block {
-    margin-top: var(--db-edge);
+    margin-top: var(--db-block-gap);
   }
 
   &.is-tile {
