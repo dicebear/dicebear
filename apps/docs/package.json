@@ -14,8 +14,8 @@
     "type-check": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@dicebear/converter": "11.1.0",
-    "@dicebear/core": "11.1.0",
+    "@dicebear/converter": "11.2.0-rc.1",
+    "@dicebear/core": "11.2.0-rc.1",
     "@dicebear/styles": "^11.1.0",
     "@fontsource-variable/gabarito": "^5.3.0",
     "@fontsource-variable/inter": "^5.3.0",

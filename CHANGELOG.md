@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [11.2.0-rc.1] - 2026-12-02
+
 ### Added
 
 - **Core:** `hides` on the variants of a style definition. It lists components
@@ -963,7 +965,9 @@ See the
 - **BREAKING:** Individual style packages (e.g. `@dicebear/initials`) have been
   removed in favor of `@dicebear/styles`.
 
-[Unreleased]: https://github.com/dicebear/dicebear/compare/v11.1.0...HEAD
+[Unreleased]: https://github.com/dicebear/dicebear/compare/v11.2.0-rc.1...HEAD
+[11.2.0-rc.1]:
+  https://github.com/dicebear/dicebear/compare/v11.1.0...v11.2.0-rc.1
 [11.1.0]: https://github.com/dicebear/dicebear/compare/v11.1.0-rc.2...v11.1.0
 [11.1.0-rc.2]:
   https://github.com/dicebear/dicebear/compare/v11.1.0-rc.1...v11.1.0-rc.2
