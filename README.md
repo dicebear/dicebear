@@ -1,7 +1,7 @@
 <h1><img src="https://www.dicebear.com/logo-readme.svg" width="28" /> DiceBear Avatar Library</h1>
 
 <p>
-  <img src="https://www.dicebear.com/readme-hero.svg?v=1" alt="A name in a text field and the DiceBear avatars it turns into, in nine styles" width="100%" />
+  <a href="https://www.dicebear.com"><img src="https://www.dicebear.com/readme-hero.svg?v=1" alt="A name in a text field and the DiceBear avatars it turns into, in nine styles" width="100%" /></a>
 </p>
 
 [![npm](https://www.dicebear.com/badges/npm.svg?v=1)](https://www.npmjs.com/package/@dicebear/core)
