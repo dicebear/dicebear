@@ -25,6 +25,9 @@ The estimate follows the choices the renderer makes:
   weight `0`. A component that only sometimes appears adds "not drawn" as one
   more outcome. A component that is drawn in several places counts once, because
   every place shows the same variant.
+- A variant that hides other components, such as a headscarf over a beard,
+  leaves them out wherever it is picked. A hidden component and one that was
+  left out on its own look the same, so the two count as one.
 - Component rotation, translation, and scale count at a grain the eye can tell
   apart: whole degrees, whole percent of the component's size, and hundredths of
   scale, or the range's own `step` where that is coarser. The renderer samples

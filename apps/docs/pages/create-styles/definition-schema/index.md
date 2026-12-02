@@ -496,13 +496,15 @@ for details.
 
 ### Variants
 
-Each variant contains an element tree, an optional weight, and optional tags:
+Each variant contains an element tree, an optional weight, optional tags and an
+optional list of components it hides:
 
-| Property   | Type     | Default | Description                                                                     |
-| ---------- | -------- | ------- | ------------------------------------------------------------------------------- |
-| `elements` | array    | —       | **Required.** SVG element tree for this variant (up to 1024)                    |
-| `weight`   | number   | `1`     | Selection weight for the PRNG (0 to 1,000,000)                                  |
-| `tags`     | string[] | —       | Tags the `tags` option filters by (up to 32), see [Variant tags](#variant-tags) |
+| Property   | Type     | Default | Description                                                                                                         |
+| ---------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------- |
+| `elements` | array    | —       | **Required.** SVG element tree for this variant (up to 1024)                                                        |
+| `weight`   | number   | `1`     | Selection weight for the PRNG (0 to 1,000,000)                                                                      |
+| `tags`     | string[] | —       | Tags the `tags` option filters by (up to 32), see [Variant tags](#variant-tags)                                     |
+| `hides`    | string[] | —       | Components that render nothing while this variant is picked (up to 64), see [Hiding components](#hiding-components) |
 
 Higher weights make a variant more likely to be selected. A weight of `0` keeps
 the variant out of the random pick. It is drawn only when every variant left in
@@ -543,6 +545,43 @@ fits the variant.
 The categories planned for DiceBear's own styles are listed in
 [How DiceBear tags variants](/customize/tags/reference/), and a custom style is
 free to add its own.
+
+### Hiding components
+
+Every component picks its variant on its own, so two parts can't know about each
+other. When one part should cover another, for example a headscarf over a beard,
+the covering variant lists the components it hides:
+
+```json
+{
+  "variants": {
+    "headscarf": {
+      "tags": ["headwear:headscarf"],
+      "hides": ["facialHair"],
+      "elements": [...]
+    }
+  }
+}
+```
+
+While `headscarf` is picked, `facialHair` renders nothing, wherever it sits in
+the canvas. A component that the hidden one draws disappears with it.
+
+- The name of a base component also hides its aliases. The name of an alias
+  hides only that alias. An alias of the hiding component hides too, because it
+  shares the variants.
+- Hiding takes precedence over the options: `facialHairProbability: 100` draws
+  no beard under the headscarf. To show both, exclude the headscarf, for example
+  with `tags: ['!headwear:headscarf']`.
+- A hiding component that is invisible hides nothing.
+- Hiding changes no other random pick. The hidden component draws nothing, and
+  the rest of the avatar stays the same.
+
+A renderer rejects a definition when a name is not a component of the style,
+when a variant hides its own component, or when a component both hides and is
+hidden. The last rule rules out chains, so whether a component is drawn never
+depends on more than one other pick. The field needs core 11.2 or newer and
+schema 3.2.
 
 ## `colors`
 

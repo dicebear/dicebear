@@ -8,6 +8,25 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- **Core:** `hides` on the variants of a style definition. It lists components
+  that render nothing while the variant is picked, so a headscarf can hide the
+  beard that would otherwise be drawn over it. The name of a base component also
+  hides its aliases, hiding wins over the probability and variant options, and
+  it changes no other pick. The validator rejects unknown names, a variant that
+  hides its own component, and chains. Definitions without the field render the
+  same avatars as before.
+- **CLI:** `dicebear compare` reports changes to `hides`.
+
+### Changed
+
+- **Core:** Every core requires schema 3.2.0. A style that uses `hides` needs
+  core 11.2 in every language: core 11.1 rejects the definition, or ignores the
+  field and draws the hidden components, depending on the language and the
+  installed schema version.
+- **Docs:** The count of unique avatars leaves hidden components out.
+
 ## [11.1.0] - 2026-12-01
 
 The first stable release of 11.1. The code is the same as in 11.1.0-rc.2, the

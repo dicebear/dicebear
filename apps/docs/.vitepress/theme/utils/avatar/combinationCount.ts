@@ -252,6 +252,55 @@ class GroupIndex {
 type ComponentMask = bigint;
 
 /**
+ * The names a `hides` entry reaches: the component itself and, for a base
+ * component, its aliases. Mirrors `Style.hidersOf` in the core.
+ */
+function hideReach(definition: StyleDefinition, target: string): string[] {
+  const components = definition.components ?? {};
+
+  if (!Object.prototype.hasOwnProperty.call(components, target)) {
+    return [];
+  }
+
+  if (isAlias(components[target])) {
+    return [target];
+  }
+
+  return Object.keys(components).filter((name) => {
+    const component = components[name];
+
+    return (
+      name === target || (isAlias(component) && component.extends === target)
+    );
+  });
+}
+
+/**
+ * For every component that can hide others, the names each of its pickable
+ * variants hides, in the order of `effectiveVariants`. An alias hides like its
+ * source, because it picks from the same variants.
+ */
+function hidingVariants(definition: StyleDefinition): Map<string, string[][]> {
+  const result = new Map<string, string[][]>();
+
+  for (const name of Object.keys(definition.components ?? {})) {
+    const base = resolveBase(definition, name);
+    const hides = (base ? effectiveVariants(base.component) : []).map(
+      (variant) =>
+        (variant.hides ?? []).flatMap((target) =>
+          hideReach(definition, target),
+        ),
+    );
+
+    if (hides.some((names) => names.length > 0)) {
+      result.set(name, hides);
+    }
+  }
+
+  return result;
+}
+
+/**
  * The components the canvas can reach, each after every component that can
  * draw it. The core rejects a definition whose components draw each other in a
  * circle.
@@ -281,25 +330,48 @@ function drawingOrder(definition: StyleDefinition): string[] {
   return order.reverse();
 }
 
-// Counts per set of components that are still to be drawn and per color mask.
+// What the hiding components may have picked, given what has been drawn: one
+// tuple per combination still possible, with one mask per hiding component of
+// the components it hides. Picks that hide the same are one entry, since they
+// can only be told apart where the component is drawn. Kept sorted, so equal
+// sets share a key.
+type Picks = readonly (readonly ComponentMask[])[];
+
+const picksKey = (picks: Picks): string =>
+  picks.map((tuple) => tuple.join(',')).join(';');
+
+const pickSet = (picks: Iterable<readonly ComponentMask[]>): Picks =>
+  [...new Map([...picks].map((tuple) => [tuple.join(','), tuple])).entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([, tuple]) => tuple);
+
+const hiddenBy = (tuple: readonly ComponentMask[]): ComponentMask =>
+  tuple.reduce((all, mask) => all | mask, 0n);
+
+// Counts per set of components that are still to be drawn, per set of hiding
+// picks that still fit, and per color mask.
 class DrawingStates {
-  readonly #counts = new Map<ComponentMask, Outcomes>();
+  readonly #counts = new Map<
+    string,
+    { open: ComponentMask; picks: Picks; outcomes: Outcomes }
+  >();
 
-  add(open: ComponentMask, mask: GroupMask, count: bigint): void {
-    let outcomes = this.#counts.get(open);
+  add(open: ComponentMask, picks: Picks, mask: GroupMask, count: bigint): void {
+    const key = `${open}|${picksKey(picks)}`;
+    let entry = this.#counts.get(key);
 
-    if (!outcomes) {
-      outcomes = new Map();
-      this.#counts.set(open, outcomes);
+    if (!entry) {
+      entry = { open, picks, outcomes: new Map() };
+      this.#counts.set(key, entry);
     }
 
-    addOutcome(outcomes, mask, count);
+    addOutcome(entry.outcomes, mask, count);
   }
 
-  *[Symbol.iterator](): Generator<[ComponentMask, GroupMask, bigint]> {
-    for (const [open, outcomes] of this.#counts) {
+  *[Symbol.iterator](): Generator<[ComponentMask, Picks, GroupMask, bigint]> {
+    for (const { open, picks, outcomes } of this.#counts.values()) {
       for (const [mask, count] of outcomes) {
-        yield [open, mask, count];
+        yield [open, picks, mask, count];
       }
     }
   }
@@ -324,75 +396,167 @@ function componentOutcomes(
 ): Outcomes {
   const order = drawingOrder(definition);
   const bits = new Map(order.map((name, i) => [name, 1n << BigInt(i)]));
-  const drawnBy = (elements: unknown): ComponentMask => {
+  const bitsOf = (names: Iterable<string>): ComponentMask => {
     let open = 0n;
 
-    for (const name of scanElements(elements).components) {
+    for (const name of names) {
       open |= bits.get(name) ?? 0n;
     }
 
     return open;
   };
+  const drawnBy = (elements: unknown): ComponentMask =>
+    bitsOf(scanElements(elements).components);
+
+  // The resolver lets a picked variant hide whether its component is drawn or
+  // not, and before or after the component it hides. So every hiding
+  // component starts with all it can pick, and drawing it narrows that down.
+  const hiders = [...hidingVariants(definition)].map(([name, hides]) => {
+    const { variants, absent } = componentChoices(
+      definition,
+      groups,
+      name,
+      drawnBy,
+    );
+    const masks = hides.map(bitsOf);
+
+    return {
+      name,
+      masks,
+      choices: [
+        ...new Set([
+          ...(variants.length > 0 ? masks : []),
+          ...(absent ? [0n] : []),
+        ]),
+      ],
+    };
+  });
+  const hiderIndex = new Map(hiders.map(({ name }, i) => [name, i]));
+  const allPicks = pickSet(
+    hiders.reduce<ComponentMask[][]>(
+      (tuples, { choices }) =>
+        tuples.flatMap((tuple) => choices.map((mask) => [...tuple, mask])),
+      [[]],
+    ),
+  );
 
   const canvas = definition.canvas?.elements;
   let states = new DrawingStates();
+  // The components already gone through. Their bits are dropped from the picks.
+  let finished = 0n;
 
-  states.add(drawnBy(canvas), groups.maskOf(canvas), 1n);
+  states.add(drawnBy(canvas), allPicks, groups.maskOf(canvas), 1n);
 
   for (const name of order) {
     const bit = bits.get(name) ?? 0n;
-    const choices = componentChoices(definition, groups, name, drawnBy);
+    const { variants, absent } = componentChoices(
+      definition,
+      groups,
+      name,
+      drawnBy,
+    );
+    const own = hiderIndex.get(name);
     const next = new DrawingStates();
+    // A hiding component that is done, or is never drawn, has nothing left to
+    // compare its picks with, so what it hides among the components gone
+    // through no longer tells picks apart. A hiding component still to come
+    // keeps them: its variant must fit what it hid.
+    const gone = finished | bit;
+    const settled = hiders.map(
+      (hider, i) =>
+        i === own ||
+        !bits.has(hider.name) ||
+        (bits.get(hider.name)! & finished) !== 0n,
+    );
+    const done = (picks: Picks): Picks =>
+      pickSet(
+        picks.map((tuple) =>
+          tuple.map((mask, i) => (settled[i] ? mask & ~gone : mask)),
+        ),
+      );
 
-    for (const [open, mask, count] of states) {
+    for (const [open, picks, mask, count] of states) {
       if ((open & bit) === 0n) {
-        next.add(open, mask, count);
+        next.add(open, done(picks), mask, count);
 
         continue;
       }
 
-      for (const [drawn, colors, choiceCount] of choices) {
-        next.add((open & ~bit) | drawn, mask | colors, count * choiceCount);
+      const others = open & ~bit;
+      const shown = picks.filter((tuple) => (hiddenBy(tuple) & bit) === 0n);
+
+      variants.forEach(({ drawn, colors, count: choices }, i) => {
+        const fitting =
+          own === undefined
+            ? shown
+            : shown.filter((tuple) => tuple[own] === hiders[own].masks[i]);
+
+        if (fitting.length > 0) {
+          next.add(
+            others | drawn,
+            done(fitting),
+            mask | colors,
+            count * choices,
+          );
+        }
+      });
+
+      // Not drawn: hidden by another pick, or left out on its own. A hiding
+      // component that is left out hides nothing.
+      const missing = picks.filter(
+        (tuple) =>
+          (hiddenBy(tuple) & bit) !== 0n ||
+          (absent && (own === undefined || tuple[own] === 0n)),
+      );
+
+      if (missing.length > 0) {
+        next.add(others, done(missing), mask, count);
       }
     }
 
     states = next;
+    finished |= bit;
   }
 
   const total: Outcomes = new Map();
 
-  for (const [, mask, count] of states) {
+  for (const [, , mask, count] of states) {
     addOutcome(total, mask, count);
   }
 
   return total;
 }
 
-/** What a component adds to the avatars that draw it. */
+/**
+ * What a component adds to the avatars that draw it: one entry per pickable
+ * variant, in the order of `effectiveVariants`, and whether it can be left
+ * out on its own.
+ */
 function componentChoices(
   definition: StyleDefinition,
   groups: GroupIndex,
   name: string,
   drawnBy: (elements: unknown) => ComponentMask,
-): DrawingStates {
-  const choices = new DrawingStates();
+): {
+  variants: { drawn: ComponentMask; colors: GroupMask; count: bigint }[];
+  absent: boolean;
+} {
   const component = resolveBase(definition, name)?.component;
   const variants = component ? effectiveVariants(component) : [];
   const probability = component?.probability ?? 100;
+  const transforms = component ? transformMultiplier(component) : 1n;
 
-  if (component && probability > 0) {
-    const transforms = transformMultiplier(component);
-
-    for (const { elements } of variants) {
-      choices.add(drawnBy(elements), groups.maskOf(elements), transforms);
-    }
-  }
-
-  if (probability < 100 || variants.length === 0) {
-    choices.add(0n, 0n, 1n);
-  }
-
-  return choices;
+  return {
+    variants:
+      component && probability > 0
+        ? variants.map(({ elements }) => ({
+            drawn: drawnBy(elements),
+            colors: groups.maskOf(elements),
+            count: transforms,
+          }))
+        : [],
+    absent: probability < 100 || variants.length === 0 || !component,
+  };
 }
 
 function normalizeHex(input: string): string {

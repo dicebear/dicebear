@@ -318,7 +318,7 @@ A definition is validated once, before `Style` reads it, and every avatar
 rendered from it relies on that. The checks belong to the style validator. The
 `Style` constructor runs it in every port except JavaScript, where the package
 root runs it before it builds a `Style`, so that the lite entry can leave it
-out. The validator runs five checks in this order:
+out. The validator runs six checks in this order:
 
 1. The definition must not nest deeper than 64 levels. Objects and arrays count
    as levels, and the value itself is the first. The limit keeps schema
@@ -333,14 +333,21 @@ out. The validator runs five checks in this order:
 3. Every component alias must point to a component in the same `components` map
    that is not an alias itself. The schema cannot relate sibling keys, so this
    check lives in the core.
-4. No component may render itself, directly or through other components. A
+4. Every name in a variant's `hides` list must be a component of the style, and
+   only an own key counts, so `constructor` is unknown. A variant must not hide
+   its own component, also not through an alias, and no component may both hide
+   and be hidden. The name of a base component reaches its aliases, the name of
+   an alias only that alias, and aliases of a hiding component count as hiding.
+   The last rule rules out chains, so whether a component is drawn never depends
+   on more than one other pick (see [Hiding](#hiding)).
+5. No component may render itself, directly or through other components. A
    component reference inside a variant points at the referenced component, or
    at its source when the name is an alias. A reference to an unknown name
    renders nothing and closes no cycle. The check covers every component, also
    those the canvas never reaches. Without it the renderer recurses until the
    stack runs out, because a variant's `<defs>` entry is registered only after
    its body has rendered.
-5. Every animation track must list its keyframes in strictly ascending `at`
+6. Every animation track must list its keyframes in strictly ascending `at`
    order (see [Validation](#validation) under animation rendering).
 
 The options validator does the same for the user options when the `Avatar` is
@@ -357,9 +364,9 @@ well, so a naive port accepts `"#00ff00\n"` or a component named `"eyes\n"`, and
 the newline ends up in the SVG. The `validation.json` fixture pins these cases.
 
 The JavaScript package also exports `@dicebear/core/lite`, which runs neither
-validator, so the depth, alias, cycle and keyframe checks are skipped along with
-the schemas. It is meant for definitions and options that come from your own
-code.
+validator, so the depth, alias, hiding, cycle and keyframe checks are skipped
+along with the schemas. It is meant for definitions and options that come from
+your own code.
 
 ## Options resolution
 
@@ -515,6 +522,36 @@ read from the source component's `${sourceName}Probability` and
 (`${aliasName}Probability`, `${aliasName}Variant`), so each alias rolls its
 visibility and variant independently while still being constrained by the same
 user-set weights.
+
+### Hiding
+
+A variant may list components in `hides`. Before the resolver draws
+`${name}Probability` for a component, it checks whether another component hides
+it:
+
+```text
+isHidden(name):
+  for each (hider, variants) that can hide name:
+    if variant(hider) is one of variants: return true
+  return false
+```
+
+A hidden component has no variant, draws nothing under its own keys, and is left
+out of `resolvedOptions`, its per-component transforms included. Hiding wins
+over `${name}Probability` and `${name}Variant`. A hiding component without a
+variant, for example because its probability failed, hides nothing.
+
+Build the list of hiders once per style. For every component, aliases included,
+and every variant with a `hides` list, each name reaches the component it names
+and, if that component is a base component, all of its aliases. An alias that
+picks a hiding variant hides like its source, because the variants are shared.
+
+Resolving the hiding component early changes none of its picks, because the PRNG
+draws by key. Memoize `variant` as the reference does: the validator rules out
+chains, so for a valid definition the check looks one step ahead and returns. A
+definition that skipped validation can still carry a cycle. Keep a stack of the
+names being checked and count a name met again as not hidden, so the cycle ends.
+The `hidden` fixture style pins the behaviour.
 
 ### Tag filtering
 
@@ -1337,6 +1374,7 @@ cases after those are specific to the style:
 | `animated`    | An opt-in animation component whose variants have `weight: 0` and are reachable only through the `tags` filter                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `declarative` | Every track type, keyword and bezier easings, custom origins, negative delays, finite iterations, named and unnamed timelines, an animated component reference. `animation` off and on, `${name}Animation` switching one name on, two names on, one name off while the rest play, and an unknown name, `animationSpeed` as a factor and as a range, `${name}AnimationSpeed` alone, over a global factor, as a range, for an unknown name, and next to a switched-off name, and `animationDelay` alone, next to a speed, as a range, overridden per name, and for a switched-off name |
 | `contrast`    | `minContrast` to one and to two groups, to a set and an unset `background` and to an unknown group, together with `notEqualTo` and `contrastTo`, as a chain, without a color that passes, with user colors, gradients on both sides, and a fixed color order                                                                                                                                                                                                                                                                                                                         |
+| `hidden`      | A hat whose variants hide a component and its alias, or only one alias, an alias of the hat that hides as well, the hidden components first in the canvas, hiding over `${name}Probability` and `${name}Variant`, and an invisible hat that hides nothing                                                                                                                                                                                                                                                                                                                            |
 | `coexist`     | A declarative timeline next to a tag-gated `<style>` component, each on its own and both together                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ### How to use the fixtures
