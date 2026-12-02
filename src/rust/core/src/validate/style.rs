@@ -11,14 +11,15 @@ use super::{check, collected, style_schema};
 use crate::error::Error;
 
 /// Validates a style definition against `definition.json`, then checks its
-/// aliases, its component references for cycles, and its animation keyframe
-/// order.
+/// aliases, its `hides` references, its component references for cycles, and
+/// its animation keyframe order.
 pub(crate) fn style(instance: &Value) -> Result<(), Error> {
     check(&style_schema::VALIDATOR, instance)?;
 
     let components = instance.get("components").and_then(Value::as_object);
 
     validate_aliases(components)?;
+    validate_hides(components)?;
     validate_component_cycles(components)?;
     validate_animations(instance)
 }
@@ -69,6 +70,103 @@ fn validate_aliases(components: Option<&Map<String, Value>>) -> Result<(), Error
                 "/components/{name}/extends references alias \"{extends}\" — alias chains are not allowed"
             )),
             Some(_) => {}
+        }
+    }
+
+    collected(errors)
+}
+
+/// Checks what the JSON Schema cannot express about `hides`: every name is a
+/// component of the style, no component hides itself, and no component both
+/// hides and is hidden. The last rule rules out chains, so whether a component
+/// is drawn never depends on more than one other pick. The name of a base
+/// component reaches its aliases, the name of an alias only itself, and
+/// aliases of a hiding component hide too. Runs after `validate_aliases`, so
+/// every alias points at a base component here.
+fn validate_hides(components: Option<&Map<String, Value>>) -> Result<(), Error> {
+    struct Use<'a> {
+        path: String,
+        hider: &'a str,
+        target: &'a str,
+    }
+
+    // The component a name reaches, then its aliases in definition order. An
+    // alias reaches only itself.
+    fn reach<'a>(components: &'a Map<String, Value>, name: &'a str) -> Vec<&'a str> {
+        if components.get(name).and_then(alias_source).is_some() {
+            return vec![name];
+        }
+
+        std::iter::once(name)
+            .chain(
+                components
+                    .iter()
+                    .filter(|(_, entry)| alias_source(entry) == Some(name))
+                    .map(|(alias, _)| alias.as_str()),
+            )
+            .collect()
+    }
+
+    let Some(components) = components else {
+        return Ok(());
+    };
+
+    let mut uses: Vec<Use> = Vec::new();
+    let mut errors: Vec<String> = Vec::new();
+
+    for (hider, entry) in components {
+        if alias_source(entry).is_some() {
+            continue;
+        }
+
+        for (variant_name, variant) in variants(entry) {
+            for (index, target) in array(variant, "hides").iter().enumerate() {
+                let Some(target) = target.as_str() else {
+                    continue;
+                };
+                let path = format!("/components/{hider}/variants/{variant_name}/hides/{index}");
+
+                if components.contains_key(target) {
+                    uses.push(Use {
+                        path,
+                        hider,
+                        target,
+                    });
+                } else {
+                    errors.push(format!("{path} references unknown component \"{target}\""));
+                }
+            }
+        }
+    }
+
+    let hiding: HashSet<&str> = uses
+        .iter()
+        .flat_map(|u| reach(components, u.hider))
+        .collect();
+    let hidden: HashSet<&str> = uses
+        .iter()
+        .flat_map(|u| reach(components, u.target))
+        .collect();
+
+    for Use {
+        path,
+        hider,
+        target,
+    } in &uses
+    {
+        let own = reach(components, hider);
+        let reached = reach(components, target);
+
+        if reached.iter().any(|name| own.contains(name)) {
+            errors.push(format!("{path} hides \"{target}\", a component of its own"));
+        } else if reached.iter().any(|name| hiding.contains(name)) {
+            errors.push(format!(
+                "{path} hides \"{target}\", which hides components itself — chains are not allowed"
+            ));
+        } else if own.iter().any(|name| hidden.contains(name)) {
+            errors.push(format!(
+                "{path} belongs to \"{hider}\", which is hidden itself — chains are not allowed"
+            ));
         }
     }
 

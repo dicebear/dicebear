@@ -424,6 +424,210 @@ def test_alias_rejects_alias_of_alias() -> None:
         )
 
 
+# ---------------------------------------------------------------------------
+# component hiding
+# ---------------------------------------------------------------------------
+
+_RECT = {"type": "element", "name": "rect", "attributes": {"width": "10"}}
+
+
+def _hiding_component(variants: dict[str, Any]) -> dict[str, Any]:
+    return {"width": 10, "height": 10, "variants": variants}
+
+
+def _hiding_style(components: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "canvas": {
+            "width": 10,
+            "height": 10,
+            "elements": [{"type": "component", "name": name} for name in components],
+        },
+        "components": components,
+    }
+
+
+def _hat(hides: list[str]) -> dict[str, Any]:
+    return _hiding_component(
+        {"hood": {"elements": [_RECT], "hides": hides}, "none": {"elements": [_RECT]}}
+    )
+
+
+def _beard() -> dict[str, Any]:
+    return _hiding_component({"full": {"elements": [_RECT]}})
+
+
+def _hiders(style: Style, name: str) -> list[tuple[str, list[str]]]:
+    return [
+        (hider.component, sorted(hider.variants)) for hider in style.hiders_of(name)
+    ]
+
+
+def _rejects(components: dict[str, Any], instance_path: str, message: str) -> None:
+    with pytest.raises(StyleValidationError) as exc_info:
+        Style(_hiding_style(components))
+
+    assert {"instancePath": instance_path, "message": message} in [
+        {"instancePath": d.get("instancePath"), "message": d.get("message")}
+        for d in exc_info.value.details
+    ]
+
+
+def test_hiding_indexes_the_hiding_variants_of_each_component() -> None:
+    style = Style(_hiding_style({"hat": _hat(["beard"]), "beard": _beard()}))
+
+    assert _hiders(style, "beard") == [("hat", ["hood"])]
+    assert _hiders(style, "hat") == []
+
+
+def test_hiding_variant_exposes_its_hides() -> None:
+    style = Style(_hiding_style({"hat": _hat(["beard"]), "beard": _beard()}))
+    variants = style.components()["hat"].variants()
+
+    assert variants["hood"].hides() == ["beard"]
+    assert variants["none"].hides() == []
+
+
+def test_hiding_reaches_the_aliases_of_a_base_component() -> None:
+    style = Style(
+        _hiding_style(
+            {
+                "hat": _hat(["beard"]),
+                "beard": _beard(),
+                "beardEcho": {"extends": "beard"},
+            }
+        )
+    )
+
+    assert _hiders(style, "beard") == [("hat", ["hood"])]
+    assert _hiders(style, "beardEcho") == [("hat", ["hood"])]
+
+
+def test_hiding_reaches_only_the_alias_an_alias_name_names() -> None:
+    style = Style(
+        _hiding_style(
+            {
+                "hat": _hat(["beardEcho"]),
+                "beard": _beard(),
+                "beardEcho": {"extends": "beard"},
+            }
+        )
+    )
+
+    assert _hiders(style, "beard") == []
+    assert _hiders(style, "beardEcho") == [("hat", ["hood"])]
+
+
+def test_hiding_lets_an_alias_of_the_hiding_component_hide_too() -> None:
+    style = Style(
+        _hiding_style(
+            {
+                "hat": _hat(["beard"]),
+                "hatTwin": {"extends": "hat"},
+                "beard": _beard(),
+            }
+        )
+    )
+
+    assert _hiders(style, "beard") == [("hat", ["hood"]), ("hatTwin", ["hood"])]
+
+
+def test_hiding_rejects_an_unknown_component() -> None:
+    _rejects(
+        {"hat": _hat(["moustache"]), "beard": _beard()},
+        "/components/hat/variants/hood/hides/0",
+        'references unknown component "moustache"',
+    )
+
+
+def test_hiding_rejects_a_name_inherited_from_object_prototype() -> None:
+    # Mirrors the JS own-keys check: a dict has no inherited keys, so the
+    # name is simply unknown.
+    _rejects(
+        {"hat": _hat(["constructor"]), "beard": _beard()},
+        "/components/hat/variants/hood/hides/0",
+        'references unknown component "constructor"',
+    )
+
+
+def test_hiding_rejects_hiding_its_own_component() -> None:
+    _rejects(
+        {"hat": _hat(["hat"]), "beard": _beard()},
+        "/components/hat/variants/hood/hides/0",
+        'hides "hat", a component of its own',
+    )
+
+
+def test_hiding_rejects_hiding_its_own_component_through_an_alias() -> None:
+    _rejects(
+        {"hat": _hat(["hatTwin"]), "hatTwin": {"extends": "hat"}, "beard": _beard()},
+        "/components/hat/variants/hood/hides/0",
+        'hides "hatTwin", a component of its own',
+    )
+
+
+def test_hiding_rejects_a_chain_at_both_ends() -> None:
+    components = {
+        "hat": _hat(["beard"]),
+        "beard": _hiding_component({"full": {"elements": [_RECT], "hides": ["mouth"]}}),
+        "mouth": _hiding_component({"open": {"elements": [_RECT]}}),
+    }
+
+    _rejects(
+        components,
+        "/components/hat/variants/hood/hides/0",
+        'hides "beard", which hides components itself — chains are not allowed',
+    )
+    _rejects(
+        components,
+        "/components/beard/variants/full/hides/0",
+        'belongs to "beard", which is hidden itself — chains are not allowed',
+    )
+
+
+def test_hiding_rejects_a_chain_through_an_alias() -> None:
+    _rejects(
+        {
+            "hat": _hat(["beardEcho"]),
+            "beard": _hiding_component(
+                {"full": {"elements": [_RECT], "hides": ["mouth"]}}
+            ),
+            "beardEcho": {"extends": "beard"},
+            "mouth": _hiding_component({"open": {"elements": [_RECT]}}),
+        },
+        "/components/hat/variants/hood/hides/0",
+        'hides "beardEcho", which hides components itself — chains are not allowed',
+    )
+
+
+def test_hiding_collects_every_error_before_raising() -> None:
+    with pytest.raises(StyleValidationError) as exc_info:
+        Style(
+            _hiding_style(
+                {
+                    "hat": _hat(["moustache", "hat"]),
+                    "scarf": _hat(["unknown"]),
+                    "beard": _beard(),
+                }
+            )
+        )
+
+    assert [d.get("instancePath") for d in exc_info.value.details] == [
+        "/components/hat/variants/hood/hides/0",
+        "/components/scarf/variants/hood/hides/0",
+        "/components/hat/variants/hood/hides/1",
+    ]
+
+
+def test_hiding_accepts_several_components_hiding_the_same_one() -> None:
+    style = Style(
+        _hiding_style(
+            {"hat": _hat(["beard"]), "scarf": _hat(["beard"]), "beard": _beard()}
+        )
+    )
+
+    assert len(style.hiders_of("beard")) == 2
+
+
 def _track(keyframes: list[dict[str, Any]]) -> dict[str, Any]:
     return {"duration": 1, "tracks": {"opacity": {"keyframes": keyframes}}}
 

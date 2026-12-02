@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any, cast
 
 from ..errors import StyleValidationError
@@ -13,6 +14,16 @@ from .canvas import Canvas
 from .color import Color
 from .component import Component
 from .meta import Meta
+
+
+@dataclass(frozen=True)
+class Hider:
+    """A component that can hide another one, with the names of its variants
+    that do. See :meth:`Style.hiders_of`.
+    """
+
+    component: str
+    variants: frozenset[str]
 
 
 class Style:
@@ -30,6 +41,7 @@ class Style:
         self._meta: Meta | None = None
         self._canvas: Canvas | None = None
         self._components: dict[str, Component] | None = None
+        self._hiders: dict[str, list[Hider]] | None = None
         self._colors: dict[str, Color] | None = None
         self._has_animations: bool | None = None
         self._animation_names: list[str] | None = None
@@ -104,6 +116,59 @@ class Style:
                 )
 
         return self._components
+
+    def hiders_of(self, name: str) -> list[Hider]:
+        """Return the components that can hide the given one, each with the
+        names of its variants that do.
+
+        A variant hides what its ``hides`` list names. The name of a base
+        component reaches its aliases too, the name of an alias reaches only
+        that alias. Aliases of a hiding component hide as well, since they
+        share its variants. The index is built once, on first access.
+        """
+        if self._hiders is None:
+            self._hiders = self._build_hiders()
+
+        return self._hiders.get(name, [])
+
+    def _build_hiders(self) -> dict[str, list[Hider]]:
+        index: dict[str, dict[str, set[str]]] = {}
+
+        for hider, component in self.components().items():
+            for variant_name, variant in component.variants().items():
+                for target in variant.hides():
+                    for reached in self._reached_by(target):
+                        index.setdefault(reached, {}).setdefault(hider, set()).add(
+                            variant_name
+                        )
+
+        return {
+            name: [
+                Hider(component, frozenset(variants))
+                for component, variants in by_hider.items()
+            ]
+            for name, by_hider in index.items()
+        }
+
+    def _reached_by(self, target: str) -> list[str]:
+        """Return the components a name in a ``hides`` list reaches: the
+        component itself and, for a base component, its aliases. An unknown
+        name reaches nothing.
+        """
+        components = self.components()
+        component = components.get(target)
+
+        if component is None:
+            return []
+
+        if component.extends_name() is not None:
+            return [target]
+
+        return [
+            name
+            for name, entry in components.items()
+            if name == target or entry.extends_name() == target
+        ]
 
     def colors(self) -> dict[str, Color]:
         """Return a name → :class:`Color` map, built lazily on first access."""

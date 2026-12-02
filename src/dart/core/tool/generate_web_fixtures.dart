@@ -26,6 +26,8 @@ void main() {
     'mulberry32Json': read('mulberry32.json'),
     'glassStyle': read('styles/glass.json'),
     'glassAvatars': read('avatars/glass.json'),
+    'hiddenStyle': read('styles/hidden.json'),
+    'hiddenAvatars': read('avatars/hidden.json'),
   };
 
   final buffer = StringBuffer()

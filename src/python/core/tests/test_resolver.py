@@ -10,6 +10,7 @@ from dicebear import Style
 from dicebear.errors import CircularColorReferenceError, ValidationError
 from dicebear.options import Options
 from dicebear.resolver import Resolver
+from dicebear.validator import StyleValidator
 
 
 def _make_resolver(style: Style, data: dict[str, Any] | None = None) -> Resolver:
@@ -560,6 +561,177 @@ def test_variant_visible_by_default() -> None:
         _style_with_components(), {"seed": "default-visible-test"}
     )
     assert resolver.variant("eyes") is not None
+
+
+# ---------------------------------------------------------------------------
+# component hiding
+# ---------------------------------------------------------------------------
+
+_RECT = {
+    "type": "element",
+    "name": "rect",
+    "attributes": {"width": "10", "height": "10"},
+}
+_HIDE_SEEDS = [f"hide-{i}" for i in range(40)]
+
+
+def _hide_component(variants: dict[str, Any]) -> dict[str, Any]:
+    return {"width": 10, "height": 10, "variants": variants}
+
+
+def _hide_definition(
+    hides: list[str] | None = None, more: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    return {
+        "canvas": {"width": 10, "height": 10, "elements": []},
+        "components": {
+            "hat": _hide_component(
+                {
+                    "hood": {"elements": [_RECT], "hides": hides or ["beard"]},
+                    "none": {"elements": [_RECT]},
+                }
+            ),
+            "beard": _hide_component(
+                {"full": {"elements": [_RECT]}, "short": {"elements": [_RECT]}}
+            ),
+            **(more or {}),
+        },
+    }
+
+
+def _hiding_style() -> Style:
+    return Style(_hide_definition())
+
+
+def _plain_style() -> Style:
+    definition = _hide_definition()
+    definition["components"]["hat"] = _hide_component(
+        {"hood": {"elements": [_RECT]}, "none": {"elements": [_RECT]}}
+    )
+
+    return Style(definition)
+
+
+def test_hiding_hides_a_component_while_the_hiding_variant_is_picked() -> None:
+    style = _hiding_style()
+    picks: set[str | None] = set()
+
+    for seed in _HIDE_SEEDS:
+        resolver = _make_resolver(style, {"seed": seed})
+        hat = resolver.variant("hat")
+
+        picks.add(hat)
+        assert (resolver.variant("beard") is None) == (hat == "hood")
+
+    assert picks == {"hood", "none"}
+
+
+def test_hiding_changes_no_other_pick() -> None:
+    hiding = _hiding_style()
+    plain = _plain_style()
+
+    for seed in _HIDE_SEEDS:
+        a = _make_resolver(hiding, {"seed": seed})
+        b = _make_resolver(plain, {"seed": seed})
+
+        assert a.variant("hat") == b.variant("hat")
+
+        if a.variant("hat") != "hood":
+            assert a.variant("beard") == b.variant("beard")
+
+
+def test_hiding_does_not_depend_on_which_component_is_resolved_first() -> None:
+    style = _hiding_style()
+
+    for seed in _HIDE_SEEDS:
+        first = _make_resolver(style, {"seed": seed})
+        second = _make_resolver(style, {"seed": seed})
+        beard = first.variant("beard")
+
+        second.variant("hat")
+        assert second.variant("beard") == beard
+
+
+def test_hiding_wins_over_the_probability_and_variant_options() -> None:
+    resolver = _make_resolver(
+        _hiding_style(),
+        {
+            "seed": "hide-options",
+            "hatVariant": "hood",
+            "beardProbability": 100,
+            "beardVariant": "full",
+        },
+    )
+
+    assert resolver.variant("beard") is None
+
+
+def test_hiding_hides_nothing_while_the_hiding_component_is_invisible() -> None:
+    resolver = _make_resolver(
+        _hiding_style(),
+        {"seed": "hide-invisible", "hatVariant": "hood", "hatProbability": 0},
+    )
+
+    assert resolver.variant("hat") is None
+    assert resolver.variant("beard") is not None
+
+
+def test_hiding_hides_the_aliases_of_a_base_component() -> None:
+    style = Style(_hide_definition(["beard"], {"beardEcho": {"extends": "beard"}}))
+    resolver = _make_resolver(style, {"seed": "hide-alias", "hatVariant": "hood"})
+
+    assert resolver.variant("beard") is None
+    assert resolver.variant("beardEcho") is None
+
+
+def test_hiding_hides_only_the_alias_an_alias_name_names() -> None:
+    style = Style(_hide_definition(["beardEcho"], {"beardEcho": {"extends": "beard"}}))
+    resolver = _make_resolver(style, {"seed": "hide-alias", "hatVariant": "hood"})
+
+    assert resolver.variant("beard") is not None
+    assert resolver.variant("beardEcho") is None
+
+
+def test_hiding_hides_through_an_alias_of_the_hiding_component() -> None:
+    style = Style(_hide_definition(["beard"], {"hatTwin": {"extends": "hat"}}))
+
+    for seed in _HIDE_SEEDS:
+        resolver = _make_resolver(style, {"seed": seed})
+        hidden = (
+            resolver.variant("hat") == "hood" or resolver.variant("hatTwin") == "hood"
+        )
+
+        assert (resolver.variant("beard") is None) == hidden
+
+
+def test_hiding_leaves_the_hidden_component_out_of_the_resolved_snapshot() -> None:
+    resolver = _make_resolver(
+        _hiding_style(), {"seed": "hide-snapshot", "hatVariant": "hood"}
+    )
+
+    resolver.variant("beard")
+    assert "beardVariant" not in resolver.resolved()
+
+
+def test_hiding_ends_a_cycle_that_skipped_validation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Python has no lite entry like JS, so the validator is switched off to
+    # let the cycle through.
+    monkeypatch.setattr(StyleValidator, "validate", lambda data: None)
+    style = Style(
+        {
+            "canvas": {"width": 10, "height": 10, "elements": []},
+            "components": {
+                "a": _hide_component({"on": {"elements": [_RECT], "hides": ["b"]}}),
+                "b": _hide_component({"on": {"elements": [_RECT], "hides": ["a"]}}),
+            },
+        }
+    )
+    resolver = _make_resolver(style, {"seed": "hide-cycle"})
+    picks = [resolver.variant("a"), resolver.variant("b")]
+
+    assert len([pick for pick in picks if pick is not None]) == 1
 
 
 # ---------------------------------------------------------------------------

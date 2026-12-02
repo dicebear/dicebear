@@ -31,6 +31,7 @@ class Resolver {
   final Options _options;
   final Prng _prng;
   final List<String> _colorResolving = [];
+  final List<String> _hideResolving = [];
 
   // The memo doubles as the resolved-options snapshot: the first write wins,
   // and the map's insertion order is the first-resolution order the JSON
@@ -144,7 +145,8 @@ class Resolver {
   double translateY() => _memoFloat('translateY', _options.translateY(), 0);
 
   /// Selects a variant for the given component, or `null` when the component
-  /// is unknown or rolled invisible. The pool the PRNG draws from is built
+  /// is unknown, hidden by another component's variant (see [_isHidden]) or
+  /// rolled invisible. The pool the PRNG draws from is built
   /// from the per-component `${name}Variant` option and the global `tags`
   /// filter (see [_variantWeights]). Only variants that exist in the style
   /// definition are considered.
@@ -156,7 +158,9 @@ class Resolver {
     return _memo('${name}Variant', () {
       final component = _style.components[name];
 
-      if (component == null || !_isVisible(name, component)) {
+      if (component == null ||
+          _isHidden(name) ||
+          !_isVisible(name, component)) {
         return null;
       }
 
@@ -364,6 +368,38 @@ class Resolver {
   double _probability(Component component) =>
       _options.componentProbability(component.sourceName) ??
       component.probability();
+
+  /// Whether a variant picked for another component hides this one. It wins
+  /// over the `${name}Probability` and `${name}Variant` options. The PRNG
+  /// draws by key, so resolving the hiding component early changes none of
+  /// its picks, and a hidden component draws nothing.
+  ///
+  /// The validator rules out chains, so for a valid style this looks one step
+  /// ahead. A style built without validation may carry a cycle: a component
+  /// met again on the way counts as not hidden, so the cycle ends instead of
+  /// recursing. The [variant] memo keeps the first pick, so a component the
+  /// guard resolved early is not drawn a second time.
+  bool _isHidden(String name) {
+    if (_hideResolving.contains(name)) {
+      return false;
+    }
+
+    _hideResolving.add(name);
+
+    try {
+      for (final hider in _style.hidersOf(name)) {
+        final variant = this.variant(hider.component);
+
+        if (variant != null && hider.variants.contains(variant)) {
+          return true;
+        }
+      }
+
+      return false;
+    } finally {
+      _hideResolving.removeLast();
+    }
+  }
 
   // `${name}Probability` is a PRNG key but never a memo key — visibility
   // rolls are not part of the resolved snapshot in any port.

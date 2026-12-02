@@ -3,8 +3,8 @@ library;
 
 import 'element.dart';
 
-/// A single variant of a component: the element subtree it renders and its
-/// weighted-pick weight.
+/// A single variant of a component: the element subtree it renders, its
+/// weighted-pick weight, its tags and the components it hides.
 class ComponentVariant {
   final Map<String, Object?> _data;
   List<ElementNode>? _elements;
@@ -38,6 +38,21 @@ class ComponentVariant {
     return [
       for (final tag in tags)
         if (tag is String) tag,
+    ];
+  }
+
+  /// Returns the names of the components this variant hides while it is
+  /// rendered, or an empty list when it hides none.
+  List<String> hides() {
+    final hides = _data['hides'];
+
+    if (hides is! List) {
+      return const [];
+    }
+
+    return [
+      for (final name in hides)
+        if (name is String) name,
     ];
   }
 

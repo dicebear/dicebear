@@ -14,8 +14,9 @@ namespace DiceBear.Internal
         /// Throws a <see cref="StyleValidationException"/> when
         /// <paramref name="definition"/> nests deeper than this port reads,
         /// violates the style definition schema, carries an <c>extends</c>
-        /// alias that points at something that cannot be aliased, closes a
-        /// component cycle, or lists animation keyframes out of order.
+        /// alias that points at something that cannot be aliased, carries a
+        /// <c>hides</c> list the renderer cannot honour, closes a component
+        /// cycle, or lists animation keyframes out of order.
         /// </summary>
         internal static void Validate(JsonNode? definition)
         {
@@ -52,6 +53,7 @@ namespace DiceBear.Internal
             var data = JsonSnapshot.Of(definition);
 
             ValidateAliases(data);
+            ValidateHides(data);
             ValidateComponentCycles(data);
             ValidateAnimations(data);
         }
@@ -99,6 +101,134 @@ namespace DiceBear.Internal
                     errors.Add(new ValidationErrorDetail(
                         message: $"references alias \"{target}\" — alias chains are not allowed",
                         instancePath: $"/components/{entry.Key}/extends"));
+                }
+            }
+
+            if (errors.Count > 0)
+            {
+                throw new StyleValidationException(errors);
+            }
+        }
+
+        /// <summary>
+        /// Checks what the schema cannot express about <c>hides</c>: every
+        /// name is a component of the style, no component hides itself, and
+        /// no component both hides and is hidden.
+        /// </summary>
+        /// <remarks>
+        /// The last rule rules out chains, so whether a component is drawn
+        /// never depends on more than one other pick. The name of a base
+        /// component reaches its aliases, the name of an alias only itself,
+        /// and aliases of a hiding component hide too. Runs after
+        /// <see cref="ValidateAliases"/>, so every alias points at a base
+        /// component here.
+        /// </remarks>
+        private static void ValidateHides(JsonObject definition)
+        {
+            var components = JsonRead.Obj(definition, "components");
+
+            if (components is null)
+            {
+                return;
+            }
+
+            List<string> Reach(string name)
+            {
+                var reach = new List<string> { name };
+
+                if (components[name] is JsonObject data && IsAlias(data))
+                {
+                    return reach;
+                }
+
+                foreach (var entry in components)
+                {
+                    if (entry.Value is JsonObject alias
+                        && IsAlias(alias)
+                        && JsonRead.Str(alias, "extends") == name)
+                    {
+                        reach.Add(entry.Key);
+                    }
+                }
+
+                return reach;
+            }
+
+            var uses = new List<(string Path, string Hider, string Target)>();
+            var errors = new List<ValidationErrorDetail>();
+
+            foreach (var entry in components)
+            {
+                if (entry.Value is not JsonObject data || IsAlias(data))
+                {
+                    continue;
+                }
+
+                var variants = JsonRead.Obj(data, "variants");
+
+                if (variants is null)
+                {
+                    continue;
+                }
+
+                foreach (var variantEntry in variants)
+                {
+                    if (variantEntry.Value is not JsonObject variant
+                        || JsonRead.Arr(variant, "hides") is not JsonArray hides)
+                    {
+                        continue;
+                    }
+
+                    for (var i = 0; i < hides.Count; i++)
+                    {
+                        var target = JsonRead.Str(hides[i]) ?? string.Empty;
+                        var path = $"/components/{entry.Key}/variants/{variantEntry.Key}/hides/{i}";
+
+                        if (!components.ContainsKey(target))
+                        {
+                            errors.Add(new ValidationErrorDetail(
+                                message: $"references unknown component \"{target}\"",
+                                instancePath: path));
+                        }
+                        else
+                        {
+                            uses.Add((path, entry.Key, target));
+                        }
+                    }
+                }
+            }
+
+            var hiding = new HashSet<string>(StringComparer.Ordinal);
+            var hidden = new HashSet<string>(StringComparer.Ordinal);
+
+            foreach (var use in uses)
+            {
+                hiding.UnionWith(Reach(use.Hider));
+                hidden.UnionWith(Reach(use.Target));
+            }
+
+            foreach (var use in uses)
+            {
+                var own = Reach(use.Hider);
+                var reached = Reach(use.Target);
+
+                if (reached.Exists(own.Contains))
+                {
+                    errors.Add(new ValidationErrorDetail(
+                        message: $"hides \"{use.Target}\", a component of its own",
+                        instancePath: use.Path));
+                }
+                else if (reached.Exists(hiding.Contains))
+                {
+                    errors.Add(new ValidationErrorDetail(
+                        message: $"hides \"{use.Target}\", which hides components itself — chains are not allowed",
+                        instancePath: use.Path));
+                }
+                else if (own.Exists(hidden.Contains))
+                {
+                    errors.Add(new ValidationErrorDetail(
+                        message: $"belongs to \"{use.Hider}\", which is hidden itself — chains are not allowed",
+                        instancePath: use.Path));
                 }
             }
 

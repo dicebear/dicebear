@@ -8,8 +8,8 @@ use DiceBear\Error\StyleValidationError;
 
 /**
  * Validates style definitions. Runs {@see StyleSchemaValidator} first, then
- * the checks the schema cannot express: alias targets, component cycles and
- * keyframe order.
+ * the checks the schema cannot express: alias targets, `hides` references,
+ * component cycles and keyframe order.
  *
  * @internal
  */
@@ -28,6 +28,7 @@ class StyleValidator
         $definition = is_array($data) ? $data : json_decode(json_encode($data), true);
 
         self::validateAliases($definition);
+        self::validateHides($definition);
         self::validateComponentCycles($definition);
         self::validateAnimations($definition);
     }
@@ -70,6 +71,106 @@ class StyleValidator
                 $errors[] = [
                     'instancePath' => "/components/{$name}/extends",
                     'message' => "references alias \"{$target}\" — alias chains are not allowed",
+                ];
+            }
+        }
+
+        if (count($errors) > 0) {
+            throw new StyleValidationError($errors);
+        }
+    }
+
+    /**
+     * Checks what the schema cannot express about `hides`: every name is a
+     * component of the style, no component hides itself, and no component both
+     * hides and is hidden. The last rule rules out chains, so whether a
+     * component is drawn never depends on more than one other pick. The name of
+     * a base component reaches its aliases, the name of an alias only itself,
+     * and aliases of a hiding component hide too. Runs after
+     * {@see validateAliases()}, so every alias points at a base component here.
+     *
+     * @param array<string, mixed> $definition
+     */
+    private static function validateHides(array $definition): void
+    {
+        $components = $definition['components'] ?? null;
+
+        if ($components === null) {
+            return;
+        }
+
+        $reach = static function (string $name) use ($components): array {
+            if (self::isAlias($components[$name])) {
+                return [$name];
+            }
+
+            $reached = [$name];
+
+            foreach ($components as $alias => $data) {
+                if (self::isAlias($data) && $data['extends'] === $name) {
+                    $reached[] = (string) $alias;
+                }
+            }
+
+            return $reached;
+        };
+
+        /** @var list<array{path: string, hider: string, target: string}> $uses */
+        $uses = [];
+        $errors = [];
+
+        foreach ($components as $hider => $data) {
+            if (self::isAlias($data)) {
+                continue;
+            }
+
+            foreach ($data['variants'] as $variantName => $variant) {
+                foreach ($variant['hides'] ?? [] as $index => $target) {
+                    $path = "/components/{$hider}/variants/{$variantName}/hides/{$index}";
+
+                    if (!array_key_exists($target, $components)) {
+                        $errors[] = [
+                            'instancePath' => $path,
+                            'message' => "references unknown component \"{$target}\"",
+                        ];
+                    } else {
+                        $uses[] = ['path' => $path, 'hider' => (string) $hider, 'target' => $target];
+                    }
+                }
+            }
+        }
+
+        $hiding = [];
+        $hidden = [];
+
+        foreach ($uses as $use) {
+            foreach ($reach($use['hider']) as $name) {
+                $hiding[$name] = true;
+            }
+
+            foreach ($reach($use['target']) as $name) {
+                $hidden[$name] = true;
+            }
+        }
+
+        foreach ($uses as ['path' => $path, 'hider' => $hider, 'target' => $target]) {
+            $own = $reach($hider);
+            $reached = $reach($target);
+
+            if (count(array_intersect($reached, $own)) > 0) {
+                $errors[] = [
+                    'instancePath' => $path,
+                    'message' => "hides \"{$target}\", a component of its own",
+                ];
+            } elseif (count(array_intersect_key(array_flip($reached), $hiding)) > 0) {
+                $errors[] = [
+                    'instancePath' => $path,
+                    'message' => "hides \"{$target}\", which hides components itself — chains are not allowed",
+                ];
+            } elseif (count(array_intersect_key(array_flip($own), $hidden)) > 0) {
+                $errors[] = [
+                    'instancePath' => $path,
+                    'message' => "belongs to \"{$hider}\", which is hidden itself — chains are not allowed",
                 ];
             }
         }

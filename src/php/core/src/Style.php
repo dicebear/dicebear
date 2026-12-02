@@ -24,6 +24,8 @@ class Style
     private ?Canvas $canvas = null;
     /** @var array<string, Component>|null */
     private ?array $components = null;
+    /** @var array<string, list<array{component: string, variants: list<string>}>>|null */
+    private ?array $hiders = null;
     /** @var array<string, Color>|null */
     private ?array $colors = null;
     private ?bool $hasAnimations = null;
@@ -134,6 +136,88 @@ class Style
         }
 
         return $this->components;
+    }
+
+    /**
+     * Returns the components that can hide the given one, each with the names
+     * of its variants that do. A variant hides what its `hides` list names. The
+     * name of a base component reaches its aliases too, the name of an alias
+     * reaches only that alias. Aliases of a hiding component hide as well,
+     * since they share its variants. The index is built once, on first access.
+     *
+     * @return list<array{component: string, variants: list<string>}>
+     */
+    public function hidersOf(string $name): array
+    {
+        $this->hiders ??= $this->buildHiders();
+
+        return $this->hiders[$name] ?? [];
+    }
+
+    /**
+     * @return array<string, list<array{component: string, variants: list<string>}>>
+     */
+    private function buildHiders(): array
+    {
+        /** @var array<string, array<string, list<string>>> $index */
+        $index = [];
+
+        foreach ($this->components() as $hider => $component) {
+            foreach ($component->variants() as $variantName => $variant) {
+                foreach ($variant->hides() as $target) {
+                    foreach ($this->reachedBy($target) as $reached) {
+                        $variants = $index[$reached][(string) $hider] ?? [];
+
+                        if (!in_array((string) $variantName, $variants, true)) {
+                            $variants[] = (string) $variantName;
+                        }
+
+                        $index[$reached][(string) $hider] = $variants;
+                    }
+                }
+            }
+        }
+
+        $hiders = [];
+
+        foreach ($index as $name => $byHider) {
+            foreach ($byHider as $component => $variants) {
+                $hiders[(string) $name][] = ['component' => (string) $component, 'variants' => $variants];
+            }
+        }
+
+        return $hiders;
+    }
+
+    /**
+     * Returns the components a name in a `hides` list reaches: the component
+     * itself and, for a base component, its aliases. An unknown name reaches
+     * nothing.
+     *
+     * @return list<string>
+     */
+    private function reachedBy(string $target): array
+    {
+        $components = $this->components();
+        $component = $components[$target] ?? null;
+
+        if ($component === null) {
+            return [];
+        }
+
+        if ($component->extendsName() !== null) {
+            return [$target];
+        }
+
+        $reached = [];
+
+        foreach ($components as $name => $entry) {
+            if ((string) $name === $target || $entry->extendsName() === $target) {
+                $reached[] = (string) $name;
+            }
+        }
+
+        return $reached;
     }
 
     /**

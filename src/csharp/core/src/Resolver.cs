@@ -25,6 +25,7 @@ namespace DiceBear.Internal
         private readonly Options _options;
         private readonly Prng _prng;
         private readonly List<string> _colorResolving = new List<string>();
+        private readonly List<string> _hideResolving = new List<string>();
         private readonly OrderedMap<object?> _result = new OrderedMap<object?>();
 
         private TagFilter? _tagFilterCache;
@@ -239,6 +240,48 @@ namespace DiceBear.Internal
         private double Probability(Component component) =>
             _options.ComponentProbability(component.SourceName()) ?? component.Probability();
 
+        /// <summary>
+        /// Whether a variant picked for another component hides this one. It
+        /// wins over the <c>{name}Probability</c> and <c>{name}Variant</c>
+        /// options. The PRNG draws by key, so resolving the hiding component
+        /// early changes none of its picks, and a hidden component draws
+        /// nothing.
+        /// </summary>
+        /// <remarks>
+        /// The validator rules out chains, so for a valid style this looks one
+        /// step ahead. An unvalidated style may carry a cycle: a component met
+        /// again on the way counts as not hidden, so the cycle ends instead of
+        /// recursing.
+        /// </remarks>
+        private bool IsHidden(string name)
+        {
+            if (_hideResolving.Contains(name))
+            {
+                return false;
+            }
+
+            _hideResolving.Add(name);
+
+            try
+            {
+                foreach (var hider in _style.HidersOf(name))
+                {
+                    var variant = Variant(hider.Component);
+
+                    if (variant is not null && hider.HidesWith(variant))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+            finally
+            {
+                _hideResolving.RemoveAt(_hideResolving.Count - 1);
+            }
+        }
+
         private bool IsVisible(string name, Component component) =>
             _prng.Bool(name + "Probability", Probability(component));
 
@@ -247,7 +290,9 @@ namespace DiceBear.Internal
         /// </summary>
         private string? ResolveVariant(string name)
         {
-            if (!_style.Components().TryGetValue(name, out var component) || !IsVisible(name, component))
+            if (!_style.Components().TryGetValue(name, out var component)
+                || IsHidden(name)
+                || !IsVisible(name, component))
             {
                 return null;
             }

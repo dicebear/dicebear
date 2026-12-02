@@ -12,8 +12,8 @@ import 'validator.dart';
 
 /// Throws a [StyleValidationError] when [data] is not a valid style
 /// definition: nested too deeply, in violation of the style definition
-/// schema, with an invalid component alias, with a component cycle, or with
-/// animation keyframes out of order. The checks run in that order and the
+/// schema, with an invalid component alias, with an invalid `hides` list, with
+/// a component cycle, or with animation keyframes out of order. The checks run in that order and the
 /// first one that fails throws.
 void validateStyle(Object? data) {
   if (exceedsMaxJsonDepth(data)) {
@@ -27,6 +27,7 @@ void validateStyle(Object? data) {
   final definition = data as Map<Object?, Object?>;
 
   _validateAliases(definition);
+  _validateHides(definition);
   _validateComponentCycles(definition);
   _validateAnimations(definition);
 }
@@ -68,6 +69,99 @@ void _validateAliases(Map<Object?, Object?> definition) {
       errors.add(ValidationErrorDetail(
         instancePath: '/components/${entry.key}/extends',
         message: 'references alias "$target" — alias chains are not allowed',
+      ));
+    }
+  }
+
+  if (errors.isNotEmpty) {
+    throw StyleValidationError(errors);
+  }
+}
+
+/// Checks what the schema cannot express about `hides`: every name is a
+/// component of the style, no component hides itself, and no component both
+/// hides and is hidden. The last rule rules out chains, so whether a component
+/// is drawn never depends on more than one other pick. The name of a base
+/// component reaches its aliases, the name of an alias only itself, and
+/// aliases of a hiding component hide too. All failures are collected (in
+/// definition order, like the JS port), then one [StyleValidationError] is
+/// thrown. Runs after [_validateAliases], so every alias points at a base
+/// component here.
+void _validateHides(Map<Object?, Object?> definition) {
+  final components = definition['components'] as Map<Object?, Object?>?;
+
+  if (components == null) {
+    return;
+  }
+
+  List<Object?> reach(Object? name) =>
+      _isAlias(components[name] as Map<Object?, Object?>)
+          ? [name]
+          : [
+              name,
+              for (final entry in components.entries)
+                if (_isAlias(entry.value as Map<Object?, Object?>) &&
+                    (entry.value as Map<Object?, Object?>)['extends'] == name)
+                  entry.key,
+            ];
+
+  final uses = <({String path, Object? hider, String target})>[];
+  final errors = <ValidationErrorDetail>[];
+
+  for (final entry in components.entries) {
+    final data = entry.value as Map<Object?, Object?>;
+
+    if (_isAlias(data)) {
+      continue;
+    }
+
+    final variants = data['variants'] as Map<Object?, Object?>;
+
+    for (final variant in variants.entries) {
+      final hides =
+          (variant.value as Map<Object?, Object?>)['hides'] as List<Object?>? ??
+              const [];
+
+      for (var index = 0; index < hides.length; index++) {
+        final target = hides[index] as String;
+        final path =
+            '/components/${entry.key}/variants/${variant.key}/hides/$index';
+
+        if (!components.containsKey(target)) {
+          errors.add(ValidationErrorDetail(
+            instancePath: path,
+            message: 'references unknown component "$target"',
+          ));
+        } else {
+          uses.add((path: path, hider: entry.key, target: target));
+        }
+      }
+    }
+  }
+
+  final hiding = {for (final use in uses) ...reach(use.hider)};
+  final hidden = {for (final use in uses) ...reach(use.target)};
+
+  for (final (:path, :hider, :target) in uses) {
+    final own = reach(hider);
+    final reached = reach(target);
+
+    if (reached.any(own.contains)) {
+      errors.add(ValidationErrorDetail(
+        instancePath: path,
+        message: 'hides "$target", a component of its own',
+      ));
+    } else if (reached.any(hiding.contains)) {
+      errors.add(ValidationErrorDetail(
+        instancePath: path,
+        message: 'hides "$target", which hides components itself — '
+            'chains are not allowed',
+      ));
+    } else if (own.any(hidden.contains)) {
+      errors.add(ValidationErrorDetail(
+        instancePath: path,
+        message: 'belongs to "$hider", which is hidden itself — '
+            'chains are not allowed',
       ));
     }
   }

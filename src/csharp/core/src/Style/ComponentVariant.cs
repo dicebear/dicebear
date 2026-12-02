@@ -13,6 +13,7 @@ namespace DiceBear.Internal
 
         private IReadOnlyList<Element>? _elements;
         private IReadOnlyList<string>? _tags;
+        private IReadOnlyList<string>? _hides;
 
         internal ComponentVariant(JsonObject data) => _data = data;
 
@@ -33,34 +34,13 @@ namespace DiceBear.Internal
         /// or an empty list when none are authored. Consumed by the <c>tags</c>
         /// render option to filter the variant pool.
         /// </summary>
-        internal IReadOnlyList<string> Tags()
-        {
-            if (_tags is not null)
-            {
-                return _tags;
-            }
+        internal IReadOnlyList<string> Tags() => _tags ??= Strings("tags");
 
-            var array = JsonRead.Arr(_data, "tags");
-
-            if (array is null)
-            {
-                return _tags = Array.Empty<string>();
-            }
-
-            var result = new List<string>(array.Count);
-
-            foreach (var tag in array)
-            {
-                var value = JsonRead.Str(tag);
-
-                if (value is not null)
-                {
-                    result.Add(value);
-                }
-            }
-
-            return _tags = result;
-        }
+        /// <summary>
+        /// Returns the names of the components this variant hides while it is
+        /// rendered, or an empty list when it hides none.
+        /// </summary>
+        internal IReadOnlyList<string> Hides() => _hides ??= Strings("hides");
 
         /// <summary>
         /// Tests this variant against a single tag-filter token's grammar.
@@ -103,6 +83,34 @@ namespace DiceBear.Internal
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Reads the string entries of an optional array field, or an empty
+        /// list when the field is absent.
+        /// </summary>
+        private IReadOnlyList<string> Strings(string key)
+        {
+            var array = JsonRead.Arr(_data, key);
+
+            if (array is null)
+            {
+                return Array.Empty<string>();
+            }
+
+            var result = new List<string>(array.Count);
+
+            foreach (var item in array)
+            {
+                var value = JsonRead.Str(item);
+
+                if (value is not null)
+                {
+                    result.Add(value);
+                }
+            }
+
+            return result;
         }
     }
 }

@@ -453,3 +453,200 @@ func TestAnimationDelayForDrawsADelayRangeUnderItsOwnKeySeeded(t *testing.T) {
 		t.Errorf("second resolve = %v, want %v", again, blink)
 	}
 }
+
+// The component hiding tests mirror the describe('component hiding', ...)
+// block of the JS reference suite (src/js/core/tests/Resolver.test.js).
+
+const hidingRectJSON = `{"type":"element","name":"rect","attributes":{"width":"10","height":"10"}}`
+
+// hidingStyleJSON builds a style whose hat hides what hides names with its
+// hood variant, next to a two-variant beard and the more components given as
+// JSON members. An empty hides list leaves the hood without one.
+func hidingStyleJSON(hides string, more string) string {
+	hood := `{"elements":[` + hidingRectJSON + `]}`
+	if hides != "" {
+		hood = `{"elements":[` + hidingRectJSON + `],"hides":` + hides + `}`
+	}
+
+	return `{
+		"canvas": {"width": 10, "height": 10, "elements": []},
+		"components": {
+			"hat": {"width": 10, "height": 10, "variants": {
+				"hood": ` + hood + `,
+				"none": {"elements": [` + hidingRectJSON + `]}
+			}},
+			"beard": {"width": 10, "height": 10, "variants": {
+				"full": {"elements": [` + hidingRectJSON + `]},
+				"short": {"elements": [` + hidingRectJSON + `]}
+			}}` + more + `
+		}
+	}`
+}
+
+var (
+	hidingJSON = hidingStyleJSON(`["beard"]`, "")
+	plainJSON  = hidingStyleJSON("", "")
+)
+
+func hidingSeeds() []string {
+	seeds := make([]string, 40)
+	for i := range seeds {
+		seeds[i] = fmt.Sprintf("hide-%d", i)
+	}
+	return seeds
+}
+
+func seedOptions(seed string) string {
+	return fmt.Sprintf(`{"seed":%q}`, seed)
+}
+
+func TestHidingHidesAComponentWhileTheHidingVariantIsPicked(t *testing.T) {
+	picks := map[string]bool{}
+
+	for _, seed := range hidingSeeds() {
+		r := makeResolver(t, hidingJSON, seedOptions(seed))
+		hat, _ := r.variant("hat")
+		_, hasBeard := r.variant("beard")
+
+		picks[hat] = true
+		if hasBeard == (hat == "hood") {
+			t.Errorf("seed %s: hat = %q, beard drawn = %v", seed, hat, hasBeard)
+		}
+	}
+
+	if !picks["hood"] || !picks["none"] || len(picks) != 2 {
+		t.Errorf("hat picks = %v, want hood and none", picks)
+	}
+}
+
+func TestHidingChangesNoOtherPick(t *testing.T) {
+	for _, seed := range hidingSeeds() {
+		a := makeResolver(t, hidingJSON, seedOptions(seed))
+		b := makeResolver(t, plainJSON, seedOptions(seed))
+
+		hatA, _ := a.variant("hat")
+		hatB, _ := b.variant("hat")
+		if hatA != hatB {
+			t.Errorf("seed %s: hat = %q, want %q", seed, hatA, hatB)
+		}
+
+		if hatA != "hood" {
+			beardA, okA := a.variant("beard")
+			beardB, okB := b.variant("beard")
+			if beardA != beardB || okA != okB {
+				t.Errorf("seed %s: beard = %q (%v), want %q (%v)", seed, beardA, okA, beardB, okB)
+			}
+		}
+	}
+}
+
+func TestHidingDoesNotDependOnWhichComponentIsResolvedFirst(t *testing.T) {
+	for _, seed := range hidingSeeds() {
+		first := makeResolver(t, hidingJSON, seedOptions(seed))
+		second := makeResolver(t, hidingJSON, seedOptions(seed))
+		beard, ok := first.variant("beard")
+
+		second.variant("hat")
+		if got, gotOK := second.variant("beard"); got != beard || gotOK != ok {
+			t.Errorf("seed %s: beard = %q (%v), want %q (%v)", seed, got, gotOK, beard, ok)
+		}
+	}
+}
+
+func TestHidingWinsOverTheProbabilityAndVariantOptions(t *testing.T) {
+	r := makeResolver(t, hidingJSON, `{
+		"seed": "hide-options",
+		"hatVariant": "hood",
+		"beardProbability": 100,
+		"beardVariant": "full"
+	}`)
+
+	if got, ok := r.variant("beard"); ok {
+		t.Errorf("beard = %q, want none", got)
+	}
+}
+
+func TestHidingHidesNothingWhileTheHidingComponentIsInvisible(t *testing.T) {
+	r := makeResolver(t, hidingJSON, `{
+		"seed": "hide-invisible",
+		"hatVariant": "hood",
+		"hatProbability": 0
+	}`)
+
+	if got, ok := r.variant("hat"); ok {
+		t.Errorf("hat = %q, want none", got)
+	}
+	if _, ok := r.variant("beard"); !ok {
+		t.Error("beard = none, want a variant")
+	}
+}
+
+func TestHidingHidesTheAliasesOfABaseComponent(t *testing.T) {
+	styleJSON := hidingStyleJSON(`["beard"]`, `, "beardEcho": {"extends": "beard"}`)
+	r := makeResolver(t, styleJSON, `{"seed": "hide-alias", "hatVariant": "hood"}`)
+
+	for _, name := range []string{"beard", "beardEcho"} {
+		if got, ok := r.variant(name); ok {
+			t.Errorf("%s = %q, want none", name, got)
+		}
+	}
+}
+
+func TestHidingHidesOnlyTheAliasAnAliasNameNames(t *testing.T) {
+	styleJSON := hidingStyleJSON(`["beardEcho"]`, `, "beardEcho": {"extends": "beard"}`)
+	r := makeResolver(t, styleJSON, `{"seed": "hide-alias", "hatVariant": "hood"}`)
+
+	if _, ok := r.variant("beard"); !ok {
+		t.Error("beard = none, want a variant")
+	}
+	if got, ok := r.variant("beardEcho"); ok {
+		t.Errorf("beardEcho = %q, want none", got)
+	}
+}
+
+func TestHidingHidesThroughAnAliasOfTheHidingComponent(t *testing.T) {
+	styleJSON := hidingStyleJSON(`["beard"]`, `, "hatTwin": {"extends": "hat"}`)
+
+	for _, seed := range hidingSeeds() {
+		r := makeResolver(t, styleJSON, seedOptions(seed))
+		hat, _ := r.variant("hat")
+		twin, _ := r.variant("hatTwin")
+		hidden := hat == "hood" || twin == "hood"
+
+		if _, ok := r.variant("beard"); ok == hidden {
+			t.Errorf("seed %s: hat = %q, hatTwin = %q, beard drawn = %v", seed, hat, twin, ok)
+		}
+	}
+}
+
+func TestHidingLeavesTheHiddenComponentOutOfTheResolvedSnapshot(t *testing.T) {
+	r := makeResolver(t, hidingJSON, `{"seed": "hide-snapshot", "hatVariant": "hood"}`)
+
+	r.variant("beard")
+	if got, ok := r.resolved()["beardVariant"]; ok {
+		t.Errorf("resolved beardVariant = %v, want it absent", got)
+	}
+}
+
+// Validation rules the cycle out, so the guard is reached only through an
+// unvalidated style, like the lite entry of the JS port.
+func TestHidingEndsACycleAnUnvalidatedStyleLetsThrough(t *testing.T) {
+	s, err := style.NewUnvalidated([]byte(`{
+		"canvas": {"width": 10, "height": 10, "elements": []},
+		"components": {
+			"a": {"width": 10, "height": 10, "variants": {"on": {"elements": [` + hidingRectJSON + `], "hides": ["b"]}}},
+			"b": {"width": 10, "height": 10, "variants": {"on": {"elements": [` + hidingRectJSON + `], "hides": ["a"]}}}
+		}
+	}`))
+	if err != nil {
+		t.Fatalf("style.NewUnvalidated: %v", err)
+	}
+
+	r := newResolver(s, newOptions(map[string]any{"seed": "hide-cycle"}))
+	_, okA := r.variant("a")
+	_, okB := r.variant("b")
+
+	if okA == okB {
+		t.Errorf("a drawn = %v, b drawn = %v, want exactly one", okA, okB)
+	}
+}

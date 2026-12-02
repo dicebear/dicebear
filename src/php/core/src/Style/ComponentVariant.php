@@ -52,6 +52,17 @@ class ComponentVariant
     }
 
     /**
+     * Returns the names of the components this variant hides while it is
+     * rendered, or an empty list when it hides none.
+     *
+     * @return list<string>
+     */
+    public function hides(): array
+    {
+        return $this->data['hides'] ?? [];
+    }
+
+    /**
      * Tests this variant against a single tag-filter token's grammar. With no
      * `$value`, it matches a whole category: the bare `category` tag or any
      * `category:value` tag. With a `$value`, it matches only the exact
