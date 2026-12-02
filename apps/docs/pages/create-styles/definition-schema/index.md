@@ -13,8 +13,8 @@ Every DiceBear avatar style is a JSON file that follows the
 everything needed to generate an avatar: the canvas size, the SVG elements, the
 components that can be randomized, the color palettes, and optional animations.
 The definition is purely declarative, and the rendering logic lives in the
-DiceBear Core. This page documents schema version 3.1.0, the version DiceBear
-11.1 uses. For a guided example, see
+DiceBear Core. This page documents schema version 3.2.0, the version DiceBear
+11.2 uses. For a guided example, see
 [Create an avatar style from scratch](/create-styles/from-scratch/).
 
 ## Top-level structure
@@ -758,6 +758,6 @@ your style definition so editors like VS Code provide autocomplete and inline
 validation:
 
 ```http
-https://cdn.hopjs.net/npm/@dicebear/schema@3.1.0/dist/definition.min.json
-https://cdn.hopjs.net/npm/@dicebear/schema@3.1.0/dist/options.min.json
+https://cdn.hopjs.net/npm/@dicebear/schema@3.2.0/dist/definition.min.json
+https://cdn.hopjs.net/npm/@dicebear/schema@3.2.0/dist/options.min.json
 ```

@@ -395,7 +395,7 @@ autocomplete and validate your definition file:
 
 ```json
 {
-  "$schema": "https://cdn.hopjs.net/npm/@dicebear/schema@3.1.0/dist/definition.min.json",
+  "$schema": "https://cdn.hopjs.net/npm/@dicebear/schema@3.2.0/dist/definition.min.json",
   "canvas": { ... }
 }
 ```
