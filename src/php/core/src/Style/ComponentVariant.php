@@ -52,8 +52,9 @@ class ComponentVariant
     }
 
     /**
-     * Returns the names of the components this variant hides while it is
-     * rendered, or an empty list when it hides none.
+     * Returns the names of the components this variant hides while it is the
+     * picked variant of its component, whether that component is drawn or not,
+     * or an empty list when it hides none.
      *
      * @return list<string>
      */

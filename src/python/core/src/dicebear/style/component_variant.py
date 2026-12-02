@@ -34,8 +34,9 @@ class ComponentVariant:
         return cast("list[str]", self._data.get("tags", []))
 
     def hides(self) -> list[str]:
-        """Return the names of the components this variant hides while it is
-        rendered, or an empty list when it hides none.
+        """Return the names of the components this variant hides while it is the
+        picked variant of its component, whether that component is drawn or
+        not, or an empty list when it hides none.
         """
         return cast("list[str]", self._data.get("hides", []))
 

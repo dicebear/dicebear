@@ -31,8 +31,9 @@ impl ComponentVariant {
         &self.tags
     }
 
-    /// The names of the components this variant hides while it is rendered,
-    /// or an empty slice when it hides none. Consumed by the hiding index in
+    /// The names of the components this variant hides while it is the picked
+    /// variant of its component, whether that component is drawn or not, or an
+    /// empty slice when it hides none. Consumed by the hiding index in
     /// `Style`.
     pub(crate) fn hides(&self) -> &[String] {
         &self.hides

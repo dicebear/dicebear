@@ -9,7 +9,8 @@ type ComponentVariant struct {
 	Weight   *float64  `json:"weight"`
 	Tags     []string  `json:"tags"`
 	// Hides holds the names of the components this variant hides while it
-	// is rendered, or nil when it hides none.
+	// is the picked variant of its component, whether that component is
+	// drawn or not, or nil when it hides none.
 	Hides []string `json:"hides"`
 }
 
