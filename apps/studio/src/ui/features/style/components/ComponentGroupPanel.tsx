@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { MAX_VARIANT_HIDES } from '@shared/settings';
-import { findHideChain, hideOptions, hidersOf, hidesOthers, toDefinitionHides } from '@shared/hideChains';
+import { findHideChain, hideOptions, hidersOf, hidesOthers, hideUses, toDefinitionHides } from '@shared/hideChains';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -224,10 +224,19 @@ function HidesTab({ group }: { group: string }) {
   const update = useAppStore((state) => state.updateComponentSettings);
   const hides = components[group].settings.hides;
 
-  const options = hideOptions(components, group);
-  const chain = findHideChain(components, group);
-  const hiders = hidersOf(components, group);
-  const others = options.filter((name) => hidesOthers(components, name));
+  // The entries of every group's hides, built once per change of the style
+  // instead of once per option.
+  const uses = useMemo(() => hideUses(components), [components]);
+  const { options, chain, hiders, others } = useMemo(() => {
+    const options = hideOptions(components, group);
+
+    return {
+      options,
+      chain: findHideChain(components, group, uses),
+      hiders: hidersOf(components, group, uses),
+      others: options.filter((name) => hidesOthers(components, name, uses)),
+    };
+  }, [components, group, uses]);
   // A hidden group cannot hide others, and a group that hides others cannot
   // be hidden. Either would make a chain.
   const blocked = new Set(hiders.length > 0 ? options : others);

@@ -48,8 +48,12 @@ export function hideOptions(components: Components, group: string): string[] {
     .sort();
 }
 
-/** Every entry of `hides` the definition will have. */
-function hideUses(components: Components): HideUse[] {
+/**
+ * Every entry of `hides` the definition will have. The helpers below take it
+ * as an optional last argument, so a caller that asks several of them can
+ * build it once.
+ */
+export function hideUses(components: Components): HideUse[] {
   return Object.entries(components)
     .filter(([, entry]) => entry.extendsGroup === undefined)
     .flatMap(([group, { settings, collection }]) =>
@@ -65,21 +69,19 @@ function hideUses(components: Components): HideUse[] {
  * Whether `name` hides other groups: a group with a variant that does, or an
  * alias of one, which shares its variants. Such a group cannot be hidden.
  */
-export function hidesOthers(components: Components, name: string): boolean {
+export function hidesOthers(components: Components, name: string, uses = hideUses(components)): boolean {
   const reached = reachOf(components, name);
 
-  return hideUses(components).some(({ group }) => overlaps(reachOf(components, group), reached));
+  return uses.some(({ group }) => overlaps(reachOf(components, group), reached));
 }
 
 /** The groups that hide `group` or one of its aliases. A hidden group cannot hide others. */
-export function hidersOf(components: Components, group: string): string[] {
+export function hidersOf(components: Components, group: string, uses = hideUses(components)): string[] {
   const own = reachOf(components, group);
 
   return [
     ...new Set(
-      hideUses(components)
-        .filter(({ target }) => overlaps(reachOf(components, target), own))
-        .map(({ group: hider }) => hider),
+      uses.filter(({ target }) => overlaps(reachOf(components, target), own)).map(({ group: hider }) => hider),
     ),
   ];
 }
@@ -89,9 +91,7 @@ export function hidersOf(components: Components, group: string): string[] {
  * c, or null. DiceBear cannot render a style with one. With `group`, only a
  * chain one of whose rules belongs to that group.
  */
-export function findHideChain(components: Components, group?: string): string[] | null {
-  const uses = hideUses(components);
-
+export function findHideChain(components: Components, group?: string, uses = hideUses(components)): string[] | null {
   for (const first of uses) {
     const reached = reachOf(components, first.target);
     const second = uses.find(
