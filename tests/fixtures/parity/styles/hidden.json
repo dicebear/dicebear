@@ -1,0 +1,158 @@
+{
+  "canvas": {
+    "width": 100,
+    "height": 100,
+    "elements": [
+      {
+        "type": "component",
+        "name": "facialHair"
+      },
+      {
+        "type": "component",
+        "name": "facialHairEcho"
+      },
+      {
+        "type": "component",
+        "name": "earring"
+      },
+      {
+        "type": "component",
+        "name": "earringRight"
+      },
+      {
+        "type": "component",
+        "name": "hat"
+      },
+      {
+        "type": "component",
+        "name": "hatTwin"
+      }
+    ]
+  },
+  "components": {
+    "hat": {
+      "width": 100,
+      "height": 100,
+      "variants": {
+        "hood": {
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "width": "100",
+                "height": "100",
+                "fill": "#111111"
+              }
+            }
+          ],
+          "hides": [
+            "facialHair"
+          ]
+        },
+        "cap": {
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "width": "100",
+                "height": "100",
+                "fill": "#222222"
+              }
+            }
+          ],
+          "hides": [
+            "earringRight"
+          ]
+        },
+        "none": {
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "width": "100",
+                "height": "100",
+                "fill": "#333333"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "hatTwin": {
+      "extends": "hat"
+    },
+    "facialHair": {
+      "width": 100,
+      "height": 100,
+      "variants": {
+        "beard": {
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "width": "100",
+                "height": "100",
+                "fill": "#444444"
+              }
+            }
+          ]
+        },
+        "mustache": {
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "width": "100",
+                "height": "100",
+                "fill": "#555555"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "facialHairEcho": {
+      "extends": "facialHair"
+    },
+    "earring": {
+      "width": 100,
+      "height": 100,
+      "variants": {
+        "stud": {
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "width": "100",
+                "height": "100",
+                "fill": "#666666"
+              }
+            }
+          ]
+        },
+        "hoop": {
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "width": "100",
+                "height": "100",
+                "fill": "#777777"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "earringRight": {
+      "extends": "earring"
+    }
+  }
+}

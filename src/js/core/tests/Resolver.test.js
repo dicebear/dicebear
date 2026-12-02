@@ -607,6 +607,137 @@ describe('Resolver', () => {
     });
   });
 
+  describe('component hiding', () => {
+    const rect = { type: 'element', name: 'rect', attributes: { width: '10', height: '10' } };
+    const component = (variants, extra = {}) => ({ width: 10, height: 10, ...extra, variants });
+    const definition = (hides = ['beard'], more = {}) => ({
+      canvas: { width: 10, height: 10, elements: [] },
+      components: {
+        hat: component({ hood: { elements: [rect], hides }, none: { elements: [rect] } }),
+        beard: component({ full: { elements: [rect] }, short: { elements: [rect] } }),
+        ...more,
+      },
+    });
+    const seeds = Array.from({ length: 40 }, (_, i) => `hide-${i}`);
+    const hiding = new Style(definition());
+    const plain = new Style({
+      ...definition(),
+      components: {
+        ...definition().components,
+        hat: component({ hood: { elements: [rect] }, none: { elements: [rect] } }),
+      },
+    });
+
+    it('should hide a component while the hiding variant is picked', () => {
+      const picks = new Set();
+
+      for (const seed of seeds) {
+        const resolver = makeResolver(hiding, { seed });
+        const hat = resolver.variant('hat');
+
+        picks.add(hat);
+        assert.equal(resolver.variant('beard') === undefined, hat === 'hood');
+      }
+
+      assert.deepEqual([...picks].sort(), ['hood', 'none']);
+    });
+
+    it('should change no other pick', () => {
+      for (const seed of seeds) {
+        const a = makeResolver(hiding, { seed });
+        const b = makeResolver(plain, { seed });
+
+        assert.equal(a.variant('hat'), b.variant('hat'));
+
+        if (a.variant('hat') !== 'hood') {
+          assert.equal(a.variant('beard'), b.variant('beard'));
+        }
+      }
+    });
+
+    it('should not depend on which component is resolved first', () => {
+      for (const seed of seeds) {
+        const first = makeResolver(hiding, { seed });
+        const second = makeResolver(hiding, { seed });
+        const beard = first.variant('beard');
+
+        second.variant('hat');
+        assert.equal(second.variant('beard'), beard);
+      }
+    });
+
+    it('should win over the probability and variant options', () => {
+      const resolver = makeResolver(hiding, {
+        seed: 'hide-options',
+        hatVariant: 'hood',
+        beardProbability: 100,
+        beardVariant: 'full',
+      });
+
+      assert.equal(resolver.variant('beard'), undefined);
+    });
+
+    it('should hide nothing while the hiding component is invisible', () => {
+      const resolver = makeResolver(hiding, {
+        seed: 'hide-invisible',
+        hatVariant: 'hood',
+        hatProbability: 0,
+      });
+
+      assert.equal(resolver.variant('hat'), undefined);
+      assert.notEqual(resolver.variant('beard'), undefined);
+    });
+
+    it('should hide the aliases of a base component', () => {
+      const style = new Style(definition(['beard'], { beardEcho: { extends: 'beard' } }));
+      const resolver = makeResolver(style, { seed: 'hide-alias', hatVariant: 'hood' });
+
+      assert.equal(resolver.variant('beard'), undefined);
+      assert.equal(resolver.variant('beardEcho'), undefined);
+    });
+
+    it('should hide only the alias an alias name names', () => {
+      const style = new Style(definition(['beardEcho'], { beardEcho: { extends: 'beard' } }));
+      const resolver = makeResolver(style, { seed: 'hide-alias', hatVariant: 'hood' });
+
+      assert.notEqual(resolver.variant('beard'), undefined);
+      assert.equal(resolver.variant('beardEcho'), undefined);
+    });
+
+    it('should hide through an alias of the hiding component', () => {
+      const style = new Style(definition(['beard'], { hatTwin: { extends: 'hat' } }));
+
+      for (const seed of seeds) {
+        const resolver = makeResolver(style, { seed });
+        const hidden = resolver.variant('hat') === 'hood' || resolver.variant('hatTwin') === 'hood';
+
+        assert.equal(resolver.variant('beard') === undefined, hidden);
+      }
+    });
+
+    it('should leave the hidden component out of the resolved snapshot', () => {
+      const resolver = makeResolver(hiding, { seed: 'hide-snapshot', hatVariant: 'hood' });
+
+      resolver.variant('beard');
+      assert.equal(resolver.resolved().beardVariant, undefined);
+    });
+
+    it('should end a cycle the lite entry lets through', async () => {
+      const { Style: LiteStyle } = await import('../lib/lite.js');
+      const style = new LiteStyle({
+        canvas: { width: 10, height: 10, elements: [] },
+        components: {
+          a: component({ on: { elements: [rect], hides: ['b'] } }),
+          b: component({ on: { elements: [rect], hides: ['a'] } }),
+        },
+      });
+      const resolver = makeResolver(style, { seed: 'hide-cycle' });
+      const picks = [resolver.variant('a'), resolver.variant('b')];
+
+      assert.equal(picks.filter((pick) => pick !== undefined).length, 1);
+    });
+  });
+
   describe('variant constraints', () => {
     it('should only pick from style-defined variants', () => {
       const resolver = makeResolver(styleWithComponents, {

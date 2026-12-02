@@ -428,6 +428,19 @@ describe('dicebear optimize', () => {
     assert.deepEqual(collect(read(file)), expected);
   });
 
+  it('keeps the hides list of a variant', () => {
+    const file = fixture('avataaars');
+    const definition = read(file);
+
+    definition.components.top.variants.hijab.hides = ['facialHair'];
+    fs.writeFileSync(file, JSON.stringify(definition));
+
+    assert.equal(runCli(['optimize', file, '-o', file]).status, 0);
+    assert.deepEqual(read(file).components.top.variants.hijab.hides, [
+      'facialHair',
+    ]);
+  });
+
   it('keeps element ids intact', () => {
     const file = fixture('bottts');
     const before = read(file);

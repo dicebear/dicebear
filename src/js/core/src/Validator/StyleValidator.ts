@@ -28,6 +28,7 @@ export class StyleValidator {
     const definition = data as StyleDefinition;
 
     StyleValidator.#validateAliases(definition);
+    StyleValidator.#validateHides(definition);
     StyleValidator.#validateComponentCycles(definition);
     StyleValidator.#validateAnimations(definition);
   }
@@ -75,6 +76,90 @@ export class StyleValidator {
         errors.push({
           instancePath: `/components/${name}/extends`,
           message: `references alias "${target}" — alias chains are not allowed`,
+        });
+      }
+    }
+
+    if (errors.length > 0) {
+      throw new StyleValidationError(errors);
+    }
+  }
+
+  /**
+   * Checks what the schema cannot express about `hides`: every name is a
+   * component of the style, no component hides itself, and no component both
+   * hides and is hidden. The last rule rules out chains, so whether a
+   * component is drawn never depends on more than one other pick. The name of
+   * a base component reaches its aliases, the name of an alias only itself,
+   * and aliases of a hiding component hide too. Runs after
+   * {@link #validateAliases}, so every alias points at a base component here.
+   */
+  static #validateHides(definition: StyleDefinition): void {
+    const components = definition.components;
+
+    if (!components) {
+      return;
+    }
+
+    const entries = Object.entries(components);
+    const reach = (name: string): string[] =>
+      StyleValidator.#isAlias(components[name])
+        ? [name]
+        : [
+            name,
+            ...entries
+              .filter(
+                ([, data]) =>
+                  StyleValidator.#isAlias(data) && data.extends === name,
+              )
+              .map(([alias]) => alias),
+          ];
+    const uses: { path: string; hider: string; target: string }[] = [];
+    const errors: { instancePath: string; message: string }[] = [];
+
+    for (const [hider, data] of entries) {
+      if (StyleValidator.#isAlias(data)) {
+        continue;
+      }
+
+      for (const [variantName, variant] of Object.entries(data.variants)) {
+        for (const [index, target] of (variant.hides ?? []).entries()) {
+          const path = `/components/${hider}/variants/${variantName}/hides/${index}`;
+
+          // Own keys only, as in #validateAliases.
+          if (!Object.prototype.hasOwnProperty.call(components, target)) {
+            errors.push({
+              instancePath: path,
+              message: `references unknown component "${target}"`,
+            });
+          } else {
+            uses.push({ path, hider, target });
+          }
+        }
+      }
+    }
+
+    const hiding = new Set(uses.flatMap(({ hider }) => reach(hider)));
+    const hidden = new Set(uses.flatMap(({ target }) => reach(target)));
+
+    for (const { path, hider, target } of uses) {
+      const own = reach(hider);
+      const reached = reach(target);
+
+      if (reached.some((name) => own.includes(name))) {
+        errors.push({
+          instancePath: path,
+          message: `hides "${target}", a component of its own`,
+        });
+      } else if (reached.some((name) => hiding.has(name))) {
+        errors.push({
+          instancePath: path,
+          message: `hides "${target}", which hides components itself — chains are not allowed`,
+        });
+      } else if (own.some((name) => hidden.has(name))) {
+        errors.push({
+          instancePath: path,
+          message: `belongs to "${hider}", which is hidden itself — chains are not allowed`,
         });
       }
     }

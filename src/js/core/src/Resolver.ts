@@ -41,6 +41,7 @@ export class Resolver<D = unknown> {
   #options: Options<D>;
   #prng: Prng;
   #colorResolving: string[] = [];
+  #hideResolving: string[] = [];
   #result: Record<string, unknown> = {};
   #tagFilterCache?: TagFilter;
 
@@ -201,7 +202,11 @@ export class Resolver<D = unknown> {
     return this.#memo(`${name}Variant`, () => {
       const component = this.#style.components().get(name);
 
-      if (!component || !this.#isVisible(name, component)) {
+      if (
+        !component ||
+        this.#isHidden(name) ||
+        !this.#isVisible(name, component)
+      ) {
         return undefined;
       }
 
@@ -297,6 +302,38 @@ export class Resolver<D = unknown> {
     const raw = this.#options.componentProbability(component.sourceName());
 
     return raw ?? component.probability();
+  }
+
+  /**
+   * Whether a variant picked for another component hides this one. It wins
+   * over the `${name}Probability` and `${name}Variant` options. The PRNG draws
+   * by key, so resolving the hiding component early changes none of its
+   * picks, and a hidden component draws nothing.
+   *
+   * The validator rules out chains, so for a valid style this looks one step
+   * ahead. The lite entry trusts its input: a component met again on the way
+   * counts as not hidden, so a cycle ends instead of recursing.
+   */
+  #isHidden(name: string): boolean {
+    if (this.#hideResolving.includes(name)) {
+      return false;
+    }
+
+    this.#hideResolving.push(name);
+
+    try {
+      for (const { component, variants } of this.#style.hidersOf(name)) {
+        const variant = this.variant(component);
+
+        if (variant !== undefined && variants.has(variant)) {
+          return true;
+        }
+      }
+
+      return false;
+    } finally {
+      this.#hideResolving.pop();
+    }
   }
 
   #isVisible(name: string, component: Component): boolean {

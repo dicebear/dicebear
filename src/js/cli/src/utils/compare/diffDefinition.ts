@@ -212,6 +212,13 @@ export function diffDefinition(
             withDefault(fromVariant.tags, []),
             withDefault(toVariant.tags, []),
           );
+          changed(
+            'variant',
+            variant,
+            'hides',
+            withDefault(fromVariant.hides, []),
+            withDefault(toVariant.hides, []),
+          );
         },
         name,
       );

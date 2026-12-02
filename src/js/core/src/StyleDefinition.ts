@@ -168,6 +168,7 @@ export interface StyleDefinitionComponentVariant {
   readonly elements: readonly StyleDefinitionElement[];
   readonly weight?: number;
   readonly tags?: readonly string[];
+  readonly hides?: readonly string[];
 }
 
 export interface StyleDefinitionComponentBase {
