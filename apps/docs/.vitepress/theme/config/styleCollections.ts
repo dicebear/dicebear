@@ -288,17 +288,6 @@ export const bandPicks: Record<string, string[]> = {
   kids: ['jonna-kids', 'bears', 'sprouts', 'big-smile'],
 };
 
-/** What the most used band shows until the stats have loaded. */
-export const popularFallback = [
-  'avataaars',
-  'initials',
-  'adventurer',
-  'notionists',
-];
-
-/** Trending counts only styles on at least this many websites a month. */
-export const TRENDING_MIN_WEBSITES = 1000;
-
 /**
  * The old categories of the overview, which links of earlier versions still
  * carry as `/styles/#characters`, each with the collection that took its place.
@@ -370,7 +359,6 @@ export function checkStyleCollections(styleNames: string[]): string[] {
       names.map((name) => [`band ${id}`, name]),
     ),
     ...newStyles.styles.map((name) => ['new styles', name]),
-    ...popularFallback.map((name) => ['popular fallback', name]),
   ];
 
   for (const [where, name] of listed) {

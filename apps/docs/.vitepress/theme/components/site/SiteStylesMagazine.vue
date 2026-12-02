@@ -1,13 +1,9 @@
 <script setup lang="ts">
 /**
  * The styles overview before anyone searches or filters, read like an issue:
- * the newest style as the cover story with the others of its release, what
- * people use most and what is rising, one band for each kind of project, the
- * other collections as tiles, and every style from A to Z.
- *
- * The most used and trending bands follow the stats, which load in the
- * browser. Until then the most used band shows a fixed pick, and the trending
- * band waits.
+ * the newest style as the cover story with the others of its release, one
+ * band for each kind of project, the other collections as tiles, and every
+ * style from A to Z.
  */
 import { computed } from 'vue';
 import { useData, withBase } from 'vitepress';
@@ -17,21 +13,17 @@ import { getStyleCardSeeds } from '@theme/config/previewRowSeeds';
 import { normalizeLicense } from '@theme/config/styleCategories';
 import {
   ANIMATED_COLLECTION,
-  TRENDING_MIN_WEBSITES,
   bandPicks,
   collectionStyles,
   getCollection,
   newStyles,
-  popularFallback,
   styleCollections,
 } from '@theme/config/styleCollections';
-import { useStyleRankings } from '@theme/composables/useStyleRankings';
 import { styleDisplayName } from '@theme/utils/styleName';
 import SiteAvatar from './SiteAvatar.vue';
 import SiteStylesBand from './SiteStylesBand.vue';
 
 const { theme } = useData<ThemeOptions>();
-const { rankings, currentMonthLabel, previousMonthLabel } = useStyleRankings();
 
 const names = computed(() => Object.keys(theme.value.avatarStyles));
 const isAnimated = (name: string) =>
@@ -56,34 +48,9 @@ const otherNew = computed(() =>
     })),
 );
 
-const month = computed(() => currentMonthLabel.value?.split(' ')[0] ?? null);
-
-const popular = computed(() => {
-  const rows = rankings.value?.filter((row) => has(row.name));
-
-  return rows && rows.length >= 4
-    ? rows.slice(0, 4).map((row) => row.name)
-    : popularFallback;
-});
-
-const trending = computed(() =>
-  (rankings.value ?? [])
-    .filter(
-      (row) =>
-        has(row.name) &&
-        !row.isNew &&
-        row.growth !== null &&
-        row.growth > 0 &&
-        row.websites >= TRENDING_MIN_WEBSITES,
-    )
-    .sort((a, b) => (b.growth ?? 0) - (a.growth ?? 0))
-    .slice(0, 4)
-    .map((row) => row.name),
-);
-
 interface Band {
   key: string;
-  tone: 'soft' | 'sky' | 'mint' | 'lilac';
+  tone: 'sky' | 'mint' | 'lilac';
   title: string;
   text: string;
   link: { label: string; href: string };
@@ -106,39 +73,11 @@ function purposeBand(id: string, tone: Band['tone']): Band {
   };
 }
 
-const bands = computed<Band[]>(() => {
-  const list: Band[] = [
-    {
-      key: 'popular',
-      tone: 'soft',
-      title: 'Most used',
-      text: month.value
-        ? `The styles on the most websites in ${month.value}.`
-        : 'The styles on the most websites last month.',
-      link: { label: 'Full ranking', href: '/styles/?sort=popular' },
-      styles: popular.value,
-    },
-  ];
-
-  if (trending.value.length === 4 && month.value && previousMonthLabel.value) {
-    list.push({
-      key: 'trending',
-      tone: 'soft',
-      title: 'Trending',
-      text: `The styles that grew most from ${previousMonthLabel.value} to ${month.value}. Only styles on at least ${TRENDING_MIN_WEBSITES.toLocaleString('en-US')} sites count.`,
-      link: { label: 'All by trend', href: '/styles/?sort=trending' },
-      styles: trending.value,
-    });
-  }
-
-  list.push(
-    purposeBand('business', 'sky'),
-    purposeBand('games', 'mint'),
-    purposeBand('kids', 'lilac'),
-  );
-
-  return list;
-});
+const bands = computed<Band[]>(() => [
+  purposeBand('business', 'sky'),
+  purposeBand('games', 'mint'),
+  purposeBand('kids', 'lilac'),
+]);
 
 // The animated tile shows three that move in different ways.
 const TILE_PICKS: Record<string, string[]> = {
