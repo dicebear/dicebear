@@ -42,6 +42,7 @@ export const footerColumns: FooterColumn[] = [
     links: [
       { label: 'Styles', href: '/styles/' },
       { label: 'Animated avatars', href: '/animated-avatars/' },
+      { label: 'Avatars for everyone', href: '/avatars-for-everyone/' },
       { label: 'Playground', href: '/playground/' },
       { label: 'DiceBear Studio', href: '/studio/' },
       { label: 'Editor', href: '/playground/?mode=editor' },

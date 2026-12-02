@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * The last block of a page: a stack of avatars, one line in the section
- * voice, an optional lead and the actions that follow, centered. With a tone
+ * voice, an optional lead, an optional body such as a snippet, and the
+ * actions that follow, centered. With a tone
  * it is a color block, without one it stands on the page.
  */
 import type { SiteTone } from './SiteSection.vue';
@@ -23,6 +24,9 @@ defineProps<{
     </div>
     <h2 class="site-headline">{{ title }}</h2>
     <p v-if="lead" class="site-lead site-closing-lead">{{ lead }}</p>
+    <div v-if="$slots.body" class="site-closing-body">
+      <slot name="body" />
+    </div>
     <div class="site-actions site-closing-actions">
       <slot />
     </div>
@@ -53,6 +57,16 @@ defineProps<{
   &-lead {
     max-width: 640px;
     margin-top: 24px;
+  }
+
+  /* Between the line and the actions: a snippet, a note. */
+  &-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: min(100%, 640px);
+    margin-top: 28px;
   }
 
   &-actions {

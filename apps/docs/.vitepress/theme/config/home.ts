@@ -43,6 +43,7 @@ export const LINKS = {
   docs: '/start/',
   styles: '/styles/',
   animated: '/animated-avatars/',
+  everyone: '/avatars-for-everyone/',
   httpApi: '/integrations/http-api/',
   selfHost: '/recipes/self-host-the-http-api/',
   stats: '/stats/',

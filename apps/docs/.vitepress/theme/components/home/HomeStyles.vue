@@ -158,6 +158,13 @@ const belts = computed(() =>
         Animated avatars
         <ArrowRight :size="18" aria-hidden="true" />
       </a>
+      <a
+        :href="withBase(LINKS.everyone)"
+        class="site-btn site-btn-secondary site-btn-lg"
+      >
+        Avatars for everyone
+        <ArrowRight :size="18" aria-hidden="true" />
+      </a>
     </div>
   </section>
 </template>

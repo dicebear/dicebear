@@ -38,6 +38,12 @@ const rows = computed<AboutRow[]>(() => [
     href: '/licenses/',
   },
   {
+    title: 'Faces for every user',
+    text: 'Jonna and Jonna Kids draw hearing aids, head coverings, vitiligo and eight skin tones as part of the person.',
+    link: 'Avatars for everyone',
+    href: '/avatars-for-everyone/',
+  },
+  {
     title: "Your users' data",
     text: 'The libraries run in your own code, so no data about your users leaves your systems.',
     link: 'How it works',

@@ -21,4 +21,7 @@ hairstyles and head coverings, 29 outfits, eight skin tones and eight kinds of
 facial hair, and some people wear hearing aids. Children in the same look are in
 [Jonna Kids](/styles/jonna-kids/). The style needs DiceBear 11.2.
 
+Both styles together on one page:
+[Avatars for everyone](/avatars-for-everyone/).
+
 </SiteStylePage>

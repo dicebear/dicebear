@@ -210,6 +210,13 @@ const letters = computed(() => {
               Open {{ styleDisplayName(coverStyle) }}
               <ArrowRight :size="18" aria-hidden="true" />
             </a>
+            <a
+              v-if="newStyles.cover.more"
+              :href="withBase(newStyles.cover.more.href)"
+              class="site-btn site-btn-secondary site-btn-lg"
+            >
+              {{ newStyles.cover.more.text }}
+            </a>
           </div>
         </div>
         <div class="site-styles-cover-stickers" aria-hidden="true">
