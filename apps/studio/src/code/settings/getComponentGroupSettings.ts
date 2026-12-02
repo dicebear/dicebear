@@ -47,6 +47,7 @@ export function getComponentGroupSettings(frame: FrameNode, componentGroup: stri
     defaults: {},
     weights: {},
     tags: {},
+    hides: {},
     probability: null,
     rotation: null,
     scale: null,

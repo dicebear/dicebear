@@ -1,11 +1,6 @@
-import {
-  ComponentGroupSettings,
-  DefinitionComponentBase,
-  DefinitionComponents,
-  DefinitionFile,
-  FrameSettings,
-} from '../types';
+import { DefinitionComponentBase, DefinitionComponents, DefinitionFile, FrameSettings } from '../types';
 import { fromDefinitionConstraints } from '../settings/colorConstraints';
+import { fromDefinitionComponent } from '../settings/fromDefinitionComponent';
 import { setColorGroupSettings } from '../settings/setColorGroupSettings';
 import { setComponentGroupSettings } from '../settings/setComponentGroupSettings';
 import { setFrameSettings } from '../settings/setFrameSettings';
@@ -1137,27 +1132,11 @@ export async function importDefinition(
   setFrameSettings(frame, frameSettings);
 
   for (const [groupName, variantNames] of createdVariants) {
-    const entry = components[groupName] as DefinitionComponentBase;
-    const settings: ComponentGroupSettings = {
-      defaults: {},
-      weights: {},
-      tags: {},
-      probability: entry.probability ?? null,
-      rotation: entry.rotate ?? null,
-      scale: entry.scale ?? null,
-      translateX: entry.translate?.x ?? null,
-      translateY: entry.translate?.y ?? null,
-    };
-
-    for (const variantName of variantNames) {
-      const variant = entry.variants[variantName];
-
-      settings.defaults[variantName] = true;
-      settings.weights[variantName] = variant?.weight ?? 1;
-      settings.tags[variantName] = variant?.tags ?? [];
-    }
-
-    setComponentGroupSettings(frame, groupName, settings);
+    setComponentGroupSettings(
+      frame,
+      groupName,
+      fromDefinitionComponent(components[groupName] as DefinitionComponentBase, variantNames),
+    );
   }
 
   for (const [groupName, group] of Object.entries(definition.colors ?? {})) {

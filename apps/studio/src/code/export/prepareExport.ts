@@ -1,4 +1,5 @@
 import rgbHex from 'rgb-hex';
+import { hasOwn } from '@shared/hasOwn';
 import { Export, ExportColorGroup, ExportComponentGroup } from '../types';
 import { findAllComponentGroups, type ComponentGroupsMap } from '../queries/findAllComponentGroups';
 import { findAllColorGroups } from '../queries/findAllColorGroups';
@@ -182,6 +183,10 @@ async function scanItem(
   }
 }
 
+function toNameList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((name): name is string => typeof name === 'string') : [];
+}
+
 function ensureMasterGroupRegistered(
   exportData: Export,
   frame: FrameNode,
@@ -203,12 +208,16 @@ function ensureMasterGroupRegistered(
   }
 
   const settings = getComponentGroupSettings(frame, groupName);
+  // Anything but a list per variant counts as no hidden groups.
+  const hides: Record<string, unknown> =
+    typeof settings.hides === 'object' && settings.hides !== null ? settings.hides : {};
   const componentGroup: ExportComponentGroup = (exportData.components[groupName] = {
     settings: {
       ...settings,
       defaults: {},
       weights: {},
       tags: {},
+      hides: {},
     },
     collection: {},
     width: 0,
@@ -227,6 +236,7 @@ function ensureMasterGroupRegistered(
     componentGroup.settings.defaults[componentName] = settings.defaults[componentName] ?? true;
     componentGroup.settings.weights[componentName] = settings.weights[componentName] ?? 1;
     componentGroup.settings.tags[componentName] = settings.tags[componentName] ?? [];
+    componentGroup.settings.hides[componentName] = toNameList(hasOwn(hides, componentName) && hides[componentName]);
 
     pending.push(component);
   }

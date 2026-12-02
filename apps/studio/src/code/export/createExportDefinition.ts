@@ -7,6 +7,8 @@ import { getLicenseAsText } from '../utils/getLicenseAsText';
 import { parse } from 'svgson';
 import { convertSvgsonToDefinition } from '../utils/convertSvgsonToDefinition';
 import { BACKGROUND_GROUP, createColorGraph, findCycle } from '@shared/colorCycles';
+import { hasOwn } from '@shared/hasOwn';
+import { findHideChain, toDefinitionHides } from '@shared/hideChains';
 import { SCHEMA_URL } from '@shared/schemaVersion';
 import { postProgress } from '../utils/postProgress';
 import { createSerializer } from '../serializer/serializeNode';
@@ -83,13 +85,32 @@ export async function createExportDefinition(exportData: Export, warn: (message:
 
       const weight = componentGroupValue.settings.weights[componentKey] ?? 1;
       const tags = componentGroupValue.settings.tags[componentKey] ?? [];
+      const hides = toDefinitionHides(
+        exportData.components,
+        componentGroupKey,
+        hasOwn(componentGroupValue.settings.hides, componentKey)
+          ? componentGroupValue.settings.hides[componentKey]
+          : [],
+      );
 
       baseEntry.variants[componentKey] = {
         elements: convertSvgsonToDefinition(await parse(componentContentWithSvg)).children ?? [],
         weight: weight === 1 ? undefined : weight,
         tags: tags.length > 0 ? tags : undefined,
+        hides: hides.length > 0 ? hides : undefined,
       };
     }
+  }
+
+  // The panel does not offer a group that hides others, but an imported file
+  // or one from an older version can hold such a chain.
+  const chain = findHideChain(exportData.components);
+
+  if (chain) {
+    warn(
+      `The hidden groups form a chain (${chain[0]} hides ${chain[1]}, which hides ${chain[2]}), so DiceBear cannot ` +
+        `render this style. Remove one of these groups in the Hides tab of ${chain[0]} or ${chain[1]}.`,
+    );
   }
 
   // Collect background color

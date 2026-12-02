@@ -15,6 +15,18 @@ export function isValidVariantTag(tag: string): boolean {
   return tag.length <= MAX_VARIANT_TAG_LENGTH && VARIANT_TAG_PATTERN.test(tag);
 }
 
+// A component name (definition.json `componentName`): camelCase, up to 64
+// characters.
+const COMPONENT_NAME_PATTERN = /^[a-z][a-zA-Z0-9]*$/;
+const MAX_COMPONENT_NAME_LENGTH = 64;
+
+// Schema bound for the components a variant hides (definition.json).
+export const MAX_VARIANT_HIDES = 64;
+
+export function isValidComponentName(name: string): boolean {
+  return name.length <= MAX_COMPONENT_NAME_LENGTH && COMPONENT_NAME_PATTERN.test(name);
+}
+
 // Schema bounds for a minimum contrast ratio (definition.json). Every pair of
 // colors has a ratio of at least 1, so a minimum has to be above it.
 export const MIN_CONTRAST_ABOVE = 1;
@@ -81,10 +93,22 @@ export function sanitizeComponentSettings(settings: ComponentGroupSettings): voi
   // Keep authored variant tags schema-valid: a valid token, unique, capped per
   // variant. No `!` prefix. The exclusion form exists only in the render-option
   // filter, not the data.
-  const tags = settings.tags;
+  sanitizeVariantLists(settings.tags, isValidVariantTag, MAX_VARIANT_TAGS);
 
-  for (const key of Object.keys(tags)) {
-    const raw = tags[key];
+  // The same for the groups a variant hides. A file from before the setting
+  // has none. Whether a name is a group of the style is up to the export,
+  // which knows the groups.
+  if (typeof settings.hides !== 'object' || settings.hides === null || Array.isArray(settings.hides)) {
+    settings.hides = {};
+  }
+
+  sanitizeVariantLists(settings.hides, isValidComponentName, MAX_VARIANT_HIDES);
+}
+
+/** Drops invalid and repeated entries from every list and caps it at `max`. */
+function sanitizeVariantLists(lists: Record<string, unknown>, isValid: (entry: string) => boolean, max: number): void {
+  for (const key of Object.keys(lists)) {
+    const raw = lists[key];
 
     // The common case is an already-valid (often empty) list. Skip it without
     // allocating a scratch Set and array, matching the weights loop above.
@@ -96,12 +120,12 @@ export function sanitizeComponentSettings(settings: ComponentGroupSettings): voi
     const next: string[] = [];
 
     if (Array.isArray(raw)) {
-      for (const tag of raw) {
-        if (typeof tag === 'string' && isValidVariantTag(tag) && !seen.has(tag)) {
-          seen.add(tag);
-          next.push(tag);
+      for (const entry of raw) {
+        if (typeof entry === 'string' && isValid(entry) && !seen.has(entry)) {
+          seen.add(entry);
+          next.push(entry);
 
-          if (next.length === MAX_VARIANT_TAGS) {
+          if (next.length === max) {
             break;
           }
         }
@@ -111,7 +135,7 @@ export function sanitizeComponentSettings(settings: ComponentGroupSettings): voi
     // `next` is `raw` with invalid or duplicate entries dropped, so equal
     // lengths mean nothing changed.
     if (!Array.isArray(raw) || raw.length !== next.length) {
-      tags[key] = next;
+      lists[key] = next;
     }
   }
 }
