@@ -1,10 +1,12 @@
 /**
  * The state of the home page hero: one seed and the styles the fan shows it
- * in. The seed field changes it, or the die rolls a new one.
+ * in. Every visit starts on another of the demo names, the seed field changes
+ * it, or the die rolls a new one.
  */
 import {
   computed,
   inject,
+  onMounted,
   provide,
   ref,
   type ComputedRef,
@@ -78,6 +80,16 @@ export function provideHomeDemo(config: {
   );
 
   const seed = ref(config.seed ?? DEMO_NAMES[0]);
+
+  // The prerendered page carries the first name. Once in the browser, a visit
+  // without a given seed starts on a random one, so the hero looks different
+  // each time. The avatars only draw in the browser, so none of them changes
+  // on screen.
+  onMounted(() => {
+    if (config.seed === undefined) {
+      seed.value = DEMO_NAMES[Math.floor(Math.random() * DEMO_NAMES.length)];
+    }
+  });
   const styleName = ref(config.style);
 
   const style = computed(
