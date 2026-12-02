@@ -21,7 +21,7 @@
     "notices": "node scripts/third-party-notices.mjs"
   },
   "dependencies": {
-    "@dicebear/core": "11.2.0-rc.1",
+    "@dicebear/core": "11.2.0",
     "change-case": "^5.4.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

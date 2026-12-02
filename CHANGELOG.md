@@ -8,6 +8,19 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [11.2.0] - 2026-12-02
+
+The first stable release of 11.2. The code of the cores is the same as in
+11.2.0-rc.1, only the CLI now requires the released styles. Compared to 11.1.0:
+
+- **Core:** A variant can hide other components with `hides`, so a headscarf can
+  hide the beard. Every core requires schema 3.2.0.
+- **CLI:** `dicebear compare` reports changes to `hides`, and the CLI requires
+  `@dicebear/styles` `^11.2.0`.
+- **Styles:** 11.2.0 fixes hearing aids, earrings, the headscarf and the shade
+  under brims in Jonna and Jonna Kids. Jonna now needs DiceBear 11.2 in every
+  language, and Jonna Kids still works with 11.1.
+
 ### Changed
 
 - **CLI:** Requires `@dicebear/styles` `^11.2.0`, which fixes hearing aids,
@@ -971,7 +984,8 @@ See the
 - **BREAKING:** Individual style packages (e.g. `@dicebear/initials`) have been
   removed in favor of `@dicebear/styles`.
 
-[Unreleased]: https://github.com/dicebear/dicebear/compare/v11.2.0-rc.1...HEAD
+[Unreleased]: https://github.com/dicebear/dicebear/compare/v11.2.0...HEAD
+[11.2.0]: https://github.com/dicebear/dicebear/compare/v11.2.0-rc.1...v11.2.0
 [11.2.0-rc.1]:
   https://github.com/dicebear/dicebear/compare/v11.1.0...v11.2.0-rc.1
 [11.1.0]: https://github.com/dicebear/dicebear/compare/v11.1.0-rc.2...v11.1.0
