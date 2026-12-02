@@ -8,6 +8,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- **CLI:** Requires `@dicebear/styles` `^11.2.0`, which fixes hearing aids,
+  earrings and the headscarf in Jonna and Jonna Kids. Jonna now needs DiceBear
+  11.2, because its headscarf hides the beard with `hides`.
+
 ## [11.2.0-rc.1] - 2026-12-02
 
 ### Added
