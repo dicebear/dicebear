@@ -1213,6 +1213,28 @@ function nestedGroupsStyle(groups, leaf) {
   return { canvas: { width: 100, height: 100, elements: [element] } };
 }
 
+// A canvas rendering a hat and a beard, where the hat's `hood` variant hides
+// the given names. `more` adds components, for aliases and chains.
+function hidesStyle(hides, more = {}) {
+  const variant = (extra = {}) => ({ elements: [], ...extra });
+
+  return {
+    canvas: {
+      width: 10,
+      height: 10,
+      elements: [
+        { type: 'component', name: 'hat' },
+        { type: 'component', name: 'beard' },
+      ],
+    },
+    components: {
+      hat: { width: 10, height: 10, variants: { hood: variant({ hides }), none: variant() } },
+      beard: { width: 10, height: 10, variants: { full: variant() } },
+      ...more,
+    },
+  };
+}
+
 // A canvas rendering component `a`, with components given as name → list of
 // referenced component names, or name → source name for an alias. Each
 // reference sits inside a group, so the walk into children is covered too.
@@ -1340,6 +1362,36 @@ const styleValidationCases = [
       bCopy: 'b',
     }),
   },
+  // `hides` names components of the same style. A variant must not hide its own
+  // component, and no component may both hide and be hidden.
+  { id: 'hides-component', definition: hidesStyle(['beard']) },
+  {
+    id: 'hides-alias',
+    definition: hidesStyle(['beardEcho'], { beardEcho: { extends: 'beard' } }),
+  },
+  { id: 'hides-unknown-component', definition: hidesStyle(['moustache']) },
+  { id: 'hides-prototype-member', definition: hidesStyle(['constructor']) },
+  { id: 'hides-own-component', definition: hidesStyle(['hat']) },
+  {
+    id: 'hides-own-component-through-alias',
+    definition: hidesStyle(['hatTwin'], { hatTwin: { extends: 'hat' } }),
+  },
+  {
+    id: 'hides-chain',
+    definition: hidesStyle(['beard'], {
+      beard: { width: 10, height: 10, variants: { full: { elements: [], hides: ['mouth'] } } },
+      mouth: { width: 10, height: 10, variants: { open: { elements: [] } } },
+    }),
+  },
+  {
+    id: 'hides-chain-through-alias',
+    definition: hidesStyle(['beardEcho'], {
+      beard: { width: 10, height: 10, variants: { full: { elements: [], hides: ['mouth'] } } },
+      beardEcho: { extends: 'beard' },
+      mouth: { width: 10, height: 10, variants: { open: { elements: [] } } },
+    }),
+  },
+  { id: 'hides-empty-list', definition: hidesStyle([]) },
   {
     id: 'unknown-root-key',
     definition: { canvas: { width: 100, height: 100, elements: [] }, unexpected: true },
