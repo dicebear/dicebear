@@ -2,24 +2,16 @@
 import { ref, computed } from 'vue';
 import { kebabCase } from 'change-case';
 import Prando from 'prando';
-import { Play, ArrowRight, Star, BarChart3 } from 'lucide-vue-next';
+import { Play, ArrowRight, Star } from 'lucide-vue-next';
 import { siGithub } from 'simple-icons';
 import { UiAvatar, UiButton, UiBadge, UiHeadline, UiDescription, UiContainer, UiSection, UiIcon } from '../ui';
 import { useVisibility } from '../../composables/useVisibility';
 import { useAvatarStyleList } from '../../composables/avatar';
-import { useApiStats } from '../../composables/useApiStats';
-import { formatNumber } from '../../utils/format';
 
 const sectionRef = ref();
 const isVisible = useVisibility(sectionRef, { once: false, threshold: 0.1 });
 
 const avatarStyleList = useAvatarStyleList();
-const apiStats = useApiStats();
-
-const requestsLabel = computed(() => {
-  if (!apiStats.value) return null;
-  return `${formatNumber(apiStats.value.monthlyRequests)} requests in ${apiStats.value.monthLabel}`;
-});
 
 const bgAvatars = computed(() => {
   const prng = new Prando(321);
@@ -95,14 +87,6 @@ const bgAvatars = computed(() => {
           <Star :size="14" class="app-cta-star-icon" />
         </a>
 
-        <a
-          v-if="requestsLabel"
-          href="/stats/"
-          class="app-cta-proof-link"
-        >
-          <BarChart3 :size="16" class="app-cta-stats-icon" />
-          <span>{{ requestsLabel }}</span>
-        </a>
       </div>
     </UiContainer>
   </UiSection>
@@ -196,10 +180,6 @@ const bgAvatars = computed(() => {
       .app-cta-star-icon {
         transform: scale(1.2) rotate(15deg);
       }
-
-      .app-cta-stats-icon {
-        color: var(--vp-c-brand-1);
-      }
     }
   }
 
@@ -207,11 +187,6 @@ const bgAvatars = computed(() => {
     color: #f59e0b;
     fill: #f59e0b;
     transition: transform var(--duration-mid) var(--ease-spring);
-  }
-
-  &-stats-icon {
-    color: var(--vp-c-brand-1);
-    transition: color var(--duration-fast) var(--ease-smooth);
   }
 }
 

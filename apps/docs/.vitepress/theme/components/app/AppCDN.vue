@@ -1,23 +1,10 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { Globe, Zap, Server } from 'lucide-vue-next';
+import { ref } from 'vue';
 import { UiContainer, UiSection, UiSectionHeader, UiCard } from '../ui';
 import { useVisibility } from '../../composables/useVisibility';
-import { useApiStats } from '../../composables/useApiStats';
-import { formatNumber, formatBytes } from '../../utils/format';
 
 const sectionRef = ref();
 const isVisible = useVisibility(sectionRef, { threshold: 0.15 });
-
-const apiStats = useApiStats();
-
-const monthLabel = computed(() => apiStats.value?.monthLabel ?? 'Month');
-
-const stats = computed(() => [
-  { value: apiStats.value ? formatNumber(apiStats.value.monthlyRequests) : '1B+', label: `Requests in ${monthLabel.value}`, icon: Globe },
-  { value: apiStats.value ? formatBytes(apiStats.value.monthlyTraffic) : '3TB+', label: `Data Served in ${monthLabel.value}`, icon: Server },
-  { value: '85%+', label: 'Cache Hit Rate', icon: Zap },
-]);
 </script>
 
 <template>
@@ -69,19 +56,6 @@ const stats = computed(() => [
                   Visit bunny.net &rarr;
                 </a>
                 <span class="app-cdn-ad">Advertisement</span>
-              </div>
-            </div>
-
-            <div class="app-cdn-stats">
-              <div
-                v-for="(stat, index) in stats"
-                :key="stat.label"
-                class="app-cdn-stat-item"
-                :style="{ animationDelay: `${index * 0.1}s` }"
-              >
-                <component :is="stat.icon" class="app-cdn-stat-icon" />
-                <span class="app-cdn-stat-value">{{ stat.value }}</span>
-                <span class="app-cdn-stat-label">{{ stat.label }}</span>
               </div>
             </div>
           </div>
@@ -144,7 +118,7 @@ const stats = computed(() => [
 
   &-card-layout {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 48px;
     align-items: center;
   }
@@ -204,61 +178,6 @@ const stats = computed(() => [
     font-size: 12px;
     color: var(--vp-c-text-3);
   }
-
-  &-stats {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  &-stat-item {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 20px 24px;
-    background: var(--vp-c-bg-soft);
-    border-radius: 14px;
-    opacity: 0;
-    transform: translateX(20px);
-    transition: all 0.3s ease;
-
-    &:hover {
-      background: var(--vp-c-bg);
-      box-shadow: var(--vp-shadow-2);
-    }
-
-    .visible & {
-      animation: app-cdn-stat-reveal 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-  }
-
-  &-stat-icon {
-    width: 20px;
-    height: 20px;
-    color: var(--vp-c-brand-1);
-    flex-shrink: 0;
-  }
-
-  &-stat-value {
-    font-size: 22px;
-    font-weight: 800;
-    color: var(--vp-c-text-1);
-    font-variant-numeric: tabular-nums;
-    min-width: 80px;
-  }
-
-  &-stat-label {
-    font-size: 14px;
-    color: var(--vp-c-text-2);
-    font-weight: 500;
-  }
-}
-
-@keyframes app-cdn-stat-reveal {
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
 }
 
 @media (max-width: 768px) {
@@ -266,18 +185,6 @@ const stats = computed(() => [
     &-card-layout {
       grid-template-columns: 1fr;
       gap: 32px;
-    }
-
-    &-stats {
-      gap: 12px;
-    }
-
-    &-stat-item {
-      padding: 16px 20px;
-    }
-
-    &-stat-value {
-      font-size: 20px;
     }
   }
 }

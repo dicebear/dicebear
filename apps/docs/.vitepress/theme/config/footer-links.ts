@@ -16,7 +16,6 @@ export const resourceLinks: FooterLink[] = [
   { label: 'JS Library', href: '/how-to-use/js-library/' },
   { label: 'HTTP API', href: '/how-to-use/http-api/' },
   { label: 'CLI', href: '/how-to-use/cli/' },
-  { label: 'Statistics', href: '/stats/' },
 ];
 
 const legalLinks: FooterLink[] = [{ label: 'Licenses', href: '/licenses/' }];

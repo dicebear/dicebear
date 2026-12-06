@@ -132,9 +132,6 @@ export default defineConfig<ThemeOptions>({
       noExternal: [
         'vue-countup-v3',
         '@ark-ui/vue',
-        'vue-chartjs',
-        'globe.gl',
-        'three',
       ],
     },
     resolve: {
@@ -172,7 +169,6 @@ export default defineConfig<ThemeOptions>({
         activeMatch: '^/styles',
       },
       { text: 'Playground', link: '/playground/', activeMatch: '^/playground' },
-      { text: 'Stats', link: '/stats/', activeMatch: '^/stats' },
       { text: 'Editor', link: 'https://editor.dicebear.com' },
       {
         text: '9.x',
