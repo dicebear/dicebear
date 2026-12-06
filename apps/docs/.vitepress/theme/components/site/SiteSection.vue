@@ -126,9 +126,33 @@ const titleClass = computed(() =>
     gap: 16px;
   }
 
-  &.is-split &-head {
-    position: sticky;
-    top: var(--site-section-top);
+  /* The head stays in view only while it stands beside the content. The
+     split wraps by its own width, not the window's, so each head width asks
+     the split itself: its flex basis, the widest gap and the 520px basis of
+     the content, as set in `.site-split`. */
+  .site-split {
+    container: site-split / inline-size;
+  }
+
+  @container site-split (min-width: 900px) {
+    .site-split:not(.is-wide, .is-half) > .site-section-head {
+      position: sticky;
+      top: var(--site-section-top);
+    }
+  }
+
+  @container site-split (min-width: 980px) {
+    .site-split.is-wide > .site-section-head {
+      position: sticky;
+      top: var(--site-section-top);
+    }
+  }
+
+  @container site-split (min-width: 1080px) {
+    .site-split.is-half > .site-section-head {
+      position: sticky;
+      top: var(--site-section-top);
+    }
   }
 
   &-stack > &-body {
@@ -140,12 +164,6 @@ const titleClass = computed(() =>
     flex-direction: column;
     gap: 40px;
     min-width: 0;
-  }
-
-  @media (max-width: 959px) {
-    &.is-split &-head {
-      position: static;
-    }
   }
 }
 </style>
