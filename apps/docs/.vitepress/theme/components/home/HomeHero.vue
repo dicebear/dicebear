@@ -7,10 +7,12 @@
  */
 import { onMounted, ref } from 'vue';
 import { useData, withBase } from 'vitepress';
+import { useDebounceFn } from '@vueuse/core';
 import { ArrowRight } from '@lucide/vue';
 import type { ThemeOptions } from '@theme/types';
 import { useHomeDemo } from '@theme/composables/useHomeDemo';
 import { LINKS } from '@theme/config/home';
+import { track } from '@theme/utils/track';
 import SiteAvatar from '../site/SiteAvatar.vue';
 
 const { theme } = useData<ThemeOptions>();
@@ -22,8 +24,20 @@ onMounted(() => {
   mounted.value = true;
 });
 
+// The event names are the ones the old home page sent, so the numbers carry
+// on. Never the seed itself, only that it changed; typing counts once.
+const trackSeedEdited = useDebounceFn(() => {
+  track('Home Demo: Seed Edited', { style: demo.styleName.value });
+}, 700);
+
 function onInput(event: Event) {
   demo.setSeed((event.target as HTMLInputElement).value);
+  trackSeedEdited();
+}
+
+function onRoll() {
+  demo.roll();
+  track('Home Demo: Seed Randomized', { style: demo.styleName.value });
 }
 </script>
 
@@ -74,7 +88,7 @@ function onInput(event: Event) {
         type="button"
         class="site-btn site-btn-accent site-btn-lg"
         :disabled="!mounted"
-        @click="demo.roll()"
+        @click="onRoll"
       >
         Roll
       </button>
@@ -90,7 +104,7 @@ function onInput(event: Event) {
         :href="withBase(LINKS.docs)"
         class="site-btn site-btn-secondary site-btn-lg"
       >
-        Read the docs
+        Get started
         <ArrowRight :size="20" aria-hidden="true" />
       </a>
     </div>

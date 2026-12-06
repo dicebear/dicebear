@@ -5,12 +5,13 @@
  * full of users looks like with that line in place. Fixed style and seeds;
  * the hero does not reach in here.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useData, withBase } from 'vitepress';
 import { ArrowRight } from '@lucide/vue';
 import type { ThemeOptions } from '@theme/types';
 import { demoSnippets } from '@theme/utils/homeSnippets';
 import { FRAMEWORK_GUIDES, LINKS } from '@theme/config/home';
+import { track } from '@theme/utils/track';
 import SiteAvatar from '../site/SiteAvatar.vue';
 import UiCode from '../ui/UiCode.vue';
 
@@ -22,6 +23,11 @@ const SEED = 'Yara';
 const CROWD = ['Yara', 'Oliver', 'Marlene', 'Daniel', 'Uma', 'Dorian'];
 
 const active = ref('http-api');
+
+// Which languages people look at here, not counting the tab that starts open.
+watch(active, (tab) => {
+  track('Home: Code Tab', { tab });
+});
 
 const tabs = computed(() =>
   demoSnippets(STYLE, { seed: SEED }, theme.value.majorVersion),

@@ -14,6 +14,7 @@ import {
   DEFINITION_STYLE,
   LINKS,
 } from '@theme/config/home';
+import { track } from '@theme/utils/track';
 import SiteAvatar from '../site/SiteAvatar.vue';
 import SiteDisclosure from '../site/SiteDisclosure.vue';
 import UiCode from '../ui/UiCode.vue';
@@ -28,6 +29,7 @@ const way = ref<Way>('figma');
 function toggle(next: Way, open: boolean) {
   if (open) {
     way.value = next;
+    track('Home: Own Style Opened', { way: next });
   }
 }
 
