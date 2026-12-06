@@ -1,9 +1,9 @@
 ---
-title: Big Ears Neutral – Avatar Style
+title: Big Ears Neutral Avatar Generator – Free SVG, PNG & API
 description: >
   Cartoon face avatar generator: eyes and mouth on a colored square, no head,
-  hair or ears. Create Big Ears Neutral avatars with the DiceBear avatar API or
-  JavaScript library.
+  hair or ears. Download as SVG or PNG, free for commercial use with
+  attribution.
 layout: page
 sidebar: false
 aside: false

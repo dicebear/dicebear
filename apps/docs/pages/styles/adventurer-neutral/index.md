@@ -1,9 +1,9 @@
 ---
-title: Adventurer Neutral – Avatar Style
+title: Adventurer Neutral Avatar Generator – Free SVG, PNG & API
 description: >
   Cartoon face avatar generator: eyes, eyebrows and mouth on a solid background,
-  no head or hair. Create Adventurer Neutral avatars with the DiceBear avatar
-  API or JavaScript library.
+  no head or hair. Download as SVG or PNG, free for commercial use with
+  attribution.
 layout: page
 sidebar: false
 aside: false

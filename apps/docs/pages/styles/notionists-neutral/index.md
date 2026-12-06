@@ -1,9 +1,8 @@
 ---
-title: Notionists Neutral – Avatar Style
+title: Notionists Neutral Avatar Generator – Free SVG, PNG & API
 description: >
   Hand-drawn face avatar generator: eyes, nose and mouth in loose black lines,
-  no head or body. Create Notionists Neutral avatars with the DiceBear avatar
-  API or JavaScript library.
+  no head or body. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

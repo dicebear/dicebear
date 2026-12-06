@@ -1,9 +1,8 @@
 ---
-title: Croodles – Avatar Style
+title: Croodles Avatar Generator – Free SVG, PNG & API
 description: >
   Free doodle avatar generator with sketchy ink faces, hair, glasses and quirky
-  expressions. Create Croodles avatars with the DiceBear avatar API or
-  JavaScript library.
+  expressions. Download as SVG or PNG, free for commercial use with attribution.
 layout: page
 sidebar: false
 aside: false

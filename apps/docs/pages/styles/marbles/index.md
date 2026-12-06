@@ -1,9 +1,8 @@
 ---
-title: Marbles – Avatar Style
+title: Marbles Avatar Generator – Free SVG, PNG & API
 description: >
   Free hand-drawn avatar generator: a small face on a shaded sphere with hats or
-  headphones. Create Marbles avatars with the DiceBear avatar API or JavaScript
-  library.
+  headphones. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

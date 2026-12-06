@@ -1,9 +1,8 @@
 ---
-title: Lorelei – Avatar Style
+title: Lorelei Avatar Generator – Free SVG, PNG & API
 description: >
   Free hand-drawn avatar generator in fine ink lines with detailed hair and
-  expressive eyes. Create Lorelei avatars with the DiceBear avatar API or
-  JavaScript library.
+  expressive eyes. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

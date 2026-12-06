@@ -1,9 +1,8 @@
 ---
-title: Weave – Avatar Style
+title: Weave Avatar Generator – Free SVG, PNG & API
 description: >
   Free plaid pattern avatar generator that crosses pastel stripes into a woven
-  texture. Create Weave avatars with the DiceBear avatar API or JavaScript
-  library.
+  texture. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

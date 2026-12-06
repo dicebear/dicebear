@@ -1,9 +1,8 @@
 ---
-title: Patchwork – Avatar Style
+title: Patchwork Avatar Generator – Free SVG, PNG & API
 description: >
   Free quilt pattern avatar generator built from traditional blocks like
-  pinwheel and flying geese. Create Patchwork avatars with the DiceBear avatar
-  API or JavaScript library.
+  pinwheel and flying geese. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

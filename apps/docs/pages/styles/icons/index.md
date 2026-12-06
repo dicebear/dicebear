@@ -1,9 +1,8 @@
 ---
-title: Icons – Avatar Style
+title: Icons Avatar Generator – Free SVG, PNG & API
 description: >
   Free icon avatar generator that places a single pictogram on a tinted
-  background. Create Icons avatars with the DiceBear avatar API or JavaScript
-  library.
+  background. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

@@ -1,5 +1,5 @@
 ---
-title: HTTP API – Generate SVG Avatars via URL
+title: Avatar API – Generate SVG and PNG Avatars via URL
 description: >
   Free avatar API and profile picture API by DiceBear. Generate random user
   avatars and user placeholder images with a simple URL. No authentication

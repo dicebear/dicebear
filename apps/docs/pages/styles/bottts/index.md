@@ -1,9 +1,8 @@
 ---
-title: Bottts – Avatar Style
+title: Bottts Avatar Generator – Free SVG, PNG & API
 description: >
   Free robot avatar generator with modular bot heads, faces, antennas and side
-  units. Create Bottts avatars with the DiceBear avatar API or JavaScript
-  library.
+  units. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

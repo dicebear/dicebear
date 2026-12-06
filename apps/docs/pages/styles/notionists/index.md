@@ -1,9 +1,8 @@
 ---
-title: Notionists – Avatar Style
+title: Notionists Avatar Generator – Free SVG, PNG & API
 description: >
   Free hand-drawn avatar generator with black-line characters holding phones or
-  coffee cups. Create Notionists avatars with the DiceBear avatar API or
-  JavaScript library.
+  coffee cups. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

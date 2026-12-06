@@ -1,9 +1,8 @@
 ---
-title: Loops – Avatar Style
+title: Loops Avatar Generator – Free SVG, PNG & API
 description: >
   Free abstract avatar generator that tiles arcs and wavy strokes into a
-  two-tone pattern. Create Loops avatars with the DiceBear avatar API or
-  JavaScript library.
+  two-tone pattern. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

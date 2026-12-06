@@ -1,9 +1,9 @@
 ---
-title: Glyphs – Avatar Style
+title: Glyphs Avatar Generator – Free SVG, PNG & API
 description: >
   Free minimal avatar generator: a shoulder silhouette with a glyph-like
-  headpiece in a circle. Create Glyphs avatars with the DiceBear avatar API or
-  JavaScript library.
+  headpiece in a circle. Download as SVG or PNG, free for commercial use with
+  attribution.
 layout: page
 sidebar: false
 aside: false

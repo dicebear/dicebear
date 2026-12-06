@@ -1,9 +1,8 @@
 ---
-title: Voxel Art – Avatar Style
+title: Voxel Art Avatar Generator – Free SVG, PNG & API
 description: >
   Free voxel avatar generator: 3D cube characters with hair, outfits, glasses
-  and beards. Create Voxel Art avatars with the DiceBear avatar API or
-  JavaScript library.
+  and beards. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

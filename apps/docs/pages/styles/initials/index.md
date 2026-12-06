@@ -2,8 +2,8 @@
 title: Initials – Avatar Placeholder API
 description: >
   Free initials avatar generator and placeholder API: one or two letters on a
-  colored square, from any name. Create Initials avatars with the DiceBear
-  avatar API or JavaScript library.
+  colored square, from any name. Download as SVG or PNG, free for commercial
+  use.
 layout: page
 sidebar: false
 aside: false

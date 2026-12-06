@@ -1,9 +1,8 @@
 ---
-title: Gaze – Avatar Style
+title: Gaze Avatar Generator – Free SVG, PNG & API
 description: >
   Free minimal avatar generator: a pair of eyes on a colored shape, optionally
-  animated. Create Gaze avatars with the DiceBear avatar API or JavaScript
-  library.
+  animated. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

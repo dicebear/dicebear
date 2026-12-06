@@ -1,9 +1,8 @@
 ---
-title: Thumbs – Avatar Style
+title: Thumbs Avatar Generator – Free SVG, PNG & API
 description: >
   Free default avatar generator: rounded thumb-shaped characters with simple
-  faces. Create Thumbs avatars with the DiceBear avatar API or JavaScript
-  library.
+  faces. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

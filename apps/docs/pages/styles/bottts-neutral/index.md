@@ -1,9 +1,8 @@
 ---
-title: Bottts Neutral – Avatar Style
+title: Bottts Neutral Avatar Generator – Free SVG, PNG & API
 description: >
   Robot face avatar generator: robot eyes and mouth on a colored square, no head
-  or antennas. Create Bottts Neutral avatars with the DiceBear avatar API or
-  JavaScript library.
+  or antennas. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

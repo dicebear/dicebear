@@ -1,9 +1,8 @@
 ---
-title: Squircles – Avatar Style
+title: Squircles Avatar Generator – Free SVG, PNG & API
 description: >
   Free abstract avatar generator that nests rounded squares into soft tonal
-  layers. Create Squircles avatars with the DiceBear avatar API or JavaScript
-  library.
+  layers. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

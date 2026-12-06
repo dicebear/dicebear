@@ -1,9 +1,8 @@
 ---
-title: Gaze 3D – Avatar Style
+title: Gaze 3D Avatar Generator – Free SVG, PNG & API
 description: >
   Free minimal avatar generator: a pair of eyes floating in front of a turned 3D
-  slab, optionally animated. Create Gaze 3D avatars with the DiceBear avatar API
-  or JavaScript library.
+  slab, optionally animated. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

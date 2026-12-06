@@ -1,9 +1,8 @@
 ---
-title: Blobs – Avatar Style
+title: Blobs Avatar Generator – Free SVG, PNG & API
 description: >
   Free abstract avatar generator that stacks soft organic shapes in shades of
-  one hue. Create Blobs avatars with the DiceBear avatar API or JavaScript
-  library.
+  one hue. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

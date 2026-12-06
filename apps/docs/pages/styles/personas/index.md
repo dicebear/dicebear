@@ -1,9 +1,8 @@
 ---
-title: Personas – Avatar Style
+title: Personas Avatar Generator – Free SVG, PNG & API
 description: >
   Free flat design avatar generator covering a broad range of ages, hair, beards
-  and glasses. Create Personas avatars with the DiceBear avatar API or
-  JavaScript library.
+  and glasses. Download as SVG or PNG, free for commercial use with attribution.
 layout: page
 sidebar: false
 aside: false

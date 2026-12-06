@@ -1,9 +1,8 @@
 ---
-title: Lorelei Neutral – Avatar Style
+title: Lorelei Neutral Avatar Generator – Free SVG, PNG & API
 description: >
   Hand-drawn face avatar generator: eyes, nose and mouth in delicate ink lines,
-  no head or hair. Create Lorelei Neutral avatars with the DiceBear avatar API
-  or JavaScript library.
+  no head or hair. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

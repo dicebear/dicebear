@@ -2,8 +2,7 @@
 title: Identicon – SVG Identicon API
 description: >
   Free identicon generator and SVG identicon API: symmetrical pixel patterns
-  from any seed, name or ID. Create Identicon avatars with the DiceBear avatar
-  API or JavaScript library.
+  from any seed, name or ID. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

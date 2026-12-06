@@ -1,9 +1,9 @@
 ---
-title: Micah – Avatar Style
+title: Micah Avatar Generator – Free SVG, PNG & API
 description: >
   Free flat design avatar generator with clean half-body portraits and bold
-  color combinations. Create Micah avatars with the DiceBear avatar API or
-  JavaScript library.
+  color combinations. Download as SVG or PNG, free for commercial use with
+  attribution.
 layout: page
 sidebar: false
 aside: false

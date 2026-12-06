@@ -1,9 +1,9 @@
 ---
-title: Bears – Avatar Style
+title: Bears Avatar Generator – Free SVG, PNG & API
 description: >
   Free bear avatar generator: friendly bears from the shoulders up in 32
-  outfits, with hats, glasses and a party horn. Create Bears avatars with the
-  DiceBear avatar API or JavaScript library.
+  outfits, with hats, glasses and a party horn. Download as SVG or PNG, free for
+  commercial use.
 layout: page
 sidebar: false
 aside: false

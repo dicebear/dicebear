@@ -1,9 +1,8 @@
 ---
-title: Croodles Neutral – Avatar Style
+title: Croodles Neutral Avatar Generator – Free SVG, PNG & API
 description: >
   Doodle face avatar generator: eyes, nose and mouth in loose ink lines, no head
-  or hair. Create Croodles Neutral avatars with the DiceBear avatar API or
-  JavaScript library.
+  or hair. Download as SVG or PNG, free for commercial use with attribution.
 layout: page
 sidebar: false
 aside: false

@@ -1,9 +1,8 @@
 ---
-title: Sprouts – Avatar Style
+title: Sprouts Avatar Generator – Free SVG, PNG & API
 description: >
   Free plant avatar generator: potted succulents, seedlings and tulips with
-  smiling faces. Create Sprouts avatars with the DiceBear avatar API or
-  JavaScript library.
+  smiling faces. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

@@ -1,8 +1,8 @@
 ---
-title: Landscape – Avatar Style
+title: Landscape Avatar Generator – Free SVG, PNG & API
 description: >
   Free landscape avatar generator with layered mountain ridges under a soft sun.
-  Create Landscape avatars with the DiceBear avatar API or JavaScript library.
+  Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

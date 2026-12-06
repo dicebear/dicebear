@@ -1,10 +1,9 @@
 ---
-title: Dogs – Avatar Style
+title: Dogs Avatar Generator – Free SVG, PNG & API
 description: >
   Free dog avatar generator: mongrels built from eight ears, six muzzles and a
   coat of markings, with collars, bandanas and toys, a scene behind the dog,
-  optionally animated. Create Dogs avatars with the DiceBear avatar API or
-  JavaScript library.
+  optionally animated. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

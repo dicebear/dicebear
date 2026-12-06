@@ -1,9 +1,8 @@
 ---
-title: Disco – Avatar Style
+title: Disco Avatar Generator – Free SVG, PNG & API
 description: >
   Free abstract avatar generator with halftone grids of shapes on a colored
-  background. Create Disco avatars with the DiceBear avatar API or JavaScript
-  library.
+  background. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

@@ -1,9 +1,8 @@
 ---
-title: Constellation – Avatar Style
+title: Constellation Avatar Generator – Free SVG, PNG & API
 description: >
   Free star map avatar generator that connects bright stars into a unique night
-  sky. Create Constellation avatars with the DiceBear avatar API or JavaScript
-  library.
+  sky. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

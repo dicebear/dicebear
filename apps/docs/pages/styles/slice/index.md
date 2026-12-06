@@ -1,9 +1,8 @@
 ---
-title: Slice – Avatar Style
+title: Slice Avatar Generator – Free SVG, PNG & API
 description: >
   Free abstract avatar generator that cuts a silhouette into shifted horizontal
-  bands. Create Slice avatars with the DiceBear avatar API or JavaScript
-  library.
+  bands. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

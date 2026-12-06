@@ -1,9 +1,8 @@
 ---
-title: Shape Grid – Avatar Style
+title: Shape Grid Avatar Generator – Free SVG, PNG & API
 description: >
   Free geometric avatar generator that arranges four simple shapes in a 2×2
-  grid. Create Shape Grid avatars with the DiceBear avatar API or JavaScript
-  library.
+  grid. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

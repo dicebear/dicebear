@@ -1,9 +1,9 @@
 ---
-title: Fun Emoji – Avatar Style
+title: Fun Emoji Avatar Generator – Free SVG, PNG & API
 description: >
   Free emoji avatar generator: one expressive face on a colored square,
-  sometimes with sunglasses. Create Fun Emoji avatars with the DiceBear avatar
-  API or JavaScript library.
+  sometimes with sunglasses. Download as SVG or PNG, free for commercial use
+  with attribution.
 layout: page
 sidebar: false
 aside: false

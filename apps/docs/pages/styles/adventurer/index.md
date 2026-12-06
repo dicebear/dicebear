@@ -1,9 +1,8 @@
 ---
-title: Adventurer – Avatar Style
+title: Adventurer Avatar Generator – Free SVG, PNG & API
 description: >
   Free cartoon avatar generator with expressive faces, bold outlines and varied
-  hairstyles. Create Adventurer avatars with the DiceBear avatar API or
-  JavaScript library.
+  hairstyles. Download as SVG or PNG, free for commercial use with attribution.
 layout: page
 sidebar: false
 aside: false

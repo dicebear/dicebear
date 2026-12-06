@@ -1,9 +1,8 @@
 ---
-title: Cameo – Avatar Style
+title: Cameo Avatar Generator – Free SVG, PNG & API
 description: >
   Free one-color portrait avatar generator: head, hair and mouth in a single
-  hue, no eyes. Create Cameo avatars with the DiceBear avatar API or JavaScript
-  library.
+  hue, no eyes. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

@@ -1,9 +1,8 @@
 ---
-title: Glass – Avatar Style
+title: Glass Avatar Generator – Free SVG, PNG & API
 description: >
   Free gradient avatar generator with smooth color blends and a soft glassy
-  sheen. Create Glass avatars with the DiceBear avatar API or JavaScript
-  library.
+  sheen. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false
