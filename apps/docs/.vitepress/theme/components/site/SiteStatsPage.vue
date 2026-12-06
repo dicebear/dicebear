@@ -24,6 +24,7 @@ const {
   currentMonthLabel,
   requests,
   downloads,
+  stars,
   requestsPerSecond,
   month,
   versions,
@@ -81,14 +82,17 @@ const source = ref('api');
 const sources = computed(() => [
   { key: 'api', label: 'HTTP API' },
   ...downloads.value.map((chart) => ({ key: chart.key, label: chart.label })),
+  ...(stars.value ? [{ key: 'stars', label: 'New GitHub stars' }] : []),
 ]);
 
-const series = computed(() =>
-  source.value === 'api'
-    ? (requests.value ?? null)
-    : (downloads.value.find((item) => item.key === source.value)?.series ??
-      null),
-);
+const series = computed(() => {
+  if (source.value === 'api') return requests.value ?? null;
+  if (source.value === 'stars') return stars.value;
+
+  return (
+    downloads.value.find((item) => item.key === source.value)?.series ?? null
+  );
+});
 
 const bars = computed(() => {
   const s = series.value;
@@ -142,8 +146,9 @@ const chartLabel = computed(() => {
       :crumbs="[{ text: 'Home', link: '/' }, { text: 'Statistics' }]"
       title="In numbers"
     >
-      Every avatar the hosted API serves is counted, and the package registries
-      report their downloads. All figures cover complete calendar months.
+      Every avatar the hosted API serves is counted, the package registries
+      report their downloads and GitHub reports the stars. All figures cover
+      complete calendar months.
     </SitePageHead>
 
     <div v-if="apiStatsFailed" class="site-container">
@@ -239,7 +244,7 @@ const chartLabel = computed(() => {
       tone="lilac"
       layout="stack"
       title="Month by month"
-      hint="Monthly totals for the hosted HTTP API and the package registries. A month shows up once it is complete."
+      hint="Monthly totals for the hosted HTTP API and the package registries, and the stars the GitHub repository gained each month. A month shows up once it is complete."
       class="site-stats-page-months"
     >
       <div class="site-stats-page-sources" role="group" aria-label="Source">

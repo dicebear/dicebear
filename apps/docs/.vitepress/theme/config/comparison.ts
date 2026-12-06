@@ -66,7 +66,7 @@ export function buildComparisonRows({
   animatedStyleCount,
 }: ComparisonContext): ComparisonRow[] {
   const githubStars: Record<ComparisonServiceKey, ComparisonCellValue> = {
-    dicebear: stars['dicebear/dicebear'] || '9.2k',
+    dicebear: stars['dicebear/dicebear'] || '10.2k',
     boringAvatars: stars['boringdesigners/boring-avatars'] || '6.3k',
     avvvatars: stars['nusu/avvvatars'] || '2k',
     multiavatar: stars['multiavatar/Multiavatar'] || '1.9k',

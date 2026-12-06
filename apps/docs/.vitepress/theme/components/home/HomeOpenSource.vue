@@ -10,13 +10,14 @@ import { siGithub } from 'simple-icons';
 import type { ThemeOptions } from '@theme/types';
 import { normalizeLicense } from '@theme/config/styleCategories';
 import { FIRST_COMMIT, LINKS } from '@theme/config/home';
+import { useGithubStars } from '@theme/composables/useGithubStars';
 import UiIcon from '../ui/UiIcon.vue';
 
 const { theme } = useData<ThemeOptions>();
 
-const stars = computed(
-  () => theme.value.githubStars?.['dicebear/dicebear'] ?? '',
-);
+const githubStars = useGithubStars();
+
+const stars = computed(() => githubStars.value['dicebear/dicebear'] ?? '');
 
 const cc0 = computed(
   () =>

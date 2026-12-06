@@ -1,18 +1,15 @@
 <script setup lang="ts">
 /** The star button: the one filled button of the header. */
 import { computed } from 'vue';
-import { useData } from 'vitepress';
 import { siGithub } from 'simple-icons';
 import UiIcon from '@theme/components/ui/UiIcon.vue';
-import type { ThemeOptions } from '@theme/types';
+import { useGithubStars } from '@theme/composables/useGithubStars';
 
 defineProps<{ compact?: boolean }>();
 
-const { theme } = useData<ThemeOptions>();
+const githubStars = useGithubStars();
 
-const stars = computed(
-  () => theme.value.githubStars?.['dicebear/dicebear'] ?? '',
-);
+const stars = computed(() => githubStars.value['dicebear/dicebear'] ?? '');
 </script>
 
 <template>
