@@ -106,12 +106,12 @@ leave the authentication empty.
 
 ## Tools
 
-| Tool                | What it does                                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------------------ |
-| `list_styles`       | Lists the styles with artist, license, credit line, a preview link and whether they are animated |
-| `get_style_options` | Returns every option of a style with its type, allowed values and bounds                         |
-| `build_avatar_url`  | Checks the options and returns an avatar URL in SVG, PNG, JPEG, WebP, AVIF or JSON               |
-| `render_avatar`     | Returns the SVG markup of an avatar, to save as a file or put into a page                        |
+| Tool                | What it does                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `list_styles`       | Lists the styles with artist, license, a preview link and whether they are animated, on request with credit lines |
+| `get_style_options` | Returns every option of a style with its type, allowed values and bounds, and its credit line                     |
+| `build_avatar_url`  | Checks the options and returns an avatar URL in SVG, PNG, JPEG, WebP, AVIF or JSON                                |
+| `render_avatar`     | Returns the SVG markup of an avatar, to save as a file or put into a page                                         |
 
 When an option does not fit the style, the server lists every problem in one
 answer, with the values the style allows, and the assistant corrects its call.
@@ -119,12 +119,40 @@ answer, with the values the style allows, and the assistant corrects its call.
 ## Things to ask
 
 - "Which DiceBear styles can I use without crediting the artist?"
-- "Give me a Lorelei avatar URL for the seed jane@example.com with a light blue
+- "Give me a Lorelei avatar URL for the seed jane-doe with a light blue
   background."
 - "Show me three animated styles that would suit a children's learning app."
 - "Add DiceBear avatars as the fallback for missing profile pictures in the user
   list component."
 - "Save a Pixel Art avatar as SVG for every name in users.csv."
+
+## Troubleshooting
+
+### The client can't connect
+
+Check that the URL is exactly `https://api.dicebear.com/mcp`, the transport is
+Streamable HTTP and no sign-in is set. The server has no OAuth, so a client that
+tries to sign in fails.
+
+### The assistant answers without the tools
+
+Many chat apps turn connectors on per chat, often in the menu next to the input
+field. Check that DiceBear is on there, and name DiceBear in your request.
+
+### Requests fail with status 429
+
+The server limits how many requests a client sends in a short time. Wait a
+moment and try again.
+
+### The tools look out of date
+
+Clients keep the tool list from when they connected. Reconnect or restart the
+client after a DiceBear release.
+
+### Something else
+
+Open an issue on [GitHub](https://github.com/dicebear/dicebear/issues) with the
+client, the request and the error message.
 
 ## Terms
 
