@@ -6,7 +6,7 @@
  * versions and output formats. Everything arrives after mount; the tiles
  * keep their room until then.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { formatNumber } from '@theme/utils/format';
 import { apiStatsFailed } from '@theme/composables/useApiStats';
 import { spellNumber, useStatsCharts } from '@theme/composables/useStatsCharts';
@@ -24,6 +24,7 @@ const {
   currentMonthLabel,
   requests,
   downloads,
+  stars,
   requestsPerSecond,
   month,
   versions,
@@ -81,14 +82,17 @@ const source = ref('api');
 const sources = computed(() => [
   { key: 'api', label: 'HTTP API' },
   ...downloads.value.map((chart) => ({ key: chart.key, label: chart.label })),
+  ...(stars.value ? [{ key: 'stars', label: 'New GitHub stars' }] : []),
 ]);
 
-const series = computed(() =>
-  source.value === 'api'
-    ? (requests.value ?? null)
-    : (downloads.value.find((item) => item.key === source.value)?.series ??
-      null),
-);
+const series = computed(() => {
+  if (source.value === 'api') return requests.value ?? null;
+  if (source.value === 'stars') return stars.value;
+
+  return (
+    downloads.value.find((item) => item.key === source.value)?.series ?? null
+  );
+});
 
 const bars = computed(() => {
   const s = series.value;
@@ -109,6 +113,57 @@ const bars = computed(() => {
     ),
   }));
 });
+
+/**
+ * The month the readout above the bars shows, the latest by default. A
+ * tap, a drag along the bars or the mouse picks another, so the exact
+ * values are within reach on a phone too, where no tooltip appears.
+ */
+const picked = ref<number | null>(null);
+
+watch(source, () => {
+  picked.value = null;
+});
+
+const active = computed(() => {
+  const list = bars.value;
+
+  if (list.length === 0) return null;
+
+  const index = Math.min(picked.value ?? list.length - 1, list.length - 1);
+
+  return { index, ...list[index] };
+});
+
+/** 1.84 billion, 434,512: the picked value as a person would say it. */
+const activeFigure = computed(() =>
+  active.value ? spellNumber(active.value.value) : null,
+);
+
+function pick(event: PointerEvent) {
+  const target = event.currentTarget as HTMLElement;
+  const rect = target.getBoundingClientRect();
+  const count = bars.value.length;
+
+  if (count === 0 || rect.width === 0) return;
+
+  const index = Math.floor(((event.clientX - rect.left) / rect.width) * count);
+
+  picked.value = Math.max(0, Math.min(count - 1, index));
+}
+
+/** A mouse that leaves hands back to the latest month, a finger does not. */
+function unpick(event: PointerEvent) {
+  if (event.pointerType === 'mouse') picked.value = null;
+}
+
+/** While a month is picked the others step back, the latest included. */
+function barOpacity(bar: { opacity: string }, index: number): string {
+  if (index === active.value?.index) return '1';
+  if (picked.value === null) return bar.opacity;
+
+  return (Number(bar.opacity) * 0.45).toFixed(2);
+}
 
 const axis = computed(() => {
   const list = bars.value;
@@ -142,8 +197,9 @@ const chartLabel = computed(() => {
       :crumbs="[{ text: 'Home', link: '/' }, { text: 'Statistics' }]"
       title="In numbers"
     >
-      Every avatar the hosted API serves is counted, and the package registries
-      report their downloads. All figures cover complete calendar months.
+      Every avatar the hosted API serves is counted, the package registries
+      report their downloads and GitHub reports the stars. All figures cover
+      complete calendar months.
     </SitePageHead>
 
     <div v-if="apiStatsFailed" class="site-container">
@@ -239,7 +295,7 @@ const chartLabel = computed(() => {
       tone="lilac"
       layout="stack"
       title="Month by month"
-      hint="Monthly totals for the hosted HTTP API and the package registries. A month shows up once it is complete."
+      hint="Monthly totals for the hosted HTTP API and the package registries, and the stars the GitHub repository gained each month. A month shows up once it is complete."
       class="site-stats-page-months"
     >
       <div class="site-stats-page-sources" role="group" aria-label="Source">
@@ -255,12 +311,26 @@ const chartLabel = computed(() => {
         </button>
       </div>
       <div class="site-stats-page-chart">
-        <div class="site-stats-page-bars" role="img" :aria-label="chartLabel">
+        <SiteStat
+          size="sm"
+          class="site-stats-page-readout"
+          aria-hidden="true"
+          :value="activeFigure?.value ?? '\xa0'"
+          :unit="activeFigure?.unit"
+          :label="active?.label ?? '\xa0'"
+        />
+        <div
+          class="site-stats-page-bars"
+          role="img"
+          :aria-label="chartLabel"
+          @pointerdown="pick"
+          @pointermove="pick"
+          @pointerleave="unpick"
+        >
           <span
-            v-for="bar in bars"
+            v-for="(bar, index) in bars"
             :key="bar.label"
-            :title="`${bar.label}: ${formatNumber(bar.value)}`"
-            :style="{ height: bar.height, opacity: bar.opacity }"
+            :style="{ height: bar.height, opacity: barOpacity(bar, index) }"
           ></span>
         </div>
         <div class="site-stats-page-axis" aria-hidden="true">
@@ -374,18 +444,28 @@ const chartLabel = computed(() => {
     gap: 8px;
   }
 
-  /* Bars with round tops, the older months fainter. */
+  &-readout {
+    margin-bottom: 20px;
+  }
+
+  /* Bars with round tops, the older months fainter. The picked month stands
+     in full color. A sideways drag picks months, an up or down one still
+     scrolls the page. */
   &-bars {
     display: flex;
     align-items: flex-end;
     gap: 0.8%;
     height: clamp(240px, 28vw, 380px);
+    touch-action: pan-y;
+    cursor: pointer;
 
     > span {
       flex: 1;
       border-radius: 999px 999px 4px 4px;
       background: var(--db-accent);
-      transition: height 0.4s var(--ease-smooth);
+      transition:
+        height 0.4s var(--ease-smooth),
+        opacity 0.15s;
     }
   }
 

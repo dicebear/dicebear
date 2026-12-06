@@ -9,6 +9,7 @@ import { computed } from 'vue';
 import { useData } from 'vitepress';
 import { Check, X } from '@lucide/vue';
 import type { ThemeOptions } from '@theme/types';
+import { useGithubStars } from '@theme/composables/useGithubStars';
 import {
   buildComparisonRows,
   comparisonServices,
@@ -17,6 +18,7 @@ import {
 type CellKind = 'yes' | 'no' | 'free' | 'paid' | 'text';
 
 const { theme } = useData<ThemeOptions>();
+const githubStars = useGithubStars();
 
 /** "Avatar Styles" -> "Avatar styles". Acronyms such as "HTTP API" stay. */
 function sentenceCase(label: string): string {
@@ -32,7 +34,7 @@ const KINDS = ['yes', 'no', 'free', 'paid'];
 
 const rows = computed(() =>
   buildComparisonRows({
-    stars: theme.value.githubStars ?? {},
+    stars: githubStars.value,
     styleCount: theme.value.styleCount,
     animatedStyleCount: theme.value.animatedStyleCount,
   }).map((row) => ({

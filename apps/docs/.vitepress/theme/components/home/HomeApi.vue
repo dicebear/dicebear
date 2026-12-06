@@ -3,8 +3,10 @@
  * Section two: the hosted API. The headline, across the block, is the number
  * of requests of the latest complete month. Under it the text and the links,
  * then a bento grid: a card with the bars of the months up to it, the newest
- * one marked, and four colored tiles with what else the numbers say. The numbers arrive after mount; until then the headline says what
- * the API does and the bars keep their room.
+ * one marked, and four colored tiles with what else the numbers say:
+ * websites, requests a second, CDN traffic and downloads. The numbers
+ * arrive after mount. Until then the headline says what the API does and
+ * the bars keep their room.
  */
 import { computed } from 'vue';
 import { withBase } from 'vitepress';
@@ -16,7 +18,7 @@ import {
 import { LINKS } from '@theme/config/home';
 import SiteStat from '../site/SiteStat.vue';
 
-const { months, first, last, downloads, monthlyWebsites, perSecond, growth } =
+const { months, first, last, downloads, monthlyWebsites, perSecond, traffic } =
   useUsageStats();
 
 /** 289k, 2.3M: a figure short enough for a tile. */
@@ -28,6 +30,15 @@ function tileNumber(value: number): string {
   return value >= 1000
     ? `${Math.round(value / 1000)}k`
     : value.toLocaleString('en-US');
+}
+
+/** 5.95 TB, 840 GB: bytes as a tile shows them, number and unit apart. */
+function tileBytes(bytes: number): { value: string; unit: string } {
+  if (bytes >= 1e12) {
+    return { value: (bytes / 1e12).toFixed(2), unit: 'TB' };
+  }
+
+  return { value: Math.round(bytes / 1e9).toLocaleString('en-US'), unit: 'GB' };
 }
 
 const requests = computed(() =>
@@ -47,7 +58,8 @@ const bars = computed(() => {
 });
 
 const figures = computed(() => {
-  const list: { tone: string; value: string; label: string }[] = [];
+  const list: { tone: string; value: string; unit?: string; label: string }[] =
+    [];
 
   if (monthlyWebsites.value !== null) {
     list.push({
@@ -65,11 +77,11 @@ const figures = computed(() => {
     });
   }
 
-  if (growth.value !== null && first.value) {
+  if (traffic.value !== null) {
     list.push({
       tone: 'is-mint',
-      value: `${growth.value > 0 ? '+' : ''}${growth.value}%`,
-      label: `since ${first.value.name}`,
+      ...tileBytes(traffic.value),
+      label: `served in ${last.value?.name}`,
     });
   }
 
@@ -161,7 +173,11 @@ const label = computed(() =>
         class="site-box is-tile home-api-tile"
         :class="figure.tone"
       >
-        <SiteStat :value="figure.value" :label="figure.label" />
+        <SiteStat
+          :value="figure.value"
+          :unit="figure.unit"
+          :label="figure.label"
+        />
       </div>
     </div>
   </section>

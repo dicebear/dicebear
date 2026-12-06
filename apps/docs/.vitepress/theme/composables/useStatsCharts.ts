@@ -1,6 +1,7 @@
 /**
  * The series the statistics page draws, derived from the stats API: monthly
- * request totals, one monthly download series per registry, the latest
+ * request totals, one monthly download series per registry, the stars the
+ * GitHub repository gained per month, the latest
  * complete month's headline numbers, the request rate of that month, and
  * the share of API versions and output formats in the most recent complete
  * month.
@@ -124,6 +125,18 @@ export function useStatsCharts() {
     });
   });
 
+  /** Stars gained per complete month, in the order the API sends them. */
+  const stars = computed<StatsSeries | null>(() => {
+    const months = Object.keys(stats.value?.stars ?? {}).sort();
+    if (!stats.value || months.length === 0) {
+      return null;
+    }
+    return {
+      labels: months.map(monthLabel),
+      values: months.map((key) => stats.value?.stars[key] ?? 0),
+    };
+  });
+
   /** Average requests per second across the latest complete month. */
   const requestsPerSecond = computed(() => {
     const latest = stats.value ? lastCompleteMonth(stats.value.requests) : null;
@@ -189,6 +202,7 @@ export function useStatsCharts() {
     currentMonthLabel,
     requests,
     downloads,
+    stars,
     requestsPerSecond,
     month,
     versions,

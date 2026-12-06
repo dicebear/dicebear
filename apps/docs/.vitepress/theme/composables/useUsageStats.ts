@@ -1,8 +1,8 @@
 /**
  * The usage numbers of the home page, read from the public stats endpoint
  * after mount: the monthly API requests of the last year, and the package
- * downloads and websites of the latest complete month. Everything is empty
- * until the numbers have arrived.
+ * downloads, websites and CDN traffic of the latest complete month.
+ * Everything is empty until the numbers have arrived.
  */
 import { computed } from 'vue';
 import {
@@ -103,13 +103,18 @@ export function useUsageStats() {
     );
   });
 
-  /** Growth in percent from the first month shown to the last. */
-  const growth = computed(() => {
-    if (!first.value || !last.value || first.value === last.value) {
+  /** Bytes the CDN served in the month the requests end with. */
+  const traffic = computed(() => {
+    const key = last.value?.key;
+    const daily = stats.value?.traffic;
+
+    if (!key || !daily) {
       return null;
     }
 
-    return Math.round((last.value.total / first.value.total - 1) * 100);
+    return (
+      aggregateMonthly(daily).find((month) => month.key === key)?.total ?? null
+    );
   });
 
   return {
@@ -119,6 +124,6 @@ export function useUsageStats() {
     downloads,
     monthlyWebsites,
     perSecond,
-    growth,
+    traffic,
   };
 }

@@ -33,11 +33,13 @@ export interface StatsData {
     pypi?: Record<string, number>;
     crates?: Record<string, number>;
   };
-  styles: Record<string, [string, number][]>;
-  versions: Record<string, [string, number][]>;
-  formats: Record<string, [string, number][]>;
   /** Absent while a CDN-cached response predates the monthly aggregates. */
   monthly?: StatsMonthly;
+  /**
+   * Stars dicebear/dicebear gained per complete month, keyed YYYY-MM.
+   * Empty while a CDN-cached response predates the star history.
+   */
+  stars: Record<string, number>;
 }
 
 interface ApiStats {
@@ -137,13 +139,11 @@ function normalizeStats(data: Partial<StatsData>): StatsData {
     requests: data.requests ?? {},
     traffic: data.traffic ?? {},
     downloads: { npm: {}, ...data.downloads },
-    styles: data.styles ?? {},
-    versions: data.versions ?? {},
-    formats: data.formats ?? {},
     monthly:
       monthly?.referers && monthly.styles && monthly.versions && monthly.formats
         ? monthly
         : undefined,
+    stars: data.stars ?? {},
   };
 }
 
