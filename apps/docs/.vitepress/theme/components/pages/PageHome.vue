@@ -6,7 +6,6 @@ import AppEditor from '../app/AppEditor.vue';
 import AppCreateStyle from '../app/AppCreateStyle.vue';
 import AppOpenSource from '../app/AppOpenSource.vue';
 import AppUseCases from '../app/AppUseCases.vue';
-import AppStatsBanner from '../app/AppStatsBanner.vue';
 </script>
 
 <template>
@@ -14,7 +13,6 @@ import AppStatsBanner from '../app/AppStatsBanner.vue';
     <AppSeedDemo />
     <AppStyleShowcase />
     <AppUseCases />
-    <AppStatsBanner />
     <AppEditor />
     <AppCreateStyle />
     <AppOpenSource />

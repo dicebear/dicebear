@@ -46,21 +46,6 @@ const githubStars = await fetchGitHubStars([
   'boringdesigners/boring-avatars',
 ]);
 
-const isProduction = process.env.NODE_ENV === 'production';
-
-const thirdPartyScripts: HeadConfig[] = isProduction
-  ? [
-      [
-        'script',
-        {
-          defer: '',
-          src: 'https://u.dicebear.com/script.js',
-          'data-website-id': '75d27df5-3441-4530-8f29-70d04ae9085e',
-        },
-      ],
-    ]
-  : [];
-
 export default defineConfig<ThemeOptions>({
   title: 'DiceBear',
   description:
@@ -106,7 +91,6 @@ export default defineConfig<ThemeOptions>({
         },
       }),
     ],
-    ...thirdPartyScripts,
   ],
   srcDir: path.join(__dirname, '..', 'pages'),
   transformHead: (ctx) => {
@@ -148,9 +132,6 @@ export default defineConfig<ThemeOptions>({
       noExternal: [
         'vue-countup-v3',
         '@ark-ui/vue',
-        'vue-chartjs',
-        'globe.gl',
-        'three',
       ],
     },
     resolve: {
@@ -188,7 +169,6 @@ export default defineConfig<ThemeOptions>({
         activeMatch: '^/styles',
       },
       { text: 'Playground', link: '/playground/', activeMatch: '^/playground' },
-      { text: 'Stats', link: '/stats/', activeMatch: '^/stats' },
       { text: 'Editor', link: 'https://editor.dicebear.com' },
       {
         text: '9.x',
