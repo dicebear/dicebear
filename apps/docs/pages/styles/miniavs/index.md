@@ -1,9 +1,8 @@
 ---
-title: Miniavs – Avatar Style
+title: Miniavs Avatar Generator – Free SVG, PNG & API
 description: >
   Free flat cartoon avatar generator with chunky characters that read clearly at
-  small sizes. Create Miniavs avatars with the DiceBear avatar API or JavaScript
-  library.
+  small sizes. Download as SVG or PNG, free for commercial use with attribution.
 layout: page
 sidebar: false
 aside: false

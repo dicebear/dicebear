@@ -1,9 +1,8 @@
 ---
-title: Triangles – Avatar Style
+title: Triangles Avatar Generator – Free SVG, PNG & API
 description: >
   Free geometric avatar generator that tiles two-tone triangles into a
-  tangram-like pattern. Create Triangles avatars with the DiceBear avatar API or
-  JavaScript library.
+  tangram-like pattern. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

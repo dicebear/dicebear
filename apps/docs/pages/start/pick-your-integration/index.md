@@ -14,7 +14,9 @@ avatar for the same seed, so you can switch later without your avatars changing.
 **Can you point an `<img>` tag at a URL?** Then the
 [HTTP API](/integrations/http-api/) is the shortest path. It's free for
 non-commercial use, needs no installation, and works from any language and
-platform. If you're unsure, start here.
+platform. If you're unsure, start here. For a commercial project, use a library
+or [host the API yourself](/recipes/self-host-the-http-api/) instead. Both cost
+nothing.
 
 **Do you want avatars generated on your own infrastructure?** Use a library.
 Your user data stays on your systems and there's no external request per avatar.

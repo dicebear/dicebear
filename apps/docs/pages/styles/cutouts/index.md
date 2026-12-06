@@ -1,8 +1,8 @@
 ---
-title: Cutouts – Avatar Style
+title: Cutouts Avatar Generator – Free SVG, PNG & API
 description: >
   Free paper collage avatar generator: faces assembled from torn craft paper.
-  Create Cutouts avatars with the DiceBear avatar API or JavaScript library.
+  Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

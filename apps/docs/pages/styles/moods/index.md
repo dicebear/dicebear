@@ -1,9 +1,8 @@
 ---
-title: Moods – Avatar Style
+title: Moods Avatar Generator – Free SVG, PNG & API
 description: >
   Free mood avatar generator: pastel shapes with faces from cheerful to sleepy
-  to grumpy. Create Moods avatars with the DiceBear avatar API or JavaScript
-  library.
+  to grumpy. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

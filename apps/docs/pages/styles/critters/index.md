@@ -1,9 +1,8 @@
 ---
-title: Critters – Avatar Style
+title: Critters Avatar Generator – Free SVG, PNG & API
 description: >
   Free cute monster avatar generator: colorful creatures with big eyes, horns,
-  ears or antennae. Create Critters avatars with the DiceBear avatar API or
-  JavaScript library.
+  ears or antennae. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

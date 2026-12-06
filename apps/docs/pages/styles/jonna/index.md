@@ -1,9 +1,9 @@
 ---
-title: Jonna – Avatar Style
+title: Jonna Avatar Generator – Free SVG, PNG & API
 description: >
   Free avatar generator for people: busts in flat colors with an open ink line,
-  diverse hair, skin tones and outfits. Create Jonna avatars with the DiceBear
-  avatar API or JavaScript library.
+  diverse hair, skin tones and outfits. Download as SVG or PNG, free for
+  commercial use.
 layout: page
 sidebar: false
 aside: false

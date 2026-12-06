@@ -1,9 +1,8 @@
 ---
-title: Stack – Avatar Style
+title: Stack Avatar Generator – Free SVG, PNG & API
 description: >
   Free abstract avatar generator that balances a pile of stones in three tones
-  on paper. Create Stack avatars with the DiceBear avatar API or JavaScript
-  library.
+  on paper. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

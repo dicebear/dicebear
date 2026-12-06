@@ -1,9 +1,8 @@
 ---
-title: Voxel Bot – Avatar Style
+title: Voxel Bot Avatar Generator – Free SVG, PNG & API
 description: >
   Free voxel robot avatar generator with glowing screen faces and two-tone
-  blocky bodies. Create Voxel Bot avatars with the DiceBear avatar API or
-  JavaScript library.
+  blocky bodies. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

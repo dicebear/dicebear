@@ -1,9 +1,9 @@
 ---
-title: Dylan – Avatar Style
+title: Dylan Avatar Generator – Free SVG, PNG & API
 description: >
   Free flat illustration avatar generator with chunky outlined faces on
-  saturated colors. Create Dylan avatars with the DiceBear avatar API or
-  JavaScript library.
+  saturated colors. Download as SVG or PNG, free for commercial use with
+  attribution.
 layout: page
 sidebar: false
 aside: false

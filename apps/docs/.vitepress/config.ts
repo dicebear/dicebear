@@ -24,6 +24,85 @@ import avatarStyleSizes from './config/avatarStyleSizes.ts';
 import { softwareLicense } from './config/softwareLicense.ts';
 import { shikiDark, shikiLight } from './config/shikiThemes.ts';
 import { formatStars } from './theme/utils/format.ts';
+import { styleDisplayName } from './theme/utils/styleName.ts';
+
+// Style creators that are studios or projects rather than people. Everyone
+// else is typed as a Person, which holds for the artists who contribute styles.
+const ORGANIZATION_CREATORS = new Set([
+  'DiceBear',
+  'Draftbit - draftbit.com',
+  'The Bootstrap Authors',
+  'The Visual Team',
+  'Webpixels',
+]);
+
+/**
+ * Breadcrumbs for a style page and its presets page, plus the style itself as
+ * a CreativeWork with artist and license. Search engines and assistants get
+ * the attribution and the license terms as data instead of reading them out of
+ * a component that only renders in the browser.
+ */
+function styleStructuredData(
+  name: string,
+  isPresets: boolean,
+  pageUrl: string,
+  imageUrl: string,
+): HeadConfig[] {
+  const displayName = styleDisplayName(name);
+  const styleUrl = siteUrl(`/styles/${name}/`);
+  const crumbs = [
+    { name: 'DiceBear', item: siteUrl('/') },
+    { name: 'Avatar Styles', item: siteUrl('/styles/') },
+    { name: displayName, item: styleUrl },
+    ...(isPresets ? [{ name: 'Presets', item: pageUrl }] : []),
+  ];
+
+  const data: Record<string, unknown>[] = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((crumb, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        ...crumb,
+      })),
+    },
+  ];
+
+  if (!isPresets) {
+    const { meta } = avatarStyles[name];
+
+    data.push({
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: `${displayName} avatar style`,
+      url: styleUrl,
+      image: imageUrl,
+      ...(meta.creator && {
+        creator: {
+          '@type': ORGANIZATION_CREATORS.has(meta.creator)
+            ? 'Organization'
+            : 'Person',
+          name: meta.creator,
+          ...(meta.homepage && { url: meta.homepage }),
+        },
+      }),
+      ...(meta.license?.url && { license: meta.license.url }),
+      // DiceBear's own styles name the site as their source.
+      ...(meta.source &&
+        meta.source.replace(/\/$/, '') !== SITE_ORIGIN.replace(/\/$/, '') && {
+          isBasedOn: meta.source,
+        }),
+      isPartOf: { '@type': 'WebSite', name: 'DiceBear', url: siteUrl('/') },
+    });
+  }
+
+  return data.map((entry): HeadConfig => [
+    'script',
+    { type: 'application/ld+json' },
+    JSON.stringify(entry),
+  ]);
+}
 
 // Unauthenticated api.github.com allows 60 requests per hour and per IP, which
 // shared CI runners and repeated local builds exhaust quickly. A token raises
@@ -154,6 +233,11 @@ export default defineConfig<ThemeOptions>({
         operatingSystem: 'Any',
         url: siteUrl('/'),
         description: `Privacy-focused, open source SVG avatar generator with ${styleCount} styles. Free Avatar API, JavaScript library, PHP library, Python library, Rust library, Go library, Dart library, C# library, and CLI for generating deterministic profile pictures and user placeholder images.`,
+        license: 'https://opensource.org/license/mit',
+        sameAs: [
+          'https://github.com/dicebear/dicebear',
+          'https://www.npmjs.com/package/@dicebear/core',
+        ],
         offers: {
           '@type': 'Offer',
           price: '0',
@@ -291,6 +375,19 @@ export default defineConfig<ThemeOptions>({
         ['meta', { name: 'twitter:description', content: pageDescription }],
         ['meta', { name: 'twitter:image', content: ogImageUrl }],
       );
+
+      const styleRoute = canonicalPath.match(/^styles\/([^/]+)\/(presets\/)?$/);
+
+      if (styleRoute && avatarStyles[styleRoute[1]]) {
+        result.push(
+          ...styleStructuredData(
+            styleRoute[1],
+            styleRoute[2] !== undefined,
+            canonicalUrl,
+            ogImageUrl,
+          ),
+        );
+      }
     }
 
     return result;

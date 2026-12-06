@@ -1,9 +1,8 @@
 ---
-title: Shapes – Avatar Style
+title: Shapes Avatar Generator – Free SVG, PNG & API
 description: >
   Free geometric avatar generator with large squares, circles and triangles on a
-  colored background. Create Shapes avatars with the DiceBear avatar API or
-  JavaScript library.
+  colored background. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

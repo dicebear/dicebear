@@ -1,9 +1,8 @@
 ---
-title: Shadows – Avatar Style
+title: Shadows Avatar Generator – Free SVG, PNG & API
 description: >
   Free silhouette avatar generator: a bust in one ink with hats and hairstyles
-  on a pale ground. Create Shadows avatars with the DiceBear avatar API or
-  JavaScript library.
+  on a pale ground. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

@@ -1,9 +1,8 @@
 ---
-title: Planets – Avatar Style
+title: Planets Avatar Generator – Free SVG, PNG & API
 description: >
   Free planet avatar generator: a textured planet with optional rings and moons
-  in a starry sky. Create Planets avatars with the DiceBear avatar API or
-  JavaScript library.
+  in a starry sky. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

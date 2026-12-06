@@ -1,9 +1,8 @@
 ---
-title: Shape Face – Avatar Style
+title: Shape Face Avatar Generator – Free SVG, PNG & API
 description: >
   Free minimal avatar generator: a flat rounded shape with a small face, cut off
-  by the edge of the picture. Create Shape Face avatars with the DiceBear avatar
-  API or JavaScript library.
+  by the edge of the picture. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

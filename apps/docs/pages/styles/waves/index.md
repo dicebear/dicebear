@@ -1,9 +1,8 @@
 ---
-title: Waves – Avatar Style
+title: Waves Avatar Generator – Free SVG, PNG & API
 description: >
   Free abstract avatar generator that layers rippling wave bands in shades of
-  one color. Create Waves avatars with the DiceBear avatar API or JavaScript
-  library.
+  one color. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

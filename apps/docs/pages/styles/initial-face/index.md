@@ -1,9 +1,8 @@
 ---
-title: Initial Face – Avatar Style
+title: Initial Face Avatar Generator – Free SVG, PNG & API
 description: >
   Free initials avatar generator with a face: one bold letter plus expressive
-  eyes. Create Initial Face avatars with the DiceBear avatar API or JavaScript
-  library.
+  eyes. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

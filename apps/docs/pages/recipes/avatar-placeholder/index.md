@@ -1,5 +1,5 @@
 ---
-title: Using DiceBear as an Avatar Placeholder API
+title: Avatar Placeholder API – Default Profile Pictures from a Seed
 description: >
   Use DiceBear as a deterministic avatar placeholder API for user profiles.
   Generate consistent SVG profile pictures from user IDs or emails, with no

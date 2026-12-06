@@ -1,9 +1,9 @@
 ---
-title: Cats – Avatar Style
+title: Cats Avatar Generator – Free SVG, PNG & API
 description: >
   Free cat avatar generator: a sitting cat with fur markings, a curled tail and
-  a scene behind it, optionally animated. Create Cats avatars with the DiceBear
-  avatar API or JavaScript library.
+  a scene behind it, optionally animated. Download as SVG or PNG, free for
+  commercial use.
 layout: page
 sidebar: false
 aside: false

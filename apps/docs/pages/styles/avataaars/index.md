@@ -1,9 +1,8 @@
 ---
-title: Avataaars – Avatar Style
+title: Avataaars Avatar Generator – Free SVG, PNG & API
 description: >
   Free Avataaars avatar generator: cartoon characters with hairstyles, clothing
-  and accessories. Create Avataaars avatars with the DiceBear avatar API or
-  JavaScript library.
+  and accessories. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

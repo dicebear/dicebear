@@ -1,9 +1,8 @@
 ---
-title: Pixel Art Neutral – Avatar Style
+title: Pixel Art Neutral Avatar Generator – Free SVG, PNG & API
 description: >
   Pixel art face avatar generator: pixel eyes and mouth on a solid background,
-  no head or body. Create Pixel Art Neutral avatars with the DiceBear avatar API
-  or JavaScript library.
+  no head or body. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

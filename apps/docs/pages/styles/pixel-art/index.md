@@ -1,9 +1,8 @@
 ---
-title: Pixel Art – Avatar Style
+title: Pixel Art Avatar Generator – Free SVG, PNG & API
 description: >
   Free pixel art avatar generator: 8-bit half-body characters with retro
-  hairstyles and tops. Create Pixel Art avatars with the DiceBear avatar API or
-  JavaScript library.
+  hairstyles and tops. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

@@ -1,9 +1,8 @@
 ---
-title: Rings – Avatar Style
+title: Rings Avatar Generator – Free SVG, PNG & API
 description: >
   Free geometric avatar generator with segmented concentric rings in a single
-  color. Create Rings avatars with the DiceBear avatar API or JavaScript
-  library.
+  color. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

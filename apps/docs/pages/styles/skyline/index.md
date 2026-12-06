@@ -1,9 +1,9 @@
 ---
-title: Skyline – Avatar Style
+title: Skyline Avatar Generator – Free SVG, PNG & API
 description: >
   Free building avatar generator for teams, workspaces and companies: a tower
-  with lower buildings in one color. Create Skyline avatars with the DiceBear
-  avatar API or JavaScript library.
+  with lower buildings in one color. Download as SVG or PNG, free for commercial
+  use.
 layout: page
 sidebar: false
 aside: false

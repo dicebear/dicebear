@@ -1,9 +1,9 @@
 ---
-title: Big Ears – Avatar Style
+title: Big Ears Avatar Generator – Free SVG, PNG & API
 description: >
   Free cartoon avatar generator with big round ears, varied hairstyles and
-  simple faces. Create Big Ears avatars with the DiceBear avatar API or
-  JavaScript library.
+  simple faces. Download as SVG or PNG, free for commercial use with
+  attribution.
 layout: page
 sidebar: false
 aside: false

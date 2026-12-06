@@ -1,8 +1,8 @@
 ---
-title: Clay – Avatar Style
+title: Clay Avatar Generator – Free SVG, PNG & API
 description: >
   Free clay character avatar generator with rounded lumps, simple faces and tiny
-  horns. Create Clay avatars with the DiceBear avatar API or JavaScript library.
+  horns. Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

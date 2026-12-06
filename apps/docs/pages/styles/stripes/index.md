@@ -1,8 +1,8 @@
 ---
-title: Stripes – Avatar Style
+title: Stripes Avatar Generator – Free SVG, PNG & API
 description: >
   Free abstract avatar generator with two-tone parallel bands at varying angles.
-  Create Stripes avatars with the DiceBear avatar API or JavaScript library.
+  Download as SVG or PNG, free for commercial use.
 layout: page
 sidebar: false
 aside: false

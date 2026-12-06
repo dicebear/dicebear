@@ -1,9 +1,9 @@
 ---
-title: ToonHead – Avatar Style
+title: ToonHead Avatar Generator – Free SVG, PNG & API
 description: >
   Free cartoon portrait avatar generator with naturalistic proportions and
-  diverse skin tones. Create ToonHead avatars with the DiceBear avatar API or
-  JavaScript library.
+  diverse skin tones. Download as SVG or PNG, free for commercial use with
+  attribution.
 layout: page
 sidebar: false
 aside: false

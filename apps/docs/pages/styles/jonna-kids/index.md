@@ -1,9 +1,9 @@
 ---
-title: Jonna Kids – Avatar Style
+title: Jonna Kids Avatar Generator – Free SVG, PNG & API
 description: >
   Free avatar generator for children: friendly kids in flat colors with an open
-  ink line and diverse hair and skin tones. Create Jonna Kids avatars with the
-  DiceBear avatar API or JavaScript library.
+  ink line and diverse hair and skin tones. Download as SVG or PNG, free for
+  commercial use.
 layout: page
 sidebar: false
 aside: false
