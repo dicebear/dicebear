@@ -133,8 +133,9 @@ non-commercial use. Commercial projects use a
 [library](/start/pick-your-integration/) or
 [host the API themselves](/recipes/self-host-the-http-api/#mcp-server), both
 free, and a self-hosted API can run the MCP server too. The assistant gets this
-note with every link, together with the credit line for styles under CC BY 4.0.
-Every style lists its license on the [licenses page](/licenses/).
+note with every link, together with a credit line for every style that is
+neither DiceBear's own work nor CC0. Every style lists its license on the
+[licenses page](/licenses/).
 
 To have your assistant write DiceBear code from current documentation, see
 [DiceBear for AI assistants](/start/for-ai-assistants/).
