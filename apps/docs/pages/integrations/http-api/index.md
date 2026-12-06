@@ -211,8 +211,10 @@ JPG, WebP, and AVIF**. Above that, the API answers `429 Too Many Requests`. We
 may change these limits at any time without notice.
 
 For commercial use, higher limits, or full control over availability and data
-privacy, [host the API yourself](/recipes/self-host-the-http-api/). We're happy
-to answer questions in the
+privacy, [host the API yourself](/recipes/self-host-the-http-api/) or use one of
+the [libraries](/start/pick-your-integration/). Both are free, and every avatar
+style may be used commercially, some with attribution (see
+[Licenses](/licenses/)). We're happy to answer questions in the
 [discussions](https://github.com/orgs/dicebear/discussions) on GitHub.
 
 ## Changes and availability

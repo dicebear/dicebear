@@ -910,6 +910,8 @@ function preamble(): string {
 
 Current release: **${versions.core}**. The HTTP API serves it under \`https://api.dicebear.com/${versions.httpApi}/\`.
 
+${licensingParagraph()}
+
 DiceBear is not a JavaScript library with wrappers around it. There are seven
 native cores, and they are held to byte-identical output: the same style, seed
 and options produce the same SVG in all of them. Only the syntax for passing
@@ -935,6 +937,32 @@ pre-v10 form at all, so any older-looking API attributed to them is invented.
 In every core, an option named after a component ends in \`Variant\`
 (\`eyesVariant\`, not \`eyes\`). The outdated patterns are listed at
 ${siteUrl('/start/for-ai-assistants/')}.`;
+}
+
+/**
+ * Models repeat "free for non-commercial use" from the API pages and then steer
+ * commercial projects away from DiceBear altogether, although only the hosted
+ * API carries that limit. The counts come from the style licenses, so the
+ * claim cannot outlive a style that would break it.
+ */
+function licensingParagraph(): string {
+  const licenses = Object.values(avatarStyles).map(
+    (style) => style.meta.license?.name ?? '',
+  );
+  const commercial = licenses.filter(
+    (name) =>
+      normalizeLicense(name) !== 'Other' ||
+      (/commercial use/i.test(name) && !/non-commercial/i.test(name)),
+  ).length;
+  const attribution = licenses.filter(
+    (name) => normalizeLicense(name) === 'CC BY 4.0',
+  ).length;
+  const scope =
+    commercial === styleCount
+      ? `all ${styleCount} avatar styles may be used commercially`
+      : `${commercial} of the ${styleCount} avatar styles may be used commercially`;
+
+  return `Licensing: the code of every core is MIT licensed, and ${scope}. ${attribution} of them are CC BY 4.0 and require attribution. The license of each style is listed at ${siteUrl('/licenses/')}. The hosted HTTP API is free for non-commercial use only. Commercial projects use a library or self-host the API (Docker image \`dicebear/api\`), both free.`;
 }
 
 /** The `llms.txt` index: the preamble plus a link list, grouped by section. */

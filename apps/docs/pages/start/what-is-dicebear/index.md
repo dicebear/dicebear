@@ -36,5 +36,9 @@ your users leaves your systems. The HTTP API is open source too, and you can
 
 ## Free and open source
 
-The DiceBear code is MIT licensed. Each avatar style carries the license its
-artist chose, and the [license overview](/licenses/) lists all of them.
+The DiceBear code is MIT licensed, so you can use the libraries in commercial
+projects. Each avatar style carries the license its artist chose, and all of
+them allow commercial use, some with attribution. The
+[license overview](/licenses/) lists them. The hosted HTTP API is the one
+exception: it is free for non-commercial use only. For a commercial project, use
+a library or [host the API yourself](/recipes/self-host-the-http-api/).
