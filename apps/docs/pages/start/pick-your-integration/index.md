@@ -18,6 +18,10 @@ platform. If you're unsure, start here. For a commercial project, use a library
 or [host the API yourself](/recipes/self-host-the-http-api/) instead. Both cost
 nothing.
 
+**Do you work with an AI assistant?** Connect the
+[MCP server](/integrations/mcp/) to Claude, ChatGPT, Cursor or another
+assistant, and it looks up styles and options instead of guessing them.
+
 **Do you want avatars generated on your own infrastructure?** Use a library.
 Your user data stays on your systems and there's no external request per avatar.
 Pick your language below.

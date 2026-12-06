@@ -912,6 +912,8 @@ Current release: **${versions.core}**. The HTTP API serves it under \`https://ap
 
 ${licensingParagraph()}
 
+An MCP server at \`https://api.dicebear.com/mcp\` (Streamable HTTP, no authentication) lists the styles and their options and returns checked avatar URLs. Setup for Claude, ChatGPT, Cursor, VS Code and other clients: ${siteUrl('/integrations/mcp/')}
+
 DiceBear is not a JavaScript library with wrappers around it. There are seven
 native cores, and they are held to byte-identical output: the same style, seed
 and options produce the same SVG in all of them. Only the syntax for passing

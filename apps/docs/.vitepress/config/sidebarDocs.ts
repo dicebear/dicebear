@@ -25,6 +25,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     text: 'Integrations',
     items: [
       { text: 'HTTP API', link: '/integrations/http-api/' },
+      { text: 'MCP server', link: '/integrations/mcp/' },
       {
         text: 'JavaScript',
         link: '/integrations/javascript/',

@@ -59,6 +59,7 @@ export const footerColumns: FooterColumn[] = [
       { label: 'PHP', href: '/integrations/php/' },
       { label: 'All integrations', href: '/start/pick-your-integration/' },
       { label: 'For AI assistants', href: '/start/for-ai-assistants/' },
+      { label: 'MCP server', href: '/integrations/mcp/' },
     ],
   },
   {

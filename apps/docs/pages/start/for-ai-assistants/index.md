@@ -13,6 +13,13 @@ version 10. Six of the seven libraries shipped during 2026, outside most
 training data, so without help an assistant will tell you there is no DiceBear
 library for your language and hand you JavaScript.
 
+## MCP server
+
+Assistants that support the Model Context Protocol can ask DiceBear directly.
+Connect the [MCP server](/integrations/mcp/) at `https://api.dicebear.com/mcp`,
+and the assistant looks up styles and their options and gets avatar URLs that
+the API has already checked.
+
 ## Rules for your project
 
 Assistants read a rules file from the repository they work in, usually

@@ -69,6 +69,22 @@ http://localhost:3000/11.x/<styleName>/options.json
 
 Both responses are cached according to `CACHE_CONTROL_STYLES`.
 
+## MCP server
+
+Your instance can also serve the [MCP server](/integrations/mcp/) that runs on
+`api.dicebear.com`. It is off by default. Turn it on with `MCP=1`, and AI
+assistants reach it at:
+
+```http
+http://localhost:3000/mcp
+```
+
+It covers the newest version in `VERSIONS` and hands out links to your own
+instance. Behind a reverse proxy, set `PUBLIC_URL` to the address clients use,
+for example `https://avatars.example.com`, or the links carry the internal host.
+The server does not start next to `SIGNING_SECRETS`, because the links it
+returns are not signed.
+
 ## Signed URLs
 
 By default, anyone who can reach your instance can request any avatar. Set
@@ -364,28 +380,30 @@ SignedAvatarUrl(
 
 ## Environment variables
 
-| Variable                           | Default                                       | Description                                                          |
-| ---------------------------------- | --------------------------------------------- | -------------------------------------------------------------------- |
-| `PORT`                             | `3000`                                        | Port to listen on.                                                   |
-| `HOST`                             | `0.0.0.0`                                     | Host to bind to (all IPv4 addresses by default).                     |
-| `LOGGER`                           | `0`                                           | Enable request logger (1 = on, 0 = off).                             |
-| `WORKERS`                          | `1`                                           | Number of worker processes (Node.js cluster).                        |
-| `VERSIONS`                         | `10,11`                                       | Comma-separated list of supported DiceBear major versions.           |
-| `CACHE_CONTROL_AVATARS`            | `31536000`                                    | Cache duration for avatar responses in seconds (1 year).             |
-| `CACHE_CONTROL_STYLES`             | `3600`                                        | Cache duration for the styles listing in seconds (1 hour).           |
-| `{FORMAT}`                         | `1`                                           | Enable the endpoint of this raster format (1 = on, 0 = off).         |
-| `{FORMAT}_SIZE_MIN`                | `1`                                           | Minimum allowed size in px.                                          |
-| `{FORMAT}_SIZE_MAX`                | `256`                                         | Maximum allowed size in px.                                          |
-| `{FORMAT}_SIZE_DEFAULT`            | `128`                                         | Default size in px.                                                  |
-| `{FORMAT}_EXIF`                    | `1`                                           | Enable Exif metadata (1 = on, 0 = off).                              |
-| `JSON`                             | `1`                                           | Enable the JSON endpoint (1 = on, 0 = off).                          |
-| `DEFINITION`                       | `0`                                           | Enable the per-style `definition.json` endpoint (1 = on, 0 = off).   |
-| `OPTIONS`                          | `0`                                           | Enable the per-style `options.json` endpoint (1 = on, 0 = off).      |
-| `INITIALS_FILTER`                  | `1`                                           | Replace blocked text in rendered avatars with `*` (1 = on, 0 = off). |
-| `QUERY_STRING_ARRAY_LIMIT_MIN`     | `20`                                          | Minimum number of values allowed per array parameter.                |
-| `EXCLUDED_OPTIONS`                 | `idRandomization,fontFamily,fontWeight,title` | Comma-separated list of option names to exclude.                     |
-| `QUERY_STRING_PARAMETER_LIMIT_MIN` | `100`                                         | Minimum number of query string parameters allowed.                   |
-| `SIGNING_SECRETS`                  |                                               | Comma-separated secrets for [signed URLs](#signed-urls).             |
+| Variable                           | Default                                       | Description                                                                                       |
+| ---------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `PORT`                             | `3000`                                        | Port to listen on.                                                                                |
+| `HOST`                             | `0.0.0.0`                                     | Host to bind to (all IPv4 addresses by default).                                                  |
+| `LOGGER`                           | `0`                                           | Enable request logger (1 = on, 0 = off).                                                          |
+| `WORKERS`                          | `1`                                           | Number of worker processes (Node.js cluster).                                                     |
+| `VERSIONS`                         | `10,11`                                       | Comma-separated list of supported DiceBear major versions.                                        |
+| `CACHE_CONTROL_AVATARS`            | `31536000`                                    | Cache duration for avatar responses in seconds (1 year).                                          |
+| `CACHE_CONTROL_STYLES`             | `3600`                                        | Cache duration for the styles listing in seconds (1 hour).                                        |
+| `{FORMAT}`                         | `1`                                           | Enable the endpoint of this raster format (1 = on, 0 = off).                                      |
+| `{FORMAT}_SIZE_MIN`                | `1`                                           | Minimum allowed size in px.                                                                       |
+| `{FORMAT}_SIZE_MAX`                | `256`                                         | Maximum allowed size in px.                                                                       |
+| `{FORMAT}_SIZE_DEFAULT`            | `128`                                         | Default size in px.                                                                               |
+| `{FORMAT}_EXIF`                    | `1`                                           | Enable Exif metadata (1 = on, 0 = off).                                                           |
+| `JSON`                             | `1`                                           | Enable the JSON endpoint (1 = on, 0 = off).                                                       |
+| `DEFINITION`                       | `0`                                           | Enable the per-style `definition.json` endpoint (1 = on, 0 = off).                                |
+| `OPTIONS`                          | `0`                                           | Enable the per-style `options.json` endpoint (1 = on, 0 = off).                                   |
+| `MCP`                              | `0`                                           | Enable the [MCP server](/integrations/mcp/) at `/mcp` (1 = on, 0 = off).                          |
+| `PUBLIC_URL`                       |                                               | Base URL of the avatar links the MCP tools return. Without it, links use the host of the request. |
+| `INITIALS_FILTER`                  | `1`                                           | Replace blocked text in rendered avatars with `*` (1 = on, 0 = off).                              |
+| `QUERY_STRING_ARRAY_LIMIT_MIN`     | `20`                                          | Minimum number of values allowed per array parameter.                                             |
+| `EXCLUDED_OPTIONS`                 | `idRandomization,fontFamily,fontWeight,title` | Comma-separated list of option names to exclude.                                                  |
+| `QUERY_STRING_PARAMETER_LIMIT_MIN` | `100`                                         | Minimum number of query string parameters allowed.                                                |
+| `SIGNING_SECRETS`                  |                                               | Comma-separated secrets for [signed URLs](#signed-urls).                                          |
 
 `{FORMAT}` stands for `PNG`, `JPEG`, `WEBP`, or `AVIF`, so `PNG_SIZE_MAX` sets
 the largest PNG and `AVIF=0` turns the AVIF endpoint off.
