@@ -82,8 +82,8 @@ http://localhost:3000/mcp
 It covers the newest version in `VERSIONS` and hands out links to your own
 instance. Behind a reverse proxy, set `PUBLIC_URL` to the address clients use,
 for example `https://avatars.example.com`, or the links carry the internal host.
-The server does not start next to `SIGNING_SECRETS`, because the links it
-returns are not signed.
+With `MCP=1`, the API refuses to start next to `SIGNING_SECRETS`, because the
+links the tools return are not signed.
 
 ## Signed URLs
 
