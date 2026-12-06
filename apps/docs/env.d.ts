@@ -6,12 +6,6 @@ declare module '*.vue' {
   export default component;
 }
 
-interface Umami {
-  track(event: string, data?: Record<string, string>): void;
-}
-
-declare var umami: Umami | undefined;
-
 interface ImportMetaEnv {
   readonly VITE_PRIVACY_POLICY_URL?: string;
   readonly VITE_COOKIE_POLICY_URL?: string;

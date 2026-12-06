@@ -6,13 +6,18 @@ import { Info } from 'lucide-vue-next';
   <div class="layout-version-banner">
     <Info class="layout-version-banner-icon" :size="16" :stroke-width="2.5" />
     <span class="layout-version-banner-text">
-      You are viewing the documentation for DiceBear 9.x. The latest
-      documentation for DiceBear 10.x is available at
+      These are the docs for DiceBear 9.x. Read the 11.x docs on
       <a
         class="layout-version-banner-link"
         href="https://www.dicebear.com"
         rel="noopener noreferrer"
-      >www.dicebear.com</a>.
+      >www.dicebear.com</a>
+      or the
+      <a
+        class="layout-version-banner-link"
+        href="https://www.dicebear.com/understand/upgrading/"
+        rel="noopener noreferrer"
+      >upgrade guide</a>.
     </span>
   </div>
 </template>

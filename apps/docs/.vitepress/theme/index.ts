@@ -6,8 +6,6 @@ import { createPinia } from 'pinia';
 import { useData } from 'vitepress';
 import VPBadge from 'vitepress/dist/client/theme-default/components/VPBadge.vue';
 
-let clickListenerAdded = false;
-
 export default {
   ...DefaultTheme,
   Layout,
@@ -29,22 +27,6 @@ export default {
         document.documentElement.lang = lang;
         document.documentElement.dir = dir;
       });
-
-      if (typeof window !== 'undefined' && !clickListenerAdded) {
-        clickListenerAdded = true;
-        window.addEventListener('click', (e) => {
-          const link = (e.target as HTMLElement)?.closest('a');
-
-          if (link && link.hostname) {
-            if (link.hostname !== window.location.hostname) {
-
-              if (typeof umami !== 'undefined') {
-                umami.track('Outbound Link', { url: link.hostname });
-              }
-            }
-          }
-        });
-      }
     });
   },
 };

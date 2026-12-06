@@ -253,7 +253,3 @@ Markdown files in `pages/` with:
 - Use `ClientOnly` wrapper for components that use browser APIs
 - VitePress SSR config: `noExternal: ['vue-countup-v3', '@ark-ui/vue']`
 - Check `typeof window !== 'undefined'` before accessing browser globals
-
-## External Services
-
-- **Umami** — Self-hosted analytics (`u.dicebear.com`)
