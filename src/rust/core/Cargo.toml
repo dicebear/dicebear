@@ -30,5 +30,7 @@ serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 indexmap = { version = "2", features = ["serde"] }
 # Runtime validation of style definitions and options against the shared
 # draft-07 schemas, which ship as the pure-data `dicebear-schema` crate.
-jsonschema = "0.46"
+# Without the default features: they fetch a remote `$ref` over HTTP or from a
+# file, and both schemas reference only themselves.
+jsonschema = { version = "0.46", default-features = false }
 dicebear-schema = "3.2.0"

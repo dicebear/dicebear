@@ -8,6 +8,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- **Core (Rust):** `jsonschema` is built without its default features. They
+  fetch a remote `$ref` over HTTP or from a file, and the two schemas reference
+  only themselves, so validation does not change. A build of the crate no longer
+  compiles `reqwest`, `hyper`, `rustls` or `aws-lc-sys`.
+
 ## [11.2.0] - 2026-12-02
 
 The first stable release of 11.2. The code of the cores is the same as in
