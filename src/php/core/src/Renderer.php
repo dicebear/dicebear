@@ -53,9 +53,9 @@ class Renderer
         $body = $this->applyBorderRadius($background . $body, $canvas);
 
         $metadata = License::xml($this->style->meta());
-        $defs = count($this->defs) > 0
-            ? '<defs>' . implode('', array_values($this->defs)) . '</defs>'
-            : '';
+        // applyBorderRadius() always registers its clipPath, so there is at
+        // least one entry here.
+        $defs = '<defs>' . implode('', array_values($this->defs)) . '</defs>';
         $size = $this->resolver->size();
 
         $title = $this->resolver->title();

@@ -8,6 +8,15 @@ and this project adheres to
 
 ## [Unreleased]
 
+10.7.1 reached only Go and PHP, because a check failed before the other
+registries. 10.7.2 brings the same security fix to every language.
+
+### Fixed
+
+- **Core (PHP):** The renderer no longer checks whether `<defs>` has entries.
+  The border-radius clip path always adds one, and PHPStan 2.4 reports the check
+  as always true, which stopped the 10.7.1 release.
+
 ## [10.7.1] - 2026-12-17
 
 ### Security
