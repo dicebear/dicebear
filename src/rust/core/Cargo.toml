@@ -33,4 +33,4 @@ indexmap = { version = "2", features = ["serde"] }
 # Without the default features: they fetch a remote `$ref` over HTTP or from a
 # file, and both schemas reference only themselves.
 jsonschema = { version = "0.46", default-features = false }
-dicebear-schema = "3.2.0"
+dicebear-schema = "3.2.1"
