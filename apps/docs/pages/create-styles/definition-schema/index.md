@@ -213,7 +213,7 @@ external URLs out of the CSS, but it cannot limit what the selectors match.
 
 None of the built-in styles use `<style>`, and declarative animations cover what
 it was used for. DiceBear 12
-[removes the element from the schema](https://github.com/dicebear/schema/issues/12).
+[no longer renders it unless you mark the definition as trusted](https://github.com/dicebear/schema/issues/12).
 
 If you render definitions that you did not write yourself:
 
