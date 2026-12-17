@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [10.7.2] - 2026-12-17
+
 10.7.1 reached only Go and PHP, because a check failed before the other
 registries. 10.7.2 brings the same security fix to every language.
 
@@ -568,7 +570,8 @@ See the
 - **BREAKING:** Individual style packages (e.g. `@dicebear/initials`) have been
   removed in favor of `@dicebear/styles`.
 
-[Unreleased]: https://github.com/dicebear/dicebear/compare/v10.7.1...HEAD
+[Unreleased]: https://github.com/dicebear/dicebear/compare/v10.7.2...HEAD
+[10.7.2]: https://github.com/dicebear/dicebear/compare/v10.7.1...v10.7.2
 [10.7.1]: https://github.com/dicebear/dicebear/compare/v10.7.0...v10.7.1
 [10.7.0]: https://github.com/dicebear/dicebear/compare/v10.7.0-rc.1...v10.7.0
 [10.7.0-rc.1]:
