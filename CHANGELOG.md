@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [10.7.1] - 2026-12-17
+
 ### Security
 
 - **Core:** Every core requires schema 1.6.2. Its injection filter rejects
@@ -557,7 +559,8 @@ See the
 - **BREAKING:** Individual style packages (e.g. `@dicebear/initials`) have been
   removed in favor of `@dicebear/styles`.
 
-[Unreleased]: https://github.com/dicebear/dicebear/compare/v10.7.0...HEAD
+[Unreleased]: https://github.com/dicebear/dicebear/compare/v10.7.1...HEAD
+[10.7.1]: https://github.com/dicebear/dicebear/compare/v10.7.0...v10.7.1
 [10.7.0]: https://github.com/dicebear/dicebear/compare/v10.7.0-rc.1...v10.7.0
 [10.7.0-rc.1]:
   https://github.com/dicebear/dicebear/compare/v10.6.1...v10.7.0-rc.1
