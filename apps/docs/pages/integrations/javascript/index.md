@@ -198,6 +198,37 @@ If you embed the SVG through an `<img>` (via `toDataUri()`), use the `alt`
 attribute instead. Assistive technology doesn't read the SVG's `<title>` inside
 an image.
 
+## Definitions from other people
+
+`@dicebear/core` validates every style definition, which keeps scripts, event
+handlers and external references out of the SVG. It cannot limit what CSS in a
+[`<style>` element](/create-styles/definition-schema/#the-style-element)
+matches, and in inline SVG that CSS applies to the whole page. So when a
+definition comes from an upload or another source you do not control, show the
+avatar as an image:
+
+```js
+img.src = avatar.toDataUri();
+```
+
+If it has to be inline, remove the `<style>` elements before you create the
+`Style`. None of the built-in styles use one:
+
+```js
+const strip = (elements) =>
+  elements
+    .filter((e) => !(e.type === 'element' && e.name === 'style'))
+    .map((e) => (e.children ? { ...e, children: strip(e.children) } : e));
+
+definition.canvas.elements = strip(definition.canvas.elements);
+
+for (const component of Object.values(definition.components ?? {})) {
+  for (const variant of Object.values(component.variants ?? {})) {
+    variant.elements = strip(variant.elements);
+  }
+}
+```
+
 ## Bundle size
 
 About half of `@dicebear/core` is the two schema validators that check a style

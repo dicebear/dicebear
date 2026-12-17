@@ -204,6 +204,28 @@ holding generic elements:
 }
 ```
 
+::: warning CSS in a `<style>` element applies to the whole page
+
+A browser applies a `<style>` element to the whole document, not only to the SVG
+it sits in. When an avatar is embedded inline, its CSS can restyle the page
+around it, hide parts of it or add text with `content`. The schema keeps
+external URLs out of the CSS, but it cannot limit what the selectors match.
+
+None of the built-in styles use `<style>`, and declarative animations cover what
+it was used for. DiceBear 12
+[removes the element from the schema](https://github.com/dicebear/schema/issues/12).
+
+If you render definitions that you did not write yourself:
+
+- Show the avatar through an `<img>` element, for example with `toDataUri()` in
+  JavaScript. CSS inside an image stays inside the image.
+- If you need inline SVG, remove every `<style>` element from the canvas and
+  from the component variants before you render the definition. A shadow root
+  does not help here, because CSS inside it can still resize the avatar and move
+  it over the page.
+
+:::
+
 A `<style>` element may hold at most 64 text children and cannot carry
 `animations`. The CSS body is sanitized more strictly than ordinary attribute
 values:
@@ -217,6 +239,8 @@ The following are rejected in every CSS body **and every attribute value** (the
 shared `filteredString` injection filter):
 
 - External `url(...)` references (local `url(#id)` is fine)
+- `image()`, `image-set()`, `-webkit-image-set()` and `src()`, which take a URL
+  as a plain string, with any argument (since schema 3.2.1)
 - `expression(...)`, `behavior:`, `-moz-binding`
 - `javascript:` and `vbscript:` URI schemes
 - Backslash escape sequences
