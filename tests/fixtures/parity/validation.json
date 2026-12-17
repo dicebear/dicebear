@@ -1595,6 +1595,680 @@
         }
       },
       "valid": true
+    },
+    {
+      "id": "image-set-in-style-attribute",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "style": "background:image-set(\"https://evil.example/a.png\" 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "webkit-image-set-in-style-attribute",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "style": "background:-webkit-image-set('https://evil.example/a.png' 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-in-style-attribute",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "style": "background:image(\"https://evil.example/a.png\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "src-in-style-attribute",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "style": "background:src(\"https://evil.example/a.png\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-set-upper-case",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "style": "background:IMAGE-SET(\"https://evil.example/a.png\" 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-set-in-mask",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image-set(\"https://evil.example/a.png\" 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-set-with-fragment",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image-set(\"#local\" 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-set-with-data-url",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image-set(\"data:image/png;base64,AAAA\" 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-set-in-style-element",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "style",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "rect{background:image-set(\"https://evil.example/a.png\" 1x)}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-set-in-media-rule",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "style",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "@media (min-width:1px){rect{background:image-set(\"https://evil.example/a.png\" 1x)}}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-behind-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image (\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-set-behind-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image-set (\"https://evil.example\" 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "src-behind-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "src (\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-behind-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image\t(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-set-behind-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image-set\t(\"https://evil.example\" 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "src-behind-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "src\t(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-behind-line-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image\n(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-set-behind-line-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image-set\n(\"https://evil.example\" 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "src-behind-line-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "src\n(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-behind-form-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image\f(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-set-behind-form-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image-set\f(\"https://evil.example\" 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "src-behind-form-feed",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "src\f(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-behind-carriage-return",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image\r(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-set-behind-carriage-return",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image-set\r(\"https://evil.example\" 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "src-behind-carriage-return",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "src\r(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "image-behind-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image\u00a0(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "image-set-behind-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image-set\u00a0(\"https://evil.example\" 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "src-behind-no-break-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "src\u00a0(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "image-behind-vertical-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image\u000b(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "image-set-behind-vertical-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image-set\u000b(\"https://evil.example\" 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "src-behind-vertical-tab",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "src\u000b(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "image-behind-ideographic-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image\u3000(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "image-set-behind-ideographic-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "image-set\u3000(\"https://evil.example\" 1x)"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "src-behind-ideographic-space",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "rect",
+              "attributes": {
+                "mask": "src\u3000(\"https://evil.example\")"
+              }
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "image-and-src-as-words",
+      "definition": {
+        "canvas": {
+          "width": 100,
+          "height": 100,
+          "elements": [
+            {
+              "type": "element",
+              "name": "style",
+              "children": [
+                {
+                  "type": "text",
+                  "value": ".image, .src { image-rendering: pixelated; fill: red; }"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": true
     }
   ],
   "options": [

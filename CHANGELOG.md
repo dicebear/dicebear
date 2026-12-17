@@ -8,6 +8,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Security
+
+- **Core:** Every core requires schema 1.6.2. Its injection filter rejects
+  `image()`, `image-set()`, `-webkit-image-set()` and `src()`. They take a URL
+  as a plain string, without `url(`, so an external address in a style
+  definition passed validation and ended up in the SVG. Thanks to Tran Do Duy
+  Quang for the report.
+
 ## [10.7.0] - 2026-08-26
 
 ### Changed

@@ -659,6 +659,23 @@ function attributeStyle(attributes) {
 
 const fillStyle = (fill) => attributeStyle({ fill });
 const hrefStyle = (href) => attributeStyle({ href });
+// A canvas holding one <style> element with `css` as its text.
+function styleElementStyle(css) {
+  return {
+    canvas: {
+      width: 100,
+      height: 100,
+      elements: [
+        {
+          type: 'element',
+          name: 'style',
+          children: [{ type: 'text', value: css }],
+        },
+      ],
+    },
+  };
+}
+
 
 const styleValidationCases = [
   { id: 'minimal', definition: minimalStyle },
@@ -796,6 +813,101 @@ const styleValidationCases = [
     id: 'local-url-behind-no-break-space',
     definition: fillStyle('url\u00a0(\u00a0#local)'),
   },
+  // image(), image-set() and src() take a URL as a plain string, without
+  // url(), so the url() filter never sees it. The filter rejects them with
+  // any argument, in attributes, in style attributes and in <style> elements.
+  {
+    id: 'image-set-in-style-attribute',
+    definition: attributeStyle({
+      style: 'background:image-set("https://evil.example/a.png" 1x)',
+    }),
+  },
+  {
+    id: 'webkit-image-set-in-style-attribute',
+    definition: attributeStyle({
+      style: "background:-webkit-image-set('https://evil.example/a.png' 1x)",
+    }),
+  },
+  {
+    id: 'image-in-style-attribute',
+    definition: attributeStyle({
+      style: 'background:image("https://evil.example/a.png")',
+    }),
+  },
+  {
+    id: 'src-in-style-attribute',
+    definition: attributeStyle({
+      style: 'background:src("https://evil.example/a.png")',
+    }),
+  },
+  {
+    id: 'image-set-upper-case',
+    definition: attributeStyle({
+      style: 'background:IMAGE-SET("https://evil.example/a.png" 1x)',
+    }),
+  },
+  {
+    id: 'image-set-in-mask',
+    definition: attributeStyle({
+      mask: 'image-set("https://evil.example/a.png" 1x)',
+    }),
+  },
+  {
+    id: 'image-set-with-fragment',
+    definition: attributeStyle({ mask: 'image-set("#local" 1x)' }),
+  },
+  {
+    id: 'image-set-with-data-url',
+    definition: attributeStyle({
+      mask: 'image-set("data:image/png;base64,AAAA" 1x)',
+    }),
+  },
+  {
+    id: 'image-set-in-style-element',
+    definition: styleElementStyle(
+      'rect{background:image-set("https://evil.example/a.png" 1x)}',
+    ),
+  },
+  {
+    id: 'image-set-in-media-rule',
+    definition: styleElementStyle(
+      '@media (min-width:1px){rect{background:image-set("https://evil.example/a.png" 1x)}}',
+    ),
+  },
+  ...[
+    ['space', ' '],
+    ['tab', '\u0009'],
+    ['line-feed', '\u000a'],
+    ['form-feed', '\u000c'],
+    ['carriage-return', '\u000d'],
+    // CSS skips none of these, so no function starts and the string is inert.
+    // Pins that every port uses the written-out class and not its own `\s`.
+    ['no-break-space', '\u00a0'],
+    ['vertical-tab', '\u000b'],
+    ['ideographic-space', '\u3000'],
+  ].flatMap(([name, sep]) => [
+    {
+      id: `image-behind-${name}`,
+      definition: attributeStyle({ mask: `image${sep}("https://evil.example")` }),
+    },
+    {
+      id: `image-set-behind-${name}`,
+      definition: attributeStyle({
+        mask: `image-set${sep}("https://evil.example" 1x)`,
+      }),
+    },
+    {
+      id: `src-behind-${name}`,
+      definition: attributeStyle({ mask: `src${sep}("https://evil.example")` }),
+    },
+  ]),
+  {
+    id: 'image-and-src-as-words',
+    definition: styleElementStyle(
+      '.image, .src { image-rendering: pixelated; fill: red; }',
+    ),
+  },
+
 ];
 
 const optionsValidationCases = [
