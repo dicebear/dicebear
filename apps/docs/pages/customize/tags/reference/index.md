@@ -80,6 +80,7 @@ unmistakable shape carries one of the values below, any other one the bare
   fedora.
 - `cap` for a brim at the front only, such as a baseball or a flat cap.
 - `beanie` for a soft, close-fitting hat without a brim.
+- `skullcap` for a small, brimless cap worn on the crown, such as a kippah.
 - `turban` for wrapped cloth that covers the hair and leaves the neck free.
 - `headscarf` for wrapped cloth that covers the hair together with the neck or
   the shoulders.

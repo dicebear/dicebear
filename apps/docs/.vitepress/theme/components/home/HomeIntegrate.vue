@@ -20,7 +20,14 @@ const STYLE = 'jonna';
 const SEED = 'Yara';
 // Exact, because the code next to them names the first one. All six smile on
 // their own.
-const CROWD = ['Yara', 'Oliver', 'Marlene', 'Daniel', 'Uma', 'Dorian'];
+const CROWD = [
+  { seed: SEED },
+  { seed: 'Oliver' },
+  { seed: 'Marlene' },
+  { seed: 'Daniel' },
+  { seed: 'Uma' },
+  { seed: 'Dorian', hairVariant: ['skullcap'] },
+];
 
 const active = ref('http-api');
 
@@ -52,12 +59,12 @@ const current = computed(
           returns the same avatar for the same seed.
         </p>
         <ul class="home-crowd" aria-label="Six Jonna avatars">
-          <li v-for="name in CROWD" :key="name">
+          <li v-for="person in CROWD" :key="person.seed">
             <SiteAvatar
               exact
               :style-name="STYLE"
-              :options="{ seed: name }"
-              :alt="name"
+              :options="person"
+              :alt="person.seed"
             />
           </li>
         </ul>

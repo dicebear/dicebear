@@ -16,11 +16,11 @@ import SiteStylePage from "@theme/components/site/SiteStylePage.vue";
 <SiteStylePage styleName="jonna-kids">
 
 The children to [Jonna](/styles/jonna/), with proportions, faces and clothes of
-their own. There are 47 hairstyles and head coverings, 27 outfits and eight skin
+their own. There are 48 hairstyles and head coverings, 27 outfits and eight skin
 tones. Some children have a tooth gap, an eye patch or a hearing aid. The style
 needs DiceBear 11.1.
 
-Both styles together on one page:
-[Avatars for everyone](/avatars-for-everyone/).
+[Try a skullcap (kippah) in the Playground](/playground/?style=jonna-kids&preset=skullcap)
+or compare both styles on [Avatars for everyone](/avatars-for-everyone/).
 
 </SiteStylePage>

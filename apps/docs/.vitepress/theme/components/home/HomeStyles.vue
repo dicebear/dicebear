@@ -10,6 +10,7 @@ import { useData, withBase } from 'vitepress';
 import { ArrowRight } from '@lucide/vue';
 import type { ThemeOptions } from '@theme/types';
 import { getStyleCardSeeds } from '@theme/config/previewRowSeeds';
+import { styleCardOptions } from '@theme/utils/avatar/teaser';
 import { styleDisplayName } from '@theme/utils/styleName';
 import { LINKS } from '@theme/config/home';
 import SiteAvatar from '../site/SiteAvatar.vue';
@@ -109,7 +110,10 @@ const belts = computed(() =>
         name,
         title: styleDisplayName(name),
         options: {
-          seed: getStyleCardSeeds(name)[FRIENDLY_SEED[name] ?? 0] ?? 'Felix',
+          ...styleCardOptions(
+            name,
+            getStyleCardSeeds(name)[FRIENDLY_SEED[name] ?? 0] ?? 'Felix',
+          ),
           ...(BACKGROUND[name] ? { backgroundColor: [BACKGROUND[name]] } : {}),
         },
       })),

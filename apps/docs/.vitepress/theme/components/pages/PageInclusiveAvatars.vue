@@ -13,6 +13,7 @@ import {
   hairChoices,
   hairPerson,
   skinPerson,
+  type InclusiveStyle,
 } from '@theme/config/inclusiveAvatars';
 import { getAvatarApiUrl } from '@theme/utils/avatar/api';
 import { numberWord, numberWordCapitalized } from '@theme/utils/numberWord';
@@ -24,6 +25,7 @@ import SiteInclusiveFigma from '../site/SiteInclusiveFigma.vue';
 import SiteInclusiveHead from '../site/SiteInclusiveHead.vue';
 import SiteInclusiveNumbers from '../site/SiteInclusiveNumbers.vue';
 import SiteInclusivePlaces from '../site/SiteInclusivePlaces.vue';
+import SiteSegmented from '../site/SiteSegmented.vue';
 import UiCode from '../ui/UiCode.vue';
 
 const faceIndex = ref(0);
@@ -33,11 +35,25 @@ function nextFace() {
   faceIndex.value = (faceIndex.value + 1) % faces.length;
 }
 
-const hair = ref(hairChoices[0]);
-const hairLook = computed(() => ({
-  ...hairPerson,
-  options: { ...hairPerson.options, hairVariant: [hair.value.variant] },
-}));
+const hairStyles = [
+  { value: 'jonna', label: 'Jonna' },
+  { value: 'jonna-kids', label: 'Jonna Kids' },
+] as const;
+const hairStyle = ref<InclusiveStyle>('jonna');
+const hairIndex = ref(0);
+const choices = computed(() => hairChoices(hairStyle.value));
+const hair = computed(() => choices.value[hairIndex.value]);
+const hairCount = computed(() =>
+  hairStyle.value === 'jonna' ? data.jonna.hair : data.kids.hair,
+);
+const hairLook = computed(() =>
+  hairPerson(hairStyle.value, hair.value.variant),
+);
+const playgroundUrl = computed(
+  () =>
+    `/playground/?style=${hairStyle.value}` +
+    (hair.value.variant === 'skullcap' ? '&preset=skullcap' : ''),
+);
 
 /** The tones in the order of the definition, from dark to light. */
 const skinTones = [
@@ -56,7 +72,9 @@ const skinLook = computed(() => ({
   options: { ...skinPerson.options, skinColor: [skinTones[skin.value]] },
 }));
 
-const apiUrl = getAvatarApiUrl('jonna', { seed: 'Your-Name' });
+const apiUrl = computed(() =>
+  getAvatarApiUrl(hairStyle.value, { seed: 'Your-Name' }),
+);
 </script>
 
 <template>
@@ -89,30 +107,42 @@ const apiUrl = getAvatarApiUrl('jonna', { seed: 'Your-Name' });
     tone="mint"
     reverse
     :turn="2"
-    :title="`${data.jonna.hair} hairstyles and head coverings`"
+    :title="`${hairCount} hairstyles and head coverings`"
     :person="hairLook"
-    :alt="`Jonna avatar with ${hair.label.toLowerCase()}`"
+    :alt="`${hairStyle === 'jonna' ? 'Jonna' : 'Jonna Kids'} avatar with ${hair.label.toLowerCase()}`"
   >
     <template #lead>
-      The same person with locs, a beanie, a turban or a headscarf. Pick one and
-      watch only the hair change.
+      Try locs, a skullcap (kippah), a turban or a headscarf. Switch between
+      Jonna and Jonna Kids to see how each one fits.
     </template>
+    <SiteSegmented
+      v-model="hairStyle"
+      :options="hairStyles"
+      aria-label="Avatar style"
+    />
     <div
       class="page-inclusive-chips"
       role="group"
       aria-label="Hair and head covering"
     >
       <button
-        v-for="choice in hairChoices"
+        v-for="(choice, index) in choices"
         :key="choice.variant"
         type="button"
         class="site-pill site-pill-outline"
-        :aria-pressed="choice.variant === hair.variant"
-        @click="hair = choice"
+        :aria-pressed="index === hairIndex"
+        @click="hairIndex = index"
       >
         {{ choice.label }}
       </button>
     </div>
+    <a
+      v-if="hair.variant === 'skullcap'"
+      :href="playgroundUrl"
+      class="site-link"
+    >
+      Customize this skullcap in the Playground
+    </a>
   </SiteInclusiveFeature>
 
   <SiteInclusiveFeature
@@ -169,13 +199,11 @@ const apiUrl = getAvatarApiUrl('jonna', { seed: 'Your-Name' });
         <template #label>HTTP API</template>
       </UiCode>
       <p class="site-body">
-        CC0, so no credit is needed. The HTTP API serves both styles under 11.x.
+        Both styles are CC0 and available through the 11.x HTTP API. To try a
+        skullcap, choose the Skullcap preset in the Playground.
       </p>
     </template>
-    <a
-      href="/playground/?style=jonna"
-      class="site-btn site-btn-lg site-btn-primary"
-    >
+    <a :href="playgroundUrl" class="site-btn site-btn-lg site-btn-primary">
       Open the Playground
     </a>
     <a href="/styles/jonna/" class="site-btn site-btn-lg site-btn-secondary">

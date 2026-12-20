@@ -12,6 +12,7 @@ import { Download } from '@lucide/vue';
 import type { ThemeOptions } from '@theme/types';
 import { exampleSeeds } from '@theme/config/styleCategories';
 import { useDefinitionDownload } from '@theme/composables/useDefinitionDownload';
+import { styleCardOptions } from '@theme/utils/avatar/teaser';
 import { styleLabel, track } from '@theme/utils/track';
 import SiteAvatar from './SiteAvatar.vue';
 
@@ -35,11 +36,19 @@ const seed = computed(
 const avatarOptions = computed(() =>
   theme.value.avatarStyles[kebabCase(props.styleName)]?.animated
     ? { seed: seed.value, animation: true }
-    : { seed: seed.value },
+    : styleCardOptions(kebabCase(props.styleName), seed.value),
+);
+
+const featuresSkullcap = computed(
+  () =>
+    'hairVariant' in avatarOptions.value &&
+    avatarOptions.value.hairVariant?.includes('skullcap'),
 );
 
 const playgroundUrl = computed(
-  () => `/playground/?style=${kebabCase(props.styleName)}`,
+  () =>
+    `/playground/?style=${kebabCase(props.styleName)}` +
+    (featuresSkullcap.value ? '&preset=skullcap' : ''),
 );
 
 const {
@@ -62,7 +71,11 @@ function onPlayground() {
       :style-name="styleName"
       :options="avatarOptions"
       :lazy="false"
-      :alt="`${styleName} avatar for the seed ${seed}`"
+      :alt="
+        featuresSkullcap
+          ? `${styleName} avatar wearing a skullcap`
+          : `${styleName} avatar for the seed ${seed}`
+      "
     />
     <div class="site-actions site-style-card-actions">
       <a

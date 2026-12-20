@@ -44,7 +44,10 @@ import {
   attributionPrefix,
   isPublicDomain,
 } from './theme/utils/license.ts';
-import { teaserOptions } from './theme/utils/avatar/teaser.ts';
+import {
+  styleCardOptions,
+  teaserOptions,
+} from './theme/utils/avatar/teaser.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -289,10 +292,18 @@ function creditFor(styleName: string): string | undefined {
  * DiceBear SVG are suffixed with a per-avatar hash, so five of them coexist
  * in one document without their masks and clip paths colliding.
  */
-async function renderTile(styleName: string, seed: string): Promise<string> {
+async function renderTile(
+  styleName: string,
+  seed: string,
+  index = 0,
+): Promise<string> {
   const style = await loadStyle(styleName);
 
-  return new Avatar(style, teaserOptions({ seed, size: TILE_SIZE })).toString();
+  const options = styleCardOptions(styleName, seed, index);
+  return new Avatar(
+    style,
+    teaserOptions({ ...options, size: TILE_SIZE }),
+  ).toString();
 }
 
 /**
@@ -314,7 +325,9 @@ async function renderTiles(styleName: string): Promise<string[]> {
     );
   }
 
-  return Promise.all(seeds.map((seed) => renderTile(styleName, seed)));
+  return Promise.all(
+    seeds.map((seed, index) => renderTile(styleName, seed, index)),
+  );
 }
 
 /**

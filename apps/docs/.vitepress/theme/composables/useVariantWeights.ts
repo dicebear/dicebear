@@ -58,17 +58,28 @@ export function useVariantWeights(
     { deep: true, immediate: true },
   );
 
+  // Show opt-in variants as unselected. When every default is zero the
+  // renderer falls back to the full pool, so keep those variants active.
+  const initialWeights = computed(() => {
+    const defaults = getDefaultWeights();
+    const variants = getVariants();
+    const hasPositive = variants.some((v) => (defaults[v] ?? 1) > 0);
+
+    return Object.fromEntries(
+      variants.map((v) => [
+        v,
+        hasPositive && defaults[v] === 0 ? undefined : (defaults[v] ?? 1),
+      ]),
+    );
+  });
+
   const variantWeights = computed<Record<string, number | undefined>>({
     get: () => {
       const val = avatarStyleOptions[variantKey.value];
       const currentVariants = getVariants();
 
       if (val === undefined) {
-        const defaults = getDefaultWeights();
-
-        return Object.fromEntries(
-          currentVariants.map((v) => [v, v in defaults ? defaults[v] : 1]),
-        );
+        return initialWeights.value;
       }
 
       if (Array.isArray(val)) {
@@ -92,9 +103,8 @@ export function useVariantWeights(
       const defined = Object.entries(weights).filter(
         ([, w]) => w !== undefined,
       ) as [string, number][];
-      const defaults = getDefaultWeights();
       const allDefault = currentVariants.every(
-        (v) => weights[v] === (v in defaults ? defaults[v] : 1),
+        (v) => weights[v] === initialWeights.value[v],
       );
 
       if (allDefault) {

@@ -272,7 +272,7 @@ export const newStyles = {
   styles: ['jonna', 'bears', 'gaze-3d', 'jonna-kids', 'shape-face', 'skyline'],
   cover: {
     title: 'Meet Jonna',
-    text: 'People in three-quarter view, drawn with flat colors and an ink line that follows only part of the edge. 47 hairstyles and head coverings, 29 outfits, hearing aids and eight skin tones.',
+    text: 'People in three-quarter view, drawn with flat colors and an ink line that follows only part of the edge. 48 hairstyles and head coverings, 29 outfits, hearing aids and eight skin tones.',
     /** A page that tells more about the cover style, next to its own. */
     more: { text: 'Avatars for everyone', href: '/avatars-for-everyone/' },
   },

@@ -16,12 +16,12 @@ import SiteStylePage from "@theme/components/site/SiteStylePage.vue";
 <SiteStylePage styleName="jonna">
 
 People from the shoulders up, turned slightly to the side. Flat colors make the
-shapes, and a dark line follows only part of their edges. There are 47
+shapes, and a dark line follows only part of their edges. There are 48
 hairstyles and head coverings, 29 outfits, eight skin tones and eight kinds of
 facial hair, and some people wear hearing aids. Children in the same look are in
 [Jonna Kids](/styles/jonna-kids/). The style needs DiceBear 11.2.
 
-Both styles together on one page:
-[Avatars for everyone](/avatars-for-everyone/).
+[Try a skullcap (kippah) in the Playground](/playground/?style=jonna&preset=skullcap)
+or compare both styles on [Avatars for everyone](/avatars-for-everyone/).
 
 </SiteStylePage>

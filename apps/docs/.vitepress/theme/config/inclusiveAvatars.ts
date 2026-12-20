@@ -13,6 +13,7 @@ export interface InclusivePerson {
 }
 
 const noGlasses = { glassesProbability: 0 };
+const skullcap = { hairVariant: ['skullcap'] };
 
 /** The group photo of the head, back row first. */
 export const crowdRows: InclusivePerson[][] = [
@@ -21,7 +22,7 @@ export const crowdRows: InclusivePerson[][] = [
     { style: 'jonna-kids', seed: 'Felix' },
     { style: 'jonna', seed: 'Yuki' },
     { style: 'jonna-kids', seed: 'Jonas' },
-    { style: 'jonna', seed: 'Lukas' },
+    { style: 'jonna', seed: 'Lukas', options: skullcap },
     { style: 'jonna-kids', seed: 'Ella' },
     { style: 'jonna', seed: 'Oskar' },
     { style: 'jonna', seed: 'Samuel' },
@@ -42,7 +43,7 @@ export const crowdRows: InclusivePerson[][] = [
     { style: 'jonna', seed: 'Ibrahim' },
     { style: 'jonna-kids', seed: 'Lina' },
     { style: 'jonna', seed: 'Elena' },
-    { style: 'jonna-kids', seed: 'Kai' },
+    { style: 'jonna-kids', seed: 'Kai', options: skullcap },
     { style: 'jonna', seed: 'Hiro' },
     { style: 'jonna', seed: 'Amara', options: noGlasses },
   ],
@@ -75,7 +76,7 @@ export const faces: InclusivePerson[] = [
       ...noGlasses,
     },
   },
-  { style: 'jonna', seed: 'Samuel' },
+  { style: 'jonna', seed: 'Samuel', options: skullcap },
   {
     style: 'jonna',
     seed: 'Edith',
@@ -94,7 +95,7 @@ export const faces: InclusivePerson[] = [
     options: {
       hearingAidProbability: 100,
       hearingAidVariant: ['behindEar'],
-      hairVariant: ['crop'],
+      ...skullcap,
       ...noGlasses,
     },
   },
@@ -132,31 +133,42 @@ export const faces: InclusivePerson[] = [
   },
 ];
 
-/** The hair picker: one person, only the hair changes. The headscarf comes last. */
-export const hairChoices: { variant: string; label: string }[] = [
-  { variant: 'afro', label: 'Afro' },
-  { variant: 'locs', label: 'Locs' },
-  { variant: 'boxBraids', label: 'Box braids' },
-  { variant: 'bald', label: 'Bald' },
-  { variant: 'beanie', label: 'Beanie' },
-  { variant: 'cap', label: 'Cap' },
-  { variant: 'bucketHat', label: 'Bucket hat' },
-  { variant: 'beret', label: 'Beret' },
-  { variant: 'sunHat', label: 'Sun hat' },
-  { variant: 'headwrap', label: 'Headwrap' },
-  { variant: 'turban', label: 'Turban' },
-  { variant: 'headscarf', label: 'Headscarf' },
-];
+/** The same slot holds the beret for adults and the helmet for kids. */
+export function hairChoices(style: InclusiveStyle) {
+  return [
+    { variant: 'afro', label: 'Afro' },
+    { variant: 'locs', label: 'Locs' },
+    { variant: 'boxBraids', label: 'Box braids' },
+    { variant: 'bald', label: 'Bald' },
+    { variant: 'beanie', label: 'Beanie' },
+    { variant: 'cap', label: 'Cap' },
+    { variant: 'bucketHat', label: 'Bucket hat' },
+    style === 'jonna'
+      ? { variant: 'beret', label: 'Beret' }
+      : { variant: 'helmet', label: 'Helmet' },
+    { variant: 'sunHat', label: 'Sun hat' },
+    { variant: 'skullcap', label: 'Skullcap' },
+    { variant: 'headwrap', label: 'Headwrap' },
+    { variant: 'turban', label: 'Turban' },
+    { variant: 'headscarf', label: 'Headscarf' },
+  ];
+}
 
-export const hairPerson: InclusivePerson = {
-  style: 'jonna',
-  seed: 'Samira',
-  options: {
-    glassesProbability: 0,
-    facialHairProbability: 0,
-    earringsProbability: 0,
-  },
-};
+export function hairPerson(
+  style: InclusiveStyle,
+  variant?: string,
+): InclusivePerson {
+  return {
+    style,
+    seed: 'Samira',
+    options: {
+      glassesProbability: 0,
+      earringsProbability: 0,
+      ...(style === 'jonna' && { facialHairProbability: 0 }),
+      ...(variant && { hairVariant: [variant] }),
+    },
+  };
+}
 
 /** The skin tone picker: one person, only the skin changes. */
 export const skinPerson: InclusivePerson = {
@@ -169,20 +181,11 @@ export const skinPerson: InclusivePerson = {
 export const closingFaces: InclusivePerson[] = [
   { style: 'jonna-kids', seed: 'Hana' },
   { style: 'jonna', seed: 'Zainab' },
-  {
-    ...hairPerson,
-    options: { ...hairPerson.options, hairVariant: ['turban'] },
-  },
-  { style: 'jonna-kids', seed: 'Malik' },
-  {
-    ...hairPerson,
-    options: { ...hairPerson.options, hairVariant: ['headscarf'] },
-  },
+  hairPerson('jonna', 'turban'),
+  { style: 'jonna-kids', seed: 'Malik', options: skullcap },
+  hairPerson('jonna', 'headscarf'),
   { style: 'jonna-kids', seed: 'Omar' },
-  {
-    ...hairPerson,
-    options: { ...hairPerson.options, hairVariant: ['beanie'] },
-  },
+  hairPerson('jonna', 'beanie'),
 ];
 
 const SKIN = [
@@ -243,7 +246,7 @@ export const chat: (InclusivePerson & {
     time: '10:42',
   },
   {
-    ...member('jonna', 'Jakob', 'm', 'sidePart', 7, {
+    ...member('jonna', 'Jakob', 'm', 'skullcap', 7, {
       facialHairProbability: 100,
       facialHairVariant: ['full'],
     }),
@@ -261,7 +264,7 @@ export const chat: (InclusivePerson & {
 
 export const classmates: (InclusivePerson & { name: string })[] = [
   {
-    ...member('jonna-kids', 'Emil', 'm', 'messy', 7, withGlasses),
+    ...member('jonna-kids', 'Emil', 'm', 'skullcap', 7, withGlasses),
     name: 'Emil',
   },
   { ...member('jonna-kids', 'Hana', 'f', 'pigtails', 5), name: 'Hana' },
@@ -280,7 +283,7 @@ export const team: (InclusivePerson & { name: string; role: string })[] = [
     role: 'Product',
   },
   {
-    ...member('jonna', 'Tomás', 'm', 'quiff', 5, {
+    ...member('jonna', 'Tomás', 'm', 'skullcap', 5, {
       facialHairProbability: 100,
       facialHairVariant: ['mustache'],
     }),
@@ -300,8 +303,7 @@ export const team: (InclusivePerson & { name: string; role: string })[] = [
 ];
 
 /**
- * The editable copies on Figma Community, each shown with a few of its hair
- * components, named as in the file.
+ * The Figma Community links and a sample of the library's hair components.
  */
 export const figmaFiles: {
   title: string;
@@ -314,8 +316,8 @@ export const figmaFiles: {
     title: 'Jonna',
     text: 'Grown-ups, every part as a component',
     href: 'https://www.figma.com/community/file/1710073469196255601',
-    person: hairPerson,
-    hair: ['afro', 'locs', 'boxBraids', 'beanie', 'turban', 'headscarf'],
+    person: hairPerson('jonna'),
+    hair: ['afro', 'locs', 'boxBraids', 'skullcap', 'turban', 'headscarf'],
   },
   {
     title: 'Jonna Kids',
@@ -331,7 +333,7 @@ export const figmaFiles: {
       'spaceBuns',
       'puffs',
       'catBeanie',
-      'helmet',
+      'skullcap',
       'headscarf',
     ],
   },

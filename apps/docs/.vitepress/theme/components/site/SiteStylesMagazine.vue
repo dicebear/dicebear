@@ -20,6 +20,7 @@ import {
   styleCollections,
 } from '@theme/config/styleCollections';
 import { styleDisplayName } from '@theme/utils/styleName';
+import { styleCardOptions } from '@theme/utils/avatar/teaser';
 import SiteAvatar from './SiteAvatar.vue';
 import SiteStylesBand from './SiteStylesBand.vue';
 
@@ -160,11 +161,11 @@ const letters = computed(() => {
         </div>
         <div class="site-styles-cover-stickers" aria-hidden="true">
           <SiteAvatar
-            v-for="seed in coverSeeds"
+            v-for="(seed, index) in coverSeeds"
             :key="seed"
             sticker
             :style-name="coverStyle"
-            :options="{ seed }"
+            :options="styleCardOptions(coverStyle, seed, index)"
           />
         </div>
       </div>
@@ -179,7 +180,7 @@ const letters = computed(() => {
             >
               <SiteAvatar
                 :style-name="item.name"
-                :options="{ seed: item.seed }"
+                :options="styleCardOptions(item.name, item.seed)"
                 :size="56"
               />
               <span class="site-styles-cover-item-text">
@@ -219,7 +220,7 @@ const letters = computed(() => {
                 :key="sticker.name"
                 sticker
                 :style-name="sticker.name"
-                :options="{ seed: sticker.seed }"
+                :options="styleCardOptions(sticker.name, sticker.seed)"
               />
             </span>
             <span class="site-styles-tile-text">
@@ -259,7 +260,7 @@ const letters = computed(() => {
               >
                 <SiteAvatar
                   :style-name="item.name"
-                  :options="{ seed: item.seed }"
+                  :options="styleCardOptions(item.name, item.seed)"
                   :size="36"
                 />
                 {{ item.title }}

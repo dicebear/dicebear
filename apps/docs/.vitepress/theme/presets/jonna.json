@@ -67,10 +67,19 @@
       }
     },
     {
+      "id": "skullcap",
+      "name": "Skullcap",
+      "summary": "A skullcap (kippah) over short hair.",
+      "description": "This variant is opt-in. Set `headwearColor` for the skullcap, `accentColor` for its stripe and `hairColor` for the hair underneath.",
+      "options": {
+        "hairVariant": ["skullcap"]
+      }
+    },
+    {
       "id": "curls-and-coils",
       "name": "Curls and Coils",
       "summary": "Curly, coily and braided hair.",
-      "description": "Nine of the 47 hairstyles, from an afro to locs.",
+      "description": "Nine hairstyles, from an afro to locs.",
       "options": {
         "hairVariant": [
           "afro",
@@ -111,7 +120,7 @@
       "id": "head-coverings",
       "name": "Head Coverings",
       "summary": "Headscarves, turbans and headwraps.",
-      "description": "The three head coverings, in jewel colors.",
+      "description": "Three head coverings in jewel colors. For a kippah, choose the Skullcap preset.",
       "options": {
         "hairVariant": ["headscarf", "turban", "headwrap"],
         "headwearColor": ["0f766e", "7c2d6b", "1e3a8a", "b45309"]

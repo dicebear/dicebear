@@ -13,7 +13,7 @@ import { useStyleFiltering } from '@theme/composables/useStyleFiltering';
 import { usePlaygroundStyles } from '@theme/composables/usePlaygroundStyles';
 import { exampleSeeds } from '@theme/config/styleCategories';
 import useStore from '@theme/stores/playground';
-import { teaserOptions } from '@theme/utils/avatar/teaser';
+import { styleCardOptions, teaserOptions } from '@theme/utils/avatar/teaser';
 import type { ThemeOptions } from '@theme/types';
 import PlaygroundThumb from './PlaygroundThumb.vue';
 
@@ -65,7 +65,10 @@ function thumbOf(style: Style) {
   let options = thumbs.get(style.name);
 
   if (!options) {
-    options = { seed: style.avatars[0]?.seed ?? exampleSeeds[0] };
+    options = styleCardOptions(
+      style.name,
+      style.avatars[0]?.seed ?? exampleSeeds[0],
+    );
     thumbs.set(style.name, options);
   }
 

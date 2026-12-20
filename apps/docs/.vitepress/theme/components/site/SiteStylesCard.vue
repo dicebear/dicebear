@@ -11,6 +11,7 @@ import { getStyleCardSeeds } from '@theme/config/previewRowSeeds';
 import { normalizeLicense } from '@theme/config/styleCategories';
 import { newStyles } from '@theme/config/styleCollections';
 import { styleDisplayName } from '@theme/utils/styleName';
+import { styleCardOptions } from '@theme/utils/avatar/teaser';
 import SiteAvatar from './SiteAvatar.vue';
 
 const props = defineProps<{
@@ -35,10 +36,10 @@ const license = computed(() => {
   <a :href="withBase(`/styles/${slug}/`)" class="site-box site-styles-card">
     <span class="site-styles-card-avatars">
       <SiteAvatar
-        v-for="seed in seeds"
+        v-for="(seed, index) in seeds"
         :key="seed"
         :style-name="slug"
-        :options="{ seed }"
+        :options="styleCardOptions(slug, seed, index)"
         :alt="`${title} avatar`"
       />
     </span>

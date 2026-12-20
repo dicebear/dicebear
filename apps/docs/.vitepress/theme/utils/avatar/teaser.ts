@@ -8,6 +8,15 @@
  */
 const TEASER_TAG = 'mood:positive';
 
+// Feature opt-in variants on the first gallery portrait. Seed-only examples
+// and user avatars keep the style's defaults.
+export function styleCardOptions(styleName: string, seed: string, index = 0) {
+  if (index === 0 && (styleName === 'jonna' || styleName === 'jonna-kids')) {
+    return { seed, hairVariant: ['skullcap'] };
+  }
+  return { seed };
+}
+
 export function teaserOptions<T extends Record<string, unknown>>(
   options: T,
 ): T & { tags: string[] } {
