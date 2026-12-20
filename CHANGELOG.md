@@ -8,6 +8,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Updated to `@dicebear/styles` 11.2.1 with the wrapped turban in Jonna and
+  Jonna Kids.
+
 ## [11.2.1] - 2026-12-17
 
 ### Security
