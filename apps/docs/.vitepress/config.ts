@@ -472,6 +472,10 @@ export default defineConfig<ThemeOptions>({
 
           return {
             ...options,
+            // Only the hash, without the name of the module. Ad blockers match
+            // file names: RU AdList blocks every URL with `/teaser.` in it, and
+            // VitePress shows the 404 page when a chunk of a page is missing.
+            chunkFileNames: 'assets/chunks/[hash].js',
             codeSplitting: {
               ...codeSplitting,
               groups: [
