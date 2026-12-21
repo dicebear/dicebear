@@ -7,13 +7,7 @@
  * month.
  */
 import { computed } from 'vue';
-import {
-  aggregateMonthly,
-  formatMonthKey,
-  completeMonths,
-  daysInMonth,
-  lastCompleteMonth,
-} from './useApiStats';
+import { daysInMonth, formatMonthKey, monthEntries } from './useApiStats';
 import { useStyleRankings } from './useStyleRankings';
 
 const SECONDS_PER_DAY = 86400;
@@ -88,7 +82,7 @@ export function useStatsCharts() {
     if (!stats.value) {
       return null;
     }
-    const months = completeMonths(stats.value.requests);
+    const months = monthEntries(stats.value.monthly.requests);
     return {
       labels: months.map((month) => monthLabel(month.key)),
       values: months.map((month) => month.total),
@@ -99,47 +93,42 @@ export function useStatsCharts() {
   // never changes the time range. Months a registry reports nothing for
   // count as zero; the young ports simply had no downloads back then.
   const downloads = computed(() => {
-    const data = stats.value?.downloads;
+    const data = stats.value?.monthly.downloads;
     if (!data) {
       return [];
     }
     const sources = DOWNLOAD_SOURCES.map((source) => ({
       ...source,
-      daily: data[source.key] ?? {},
-    })).filter((source) => Object.keys(source.daily).length > 0);
-    const axis = completeMonths(
-      Object.assign({}, ...sources.map((source) => source.daily)),
-    ).map((month) => month.key);
+      months: data[source.key] ?? {},
+    })).filter((source) => Object.keys(source.months).length > 0);
+    const axis = [
+      ...new Set(sources.flatMap((source) => Object.keys(source.months))),
+    ].sort();
     if (axis.length === 0) {
       return [];
     }
     const labels = axis.map(monthLabel);
-    return sources.map(({ daily, ...source }) => {
-      const sums = Object.fromEntries(
-        aggregateMonthly(daily).map((month) => [month.key, month.total]),
-      );
-      return {
-        ...source,
-        series: { labels, values: axis.map((key) => sums[key] ?? 0) },
-      };
-    });
+    return sources.map(({ months, ...source }) => ({
+      ...source,
+      series: { labels, values: axis.map((key) => months[key] ?? 0) },
+    }));
   });
 
-  /** Stars gained per complete month, in the order the API sends them. */
+  /** Stars gained per complete month, oldest first. */
   const stars = computed<StatsSeries | null>(() => {
-    const months = Object.keys(stats.value?.stars ?? {}).sort();
-    if (!stats.value || months.length === 0) {
+    const months = monthEntries(stats.value?.monthly.stars);
+    if (months.length === 0) {
       return null;
     }
     return {
-      labels: months.map(monthLabel),
-      values: months.map((key) => stats.value?.stars[key] ?? 0),
+      labels: months.map((month) => monthLabel(month.key)),
+      values: months.map((month) => month.total),
     };
   });
 
   /** Average requests per second across the latest complete month. */
   const requestsPerSecond = computed(() => {
-    const latest = stats.value ? lastCompleteMonth(stats.value.requests) : null;
+    const latest = monthEntries(stats.value?.monthly.requests).at(-1);
     if (!latest) {
       return 0;
     }
@@ -147,21 +136,16 @@ export function useStatsCharts() {
   });
 
   const month = computed(() => {
-    if (!stats.value) {
+    const data = stats.value?.monthly;
+    const total = monthEntries(data?.requests).at(-1);
+    if (!data || !total) {
       return null;
     }
-    const total = lastCompleteMonth(stats.value.requests);
-    const traffic = lastCompleteMonth(stats.value.traffic);
-    if (!total) {
-      return null;
-    }
+    const traffic = data.traffic[total.key];
     // Every registry counts, summed over the month the requests come from.
     const registries = DOWNLOAD_SOURCES.map((source) => ({
       label: source.label,
-      total:
-        aggregateMonthly(stats.value?.downloads[source.key] ?? {}).find(
-          (m) => m.key === total.key,
-        )?.total ?? 0,
+      total: data.downloads[source.key]?.[total.key] ?? 0,
     })).filter((registry) => registry.total > 0);
     const downloads = registries.reduce((sum, r) => sum + r.total, 0);
     const websites = monthly.value?.referers[total.key] ?? null;
@@ -169,7 +153,7 @@ export function useStatsCharts() {
       key: total.key,
       label: formatMonthKey(total.key, { month: 'long', year: 'numeric' }),
       requests: spellNumber(total.total),
-      traffic: traffic ? spellBytes(traffic.total) : null,
+      traffic: traffic ? spellBytes(traffic) : null,
       downloads: downloads > 0 ? spellNumber(downloads) : null,
       registries: registries.map((r) => ({
         label: r.label,

@@ -6,10 +6,9 @@
  */
 import { computed } from 'vue';
 import {
-  aggregateMonthly,
-  completeMonths,
   daysInMonth,
   formatMonthKey,
+  monthEntries,
   useApiStatsRaw,
 } from '@theme/composables/useApiStats';
 
@@ -48,13 +47,7 @@ export function useUsageStats() {
   const stats = useApiStatsRaw();
 
   const months = computed(() => {
-    const requests = stats.value?.requests;
-
-    if (!requests) {
-      return [];
-    }
-
-    return completeMonths(requests)
+    return monthEntries(stats.value?.monthly.requests)
       .slice(-MAX_MONTHS)
       .map((month) => ({
         ...month,
@@ -70,17 +63,14 @@ export function useUsageStats() {
   /** Downloads across every registry in the month the requests end with. */
   const downloads = computed(() => {
     const key = last.value?.key;
-    const registries = stats.value?.downloads;
+    const registries = stats.value?.monthly.downloads;
 
     if (!key || !registries) {
       return 0;
     }
 
     return Object.values(registries).reduce(
-      (sum, daily) =>
-        sum +
-        (aggregateMonthly(daily ?? {}).find((month) => month.key === key)
-          ?.total ?? 0),
+      (sum, months) => sum + (months?.[key] ?? 0),
       0,
     );
   });
@@ -89,7 +79,7 @@ export function useUsageStats() {
   const monthlyWebsites = computed(() => {
     const key = last.value?.key;
 
-    return key ? (stats.value?.monthly?.referers[key] ?? null) : null;
+    return key ? (stats.value?.monthly.referers[key] ?? null) : null;
   });
 
   /** Requests a second over the month the requests end with. */
@@ -106,15 +96,8 @@ export function useUsageStats() {
   /** Bytes the CDN served in the month the requests end with. */
   const traffic = computed(() => {
     const key = last.value?.key;
-    const daily = stats.value?.traffic;
 
-    if (!key || !daily) {
-      return null;
-    }
-
-    return (
-      aggregateMonthly(daily).find((month) => month.key === key)?.total ?? null
-    );
+    return key ? (stats.value?.monthly.traffic[key] ?? null) : null;
   });
 
   return {
