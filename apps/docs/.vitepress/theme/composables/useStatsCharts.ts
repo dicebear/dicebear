@@ -9,6 +9,7 @@
 import { computed } from 'vue';
 import { daysInMonth, formatMonthKey, monthEntries } from './useApiStats';
 import { useStyleRankings } from './useStyleRankings';
+import { scaleToUnit } from '@theme/utils/format';
 
 const SECONDS_PER_DAY = 86400;
 
@@ -44,34 +45,32 @@ export interface StatsFigure {
 }
 
 export function spellNumber(value: number): StatsFigure {
-  if (value >= 1e9) {
-    return { value: (value / 1e9).toFixed(2), unit: 'billion' };
-  }
-  if (value >= 1e6) {
-    return { value: (value / 1e6).toFixed(2), unit: 'million' };
-  }
-  return { value: Math.round(value).toLocaleString('en-US'), unit: '' };
+  return (
+    scaleToUnit(value, [
+      [1e9, 2, 'billion'],
+      [1e6, 2, 'million'],
+    ]) ?? { value: Math.round(value).toLocaleString('en-US'), unit: '' }
+  );
 }
 
 /** 2.26M, 22.1k: the short form for the small registry figures. */
 function shortNumber(value: number): string {
-  if (value >= 1e6) {
-    return `${(value / 1e6).toFixed(2)}M`;
-  }
-  if (value >= 1e3) {
-    return `${(value / 1e3).toFixed(1)}k`;
-  }
-  return String(value);
+  const figure = scaleToUnit(value, [
+    [1e6, 2, 'M'],
+    [1e3, 1, 'k'],
+  ]);
+
+  return figure ? `${figure.value}${figure.unit}` : String(value);
 }
 
 function spellBytes(bytes: number): StatsFigure {
-  if (bytes >= 1e12) {
-    return { value: (bytes / 1e12).toFixed(2), unit: 'TB' };
-  }
-  if (bytes >= 1e9) {
-    return { value: (bytes / 1e9).toFixed(1), unit: 'GB' };
-  }
-  return { value: (bytes / 1e6).toFixed(0), unit: 'MB' };
+  return (
+    scaleToUnit(bytes, [
+      [1e12, 2, 'TB'],
+      [1e9, 1, 'GB'],
+      [1e6, 0, 'MB'],
+    ]) ?? { value: (bytes / 1e6).toFixed(0), unit: 'MB' }
+  );
 }
 
 export function useStatsCharts() {

@@ -13,6 +13,11 @@ and this project adheres to
 - Updated to `@dicebear/styles` 11.2.1 with the wrapped turban in Jonna and
   Jonna Kids.
 
+### Fixed
+
+- **Docs:** Stats and sizes that round up to the next unit show in that unit, so
+  999,950 reads 1M or 1.0M and not 1000K, and 999.95 GB reads 1.00 TB.
+
 ## [11.2.1] - 2026-12-17
 
 ### Security
