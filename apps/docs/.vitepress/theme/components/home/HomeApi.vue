@@ -16,6 +16,7 @@ import {
   useUsageStats,
 } from '@theme/composables/useUsageStats';
 import { LINKS } from '@theme/config/home';
+import { scaleToUnit } from '@theme/utils/format';
 import SiteStat from '../site/SiteStat.vue';
 
 const { months, first, last, downloads, monthlyWebsites, perSecond, traffic } =
@@ -23,22 +24,24 @@ const { months, first, last, downloads, monthlyWebsites, perSecond, traffic } =
 
 /** 289k, 2.3M: a figure short enough for a tile. */
 function tileNumber(value: number): string {
-  if (value >= 1e6) {
-    return `${(value / 1e6).toFixed(1)}M`;
-  }
+  const figure = scaleToUnit(value, [
+    [1e6, 1, 'M'],
+    [1e3, 0, 'k'],
+  ]);
 
-  return value >= 1000
-    ? `${Math.round(value / 1000)}k`
+  return figure
+    ? `${figure.value}${figure.unit}`
     : value.toLocaleString('en-US');
 }
 
 /** 5.95 TB, 840 GB: bytes as a tile shows them, number and unit apart. */
 function tileBytes(bytes: number): { value: string; unit: string } {
-  if (bytes >= 1e12) {
-    return { value: (bytes / 1e12).toFixed(2), unit: 'TB' };
-  }
-
-  return { value: Math.round(bytes / 1e9).toLocaleString('en-US'), unit: 'GB' };
+  return (
+    scaleToUnit(bytes, [
+      [1e12, 2, 'TB'],
+      [1e9, 0, 'GB'],
+    ]) ?? { value: Math.round(bytes / 1e9).toLocaleString('en-US'), unit: 'GB' }
+  );
 }
 
 const requests = computed(() =>

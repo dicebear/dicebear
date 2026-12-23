@@ -11,6 +11,7 @@ import SiteCheckbox from '@theme/components/site/SiteCheckbox.vue';
 import SiteSearch from '@theme/components/site/SiteSearch.vue';
 import SiteNotice from '@theme/components/site/SiteNotice.vue';
 import SiteSegmented from '@theme/components/site/SiteSegmented.vue';
+import { scaleToUnit } from '@theme/utils/format';
 import { styleSeed } from '@theme/utils/styleMeta';
 import { styleDisplayName } from '@theme/utils/styleName';
 import type { AvatarStyleSize, ThemeOptions } from '@theme/types';
@@ -110,9 +111,12 @@ function clear() {
 }
 
 function formatSize(bytes: number): string {
-  if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(1)} MB`;
-  if (bytes >= 1e3) return `${(bytes / 1e3).toFixed(1)} kB`;
-  return `${bytes} B`;
+  const figure = scaleToUnit(bytes, [
+    [1e6, 1, 'MB'],
+    [1e3, 1, 'kB'],
+  ]);
+
+  return figure ? `${figure.value} ${figure.unit}` : `${bytes} B`;
 }
 </script>
 

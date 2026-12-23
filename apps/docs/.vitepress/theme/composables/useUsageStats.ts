@@ -11,36 +11,33 @@ import {
   monthEntries,
   useApiStatsRaw,
 } from '@theme/composables/useApiStats';
+import { scaleToUnit } from '@theme/utils/format';
 
 const MAX_MONTHS = 12;
 const SECONDS_PER_DAY = 86_400;
 
 /** 1.5 billion, 2.29 million: numbers at display size read as words. */
 export function spellNumber(value: number): { value: string; unit: string } {
-  const trim = (n: number) => String(Number(n.toFixed(2)));
+  const figure = scaleToUnit(value, [
+    [1e9, 2, 'billion'],
+    [1e6, 2, 'million'],
+  ]);
 
-  if (value >= 1e9) {
-    return { value: trim(value / 1e9), unit: 'billion' };
-  }
-
-  if (value >= 1e6) {
-    return { value: trim(value / 1e6), unit: 'million' };
-  }
-
-  return { value: value.toLocaleString('en-US'), unit: '' };
+  return figure
+    ? { value: String(Number(figure.value)), unit: figure.unit }
+    : { value: value.toLocaleString('en-US'), unit: '' };
 }
 
 /** 857M, 1.50B: the short form for chart labels. */
 export function compactNumber(value: number): string {
-  if (value >= 1e9) {
-    return `${(value / 1e9).toFixed(2)}B`;
-  }
+  const figure = scaleToUnit(value, [
+    [1e9, 2, 'B'],
+    [1e6, 0, 'M'],
+  ]);
 
-  if (value >= 1e6) {
-    return `${Math.round(value / 1e6)}M`;
-  }
-
-  return value.toLocaleString('en-US');
+  return figure
+    ? `${figure.value}${figure.unit}`
+    : value.toLocaleString('en-US');
 }
 
 export function useUsageStats() {

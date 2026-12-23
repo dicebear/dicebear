@@ -3,13 +3,44 @@ export interface NumberParts {
   unit: string;
 }
 
-export function formatNumberParts(value: number): NumberParts {
-  if (value >= 1e12) return { value: (value / 1e12).toFixed(1), unit: 'T' };
-  if (value >= 1e9) return { value: (value / 1e9).toFixed(1), unit: 'B' };
-  if (value >= 1e6) return { value: (value / 1e6).toFixed(0), unit: 'M' };
-  if (value >= 1e3) return { value: (value / 1e3).toFixed(0), unit: 'K' };
+/** A unit as `[scale, decimals, unit]`, e.g. `[1e6, 1, 'M']`. */
+export type UnitStep = readonly [scale: number, decimals: number, unit: string];
 
-  return { value: value.toLocaleString('en'), unit: '' };
+/**
+ * Scales `value` to the largest of `steps` (largest first) that it reaches,
+ * counting a value that rounds up to the next unit as reaching it: with
+ * `[[1e6, 1, 'M'], [1e3, 0, 'K']]`, 999,700 reads 1.0M and not 1000K.
+ * Returns undefined below the smallest step.
+ */
+export function scaleToUnit(
+  value: number,
+  steps: readonly UnitStep[],
+): NumberParts | undefined {
+  for (let i = 0; i < steps.length; i++) {
+    const [scale, decimals, unit] = steps[i];
+    const lower = steps[i + 1];
+    const reaches =
+      value >= scale ||
+      (lower !== undefined &&
+        Number((value / lower[0]).toFixed(lower[1])) * lower[0] >= scale);
+
+    if (reaches) {
+      return { value: (value / scale).toFixed(decimals), unit };
+    }
+  }
+
+  return undefined;
+}
+
+export function formatNumberParts(value: number): NumberParts {
+  return (
+    scaleToUnit(value, [
+      [1e12, 1, 'T'],
+      [1e9, 1, 'B'],
+      [1e6, 0, 'M'],
+      [1e3, 0, 'K'],
+    ]) ?? { value: value.toLocaleString('en'), unit: '' }
+  );
 }
 
 export function formatNumber(value: number): string {
@@ -19,11 +50,13 @@ export function formatNumber(value: number): string {
 }
 
 export function formatBytesParts(bytes: number): NumberParts {
-  if (bytes >= 1e12) return { value: (bytes / 1e12).toFixed(1), unit: 'TB' };
-  if (bytes >= 1e9) return { value: (bytes / 1e9).toFixed(0), unit: 'GB' };
-  if (bytes >= 1e6) return { value: (bytes / 1e6).toFixed(0), unit: 'MB' };
-
-  return { value: String(bytes), unit: '' };
+  return (
+    scaleToUnit(bytes, [
+      [1e12, 1, 'TB'],
+      [1e9, 0, 'GB'],
+      [1e6, 0, 'MB'],
+    ]) ?? { value: String(bytes), unit: '' }
+  );
 }
 
 export function formatBytes(bytes: number): string {
