@@ -120,6 +120,10 @@ jobs:
           persist-credentials: false
 
       - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          # This job can publish to pub.dev, so it downloads the SDK instead of
+          # restoring it from a cache that other workflow runs can write to.
+          cache: false
 
       # Automated publishing (OIDC via setup-dart, no stored token). Configure
       # on pub.dev: package dicebear_core, repository dicebear/dicebear, tag
