@@ -68,6 +68,7 @@ function spellBytes(bytes: number): StatsFigure {
     scaleToUnit(bytes, [
       [1e12, 2, 'TB'],
       [1e9, 1, 'GB'],
+      [1e6, 0, 'MB'],
     ]) ?? { value: (bytes / 1e6).toFixed(0), unit: 'MB' }
   );
 }
