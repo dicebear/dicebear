@@ -99,7 +99,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
           components: rustfmt
@@ -108,7 +108,7 @@ jobs:
         with:
           go-version: '1.27'
       - name: Use Dart
-        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
       - name: Use .NET
         uses: actions/setup-dotnet@v6
         with:
@@ -174,7 +174,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Use PHP ${{ matrix.php-version }}
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php-version }}
           extensions: mbstring
@@ -224,7 +224,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
           components: clippy
@@ -245,7 +245,7 @@ jobs:
       # The `rust-version` in Cargo.toml. The lockfile is not committed, so
       # this resolves the dependencies fresh, the way a new user's build does.
       - name: Set up Rust 1.88
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: '1.88'
       - name: Run tests
@@ -289,7 +289,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Dart ${{ matrix.sdk }}
-        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: ${{ matrix.sdk }}
       - name: Install dependencies
