@@ -1,0 +1,312 @@
+{
+  "canvas": {
+    "width": 100,
+    "height": 100,
+    "elements": [
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "0",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "ground"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "5",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "icon"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "10",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "veil"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "15",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "light"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "20",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "middle"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "25",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "pale"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "30",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "shade"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "35",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "gray"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "40",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "vivid"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "45",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "haze"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "50",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "mist"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "55",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "snow"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "60",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "coal"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "65",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "edge"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "70",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "other"
+          }
+        }
+      },
+      {
+        "type": "element",
+        "name": "rect",
+        "attributes": {
+          "y": "75",
+          "width": "100",
+          "height": "5",
+          "fill": {
+            "type": "color",
+            "name": "text"
+          }
+        }
+      }
+    ]
+  },
+  "colors": {
+    "ground": {
+      "values": [
+        "#def8e8",
+        "#1a1a2e"
+      ]
+    },
+    "icon": {
+      "values": [
+        "#a43b38",
+        "#1034b1",
+        "#007956",
+        "#ffd54f"
+      ]
+    },
+    "veil": {
+      "values": [
+        "#a43b3880",
+        "#0af"
+      ]
+    },
+    "light": {
+      "derivedFrom": "icon",
+      "toward": "ground",
+      "lightness": 0.5,
+      "chroma": 0.75
+    },
+    "middle": {
+      "derivedFrom": "icon",
+      "toward": "ground",
+      "lightness": 0.2
+    },
+    "pale": {
+      "derivedFrom": "icon",
+      "lightness": 0.5
+    },
+    "shade": {
+      "derivedFrom": "icon",
+      "lightness": -0.3,
+      "chroma": 1.2
+    },
+    "gray": {
+      "derivedFrom": "icon",
+      "lightness": 0,
+      "chroma": 0
+    },
+    "vivid": {
+      "derivedFrom": "icon",
+      "lightness": 0.35,
+      "chroma": 2
+    },
+    "haze": {
+      "derivedFrom": "veil",
+      "lightness": 0.5
+    },
+    "mist": {
+      "derivedFrom": "icon",
+      "toward": "background",
+      "lightness": 0.6
+    },
+    "snow": {
+      "derivedFrom": "icon",
+      "lightness": 1
+    },
+    "coal": {
+      "derivedFrom": "icon",
+      "lightness": -1
+    },
+    "edge": {
+      "values": [
+        "#ffffff",
+        "#000000",
+        "#808080",
+        "#404040"
+      ],
+      "minContrast": {
+        "light": 3
+      }
+    },
+    "other": {
+      "values": [
+        "#ffffff",
+        "#123456"
+      ],
+      "notEqualTo": [
+        "snow"
+      ]
+    },
+    "text": {
+      "values": [
+        "#ffffff",
+        "#000000"
+      ],
+      "contrastTo": "middle"
+    }
+  }
+}

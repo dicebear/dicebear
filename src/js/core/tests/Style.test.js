@@ -682,6 +682,101 @@ describe('Style', () => {
       assert.deepEqual(skin.minContrast(), {});
     });
 
+    describe('derived', () => {
+      const derived = (light, more = {}) => ({
+        canvas: { width: 100, height: 100, elements: [] },
+        colors: { icon: { values: ['#a43b38'] }, light, ...more },
+      });
+      const errorOf = (definition) => {
+        try {
+          new Style(definition);
+        } catch (e) {
+          assert.ok(e instanceof StyleValidationError);
+
+          return e.details;
+        }
+
+        assert.fail('the definition passed');
+      };
+
+      it('should return the fields of a derived color', () => {
+        const light = new Style(
+          derived({
+            derivedFrom: 'icon',
+            toward: 'background',
+            lightness: 0.5,
+            chroma: 0.75,
+          }),
+        )
+          .colors()
+          .get('light');
+
+        assert.equal(light.derivedFrom(), 'icon');
+        assert.equal(light.toward(), 'background');
+        assert.equal(light.lightness(), 0.5);
+        assert.equal(light.chroma(), 0.75);
+        assert.deepEqual(light.values(), []);
+      });
+
+      it('should keep the full chroma by default', () => {
+        const style = new Style(derived({ derivedFrom: 'icon', lightness: 0 }));
+
+        assert.equal(style.colors().get('light').chroma(), 1);
+        assert.equal(style.colors().get('light').toward(), undefined);
+        assert.equal(style.colors().get('icon').derivedFrom(), undefined);
+      });
+
+      it('should reject an unknown source and target', () => {
+        assert.deepEqual(
+          errorOf(derived({ derivedFrom: 'nothing', lightness: 0.5 })),
+          [
+            {
+              instancePath: '/colors/light/derivedFrom',
+              message: 'references unknown color "nothing"',
+            },
+          ],
+        );
+        assert.equal(
+          errorOf(
+            derived({ derivedFrom: 'icon', toward: 'nothing', lightness: 0.5 }),
+          )[0].instancePath,
+          '/colors/light/toward',
+        );
+      });
+
+      it('should reject a chain', () => {
+        const [detail] = errorOf(
+          derived(
+            { derivedFrom: 'icon', lightness: 0.5 },
+            { lighter: { derivedFrom: 'light', lightness: 0.5 } },
+          ),
+        );
+
+        assert.equal(detail.instancePath, '/colors/lighter/derivedFrom');
+        assert.match(detail.message, /derived color "light"/);
+      });
+
+      it('should reject a color that derives from itself', () => {
+        assert.match(
+          errorOf(derived({ derivedFrom: 'light', lightness: 0.5 }))[0].message,
+          /derived color "light"/,
+        );
+      });
+
+      it('should accept background as a target without a palette', () => {
+        assert.doesNotThrow(
+          () =>
+            new Style(
+              derived({
+                derivedFrom: 'icon',
+                toward: 'background',
+                lightness: 0.5,
+              }),
+            ),
+        );
+      });
+    });
+
     it('should return empty Map when no colors', () => {
       const style = new Style(minimal);
 

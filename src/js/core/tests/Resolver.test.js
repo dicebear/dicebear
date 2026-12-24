@@ -4,6 +4,7 @@ import { Style } from '../lib/index.js';
 import { Options } from '../lib/Options.js';
 import { OptionsValidator } from '../lib/Validator/OptionsValidator.js';
 import { Resolver } from '../lib/Resolver.js';
+import { Color } from '../lib/Utils/Color.js';
 import { CircularColorReferenceError } from '../lib/Error/CircularColorReferenceError.js';
 
 // The package root checks the options in `Avatar`; the reader class itself
@@ -900,6 +901,202 @@ describe('Resolver', () => {
         assert.deepEqual(e.chain, ['a', 'b', 'a']);
         assert.ok(e.message.includes('a → b → a'));
       }
+    });
+  });
+
+  describe('derivedFrom', () => {
+    const palette = ['#a43b38', '#1034b1', '#007956', '#ffd54f'];
+    const styleWith = (colors) =>
+      new Style({ canvas: { width: 100, height: 100, elements: [] }, colors });
+    const style = styleWith({
+      ground: { values: ['#def8e8'] },
+      icon: { values: palette },
+      light: {
+        derivedFrom: 'icon',
+        toward: 'ground',
+        lightness: 0.5,
+        chroma: 0.75,
+      },
+    });
+    const lighter = (color, target = '#def8e8') =>
+      Color.derive(color, 0.5, 0.75, target);
+
+    it('should follow the color its source resolves to', () => {
+      const seen = new Set();
+
+      for (let i = 0; i < 40; i++) {
+        const resolver = makeResolver(style, { seed: `derived-${i}` });
+        // Asked for first, so the derived color has to resolve its source.
+        const [light] = resolver.color('light');
+        const [icon] = resolver.color('icon');
+
+        assert.equal(light, lighter(icon));
+        seen.add(icon);
+      }
+
+      assert.equal(seen.size, palette.length);
+    });
+
+    it('should follow colors the user sets', () => {
+      const resolver = makeResolver(style, {
+        seed: 'x',
+        iconColor: '#61206f',
+        groundColor: '#111111',
+      });
+
+      assert.deepEqual(resolver.color('light'), [
+        lighter('#61206f', '#111111'),
+      ]);
+    });
+
+    it('should move toward white when the target has no color', () => {
+      const resolver = makeResolver(style, { iconColor: '#61206f', groundColor: [] });
+
+      assert.deepEqual(resolver.color('light'), [lighter('#61206f', '#ffffff')]);
+    });
+
+    it('should have no color when the source has none', () => {
+      assert.deepEqual(
+        makeResolver(style, { iconColor: [] }).color('light'),
+        [],
+      );
+    });
+
+    it('should take over the gradient of its source', () => {
+      const resolver = makeResolver(style, {
+        seed: 'gradient',
+        iconColorFill: 'radial',
+        iconColorFillStops: 3,
+        iconColorAngle: [10, 80],
+      });
+
+      assert.equal(resolver.colorFill('light'), 'radial');
+      assert.equal(resolver.color('light').length, 3);
+      assert.deepEqual(
+        resolver.color('light'),
+        resolver.color('icon').map((color) => lighter(color)),
+      );
+      assert.equal(resolver.colorAngle('light'), resolver.colorAngle('icon'));
+      assert.notEqual(resolver.colorAngle('light'), 0);
+    });
+
+    it('should prefer its own options over those of its source', () => {
+      const resolver = makeResolver(style, {
+        iconColorFill: 'linear',
+        iconColorFillStops: 4,
+        iconColorAngle: 45,
+        lightColorFill: 'radial',
+        lightColorFillStops: 2,
+        lightColorAngle: 90,
+      });
+
+      assert.equal(resolver.colorFill('light'), 'radial');
+      assert.equal(resolver.colorAngle('light'), 90);
+      assert.deepEqual(
+        resolver.color('light'),
+        resolver
+          .color('icon')
+          .slice(0, 2)
+          .map((color) => lighter(color)),
+      );
+    });
+
+    it('should use only the first stop with a solid fill of its own', () => {
+      const resolver = makeResolver(style, {
+        iconColorFill: 'linear',
+        lightColorFill: 'solid',
+      });
+
+      assert.equal(resolver.color('icon').length, 2);
+      assert.deepEqual(resolver.color('light'), [
+        lighter(resolver.color('icon')[0]),
+      ]);
+    });
+
+    it('should behave like an ordinary color with colors of its own', () => {
+      const own = ['#ff00ff', '#00ffff', '#ffff00'];
+      const plain = styleWith({
+        icon: { values: palette },
+        light: { values: own },
+      });
+      const picked = new Set();
+
+      for (let i = 0; i < 40; i++) {
+        const seed = `own-${i}`;
+        const color = makeResolver(style, { seed, lightColor: own }).color(
+          'light',
+        );
+
+        assert.deepEqual(color, makeResolver(plain, { seed }).color('light'));
+        picked.add(color[0]);
+      }
+
+      assert.equal(picked.size, own.length);
+    });
+
+    it('should apply the order of its source to colors of its own', () => {
+      const own = ['#ff00ff', '#00ffff', '#ffff00'];
+      const resolver = makeResolver(style, {
+        lightColor: own,
+        iconColorFill: 'linear',
+        iconColorOrder: 'fixed',
+      });
+
+      assert.deepEqual(resolver.color('light'), own);
+    });
+
+    it('should apply the stop count of its source to colors of its own', () => {
+      const resolver = makeResolver(style, {
+        lightColor: ['#ff00ff', '#00ffff', '#ffff00', '#808080'],
+        iconColorFill: 'linear',
+        iconColorFillStops: 3,
+      });
+
+      assert.equal(resolver.color('light').length, 3);
+    });
+
+    it('should move toward the first stop of a gradient', () => {
+      const resolver = makeResolver(style, {
+        iconColor: '#61206f',
+        groundColor: ['#1a1a2e', '#def8e8'],
+        groundColorFill: 'linear',
+        groundColorOrder: 'fixed',
+      });
+
+      assert.deepEqual(resolver.color('light'), [
+        lighter('#61206f', '#1a1a2e'),
+      ]);
+    });
+
+    it('should count in the constraints of other colors', () => {
+      const constrained = styleWith({
+        icon: { values: ['#1034b1'] },
+        light: { derivedFrom: 'icon', lightness: 0.9 },
+        text: { values: ['#ffffff', '#000000'], minContrast: { light: 4.5 } },
+      });
+
+      for (let i = 0; i < 20; i++) {
+        assert.deepEqual(
+          makeResolver(constrained, { seed: `text-${i}` }).color('text'),
+          ['#000000'],
+        );
+      }
+    });
+
+    it('should throw when a constraint leads back to it', () => {
+      const circular = styleWith({
+        a: { derivedFrom: 'b', lightness: 0.5 },
+        b: { values: ['#ffffff', '#000000'], minContrast: { a: 2 } },
+      });
+
+      assert.throws(
+        () => makeResolver(circular).color('a'),
+        (e) => {
+          assert.deepEqual(e.chain, ['a', 'b', 'a']);
+
+          return e instanceof CircularColorReferenceError;
+        },
+      );
     });
   });
 

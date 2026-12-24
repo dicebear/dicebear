@@ -202,6 +202,17 @@ describe('Parity / Color', () => {
       );
     });
   }
+
+  for (const entry of colors.derive) {
+    const { color, lightness, chroma, toward } = entry;
+
+    it(`derive ${color} ${lightness} ${chroma} ${toward ?? ''}`, () => {
+      assert.equal(
+        Color.derive(color, lightness, chroma, toward),
+        entry.result,
+      );
+    });
+  }
 });
 
 describe('Parity / Validation', () => {

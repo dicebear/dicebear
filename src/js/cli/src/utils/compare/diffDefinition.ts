@@ -272,6 +272,17 @@ export function diffDefinition(
       ) {
         changed('color', name, 'minContrast', from.minContrast, to.minContrast);
       }
+
+      for (const field of ['derivedFrom', 'toward', 'lightness']) {
+        changed('color', name, field, from[field], to[field]);
+      }
+
+      // The chroma a missing field stands for only means something on a color
+      // that is derived.
+      const chroma = (color: Json) =>
+        color.derivedFrom === undefined ? undefined : (color.chroma ?? 1);
+
+      changed('color', name, 'chroma', chroma(from), chroma(to));
     },
   );
 

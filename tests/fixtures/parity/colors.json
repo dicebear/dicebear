@@ -585,5 +585,1527 @@
       ],
       "result": []
     }
+  ],
+  "derive": [
+    {
+      "color": "#a43b38",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#a43b38"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#636363"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#bc001c"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#e9938c"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#c65a54"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#ffe9e6"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#8b2323"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#5d0008"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#e18d85"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#922a29"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#470005"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#a43b38"
+    },
+    {
+      "color": "#a43b38",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#c55953"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#1034b1"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#484848"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#0900d8"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#709bfb"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#2e5cda"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#e2ebff"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#051d9d"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#02006c"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#6a94f4"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#0927a5"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#010053"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#1034b1"
+    },
+    {
+      "color": "#1034b1",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#4274f4"
+    },
+    {
+      "color": "#007956",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#007956"
+    },
+    {
+      "color": "#007956",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#666666"
+    },
+    {
+      "color": "#007956",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#007956"
+    },
+    {
+      "color": "#007956",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#7dc0a2"
+    },
+    {
+      "color": "#007956",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#349772"
+    },
+    {
+      "color": "#007956",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#c2ffe2"
+    },
+    {
+      "color": "#007956",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#007956",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#006044"
+    },
+    {
+      "color": "#007956",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#003927"
+    },
+    {
+      "color": "#007956",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#007956",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#77b99c"
+    },
+    {
+      "color": "#007956",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#006748"
+    },
+    {
+      "color": "#007956",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#002b1c"
+    },
+    {
+      "color": "#007956",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#007956"
+    },
+    {
+      "color": "#007956",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#30936f"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#ffd54f"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#d9d9d9"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#ffd54f"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#ffebb2"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#ffde7d"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#fffbf0"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#d3aa01"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#846900"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#ffe391"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#d3aa02"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#665100"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#ffd54f"
+    },
+    {
+      "color": "#ffd54f",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#9a7b00"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#cecece"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#808080"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#f8f8f8"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#cccccc"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#636363"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#ffffff"
+    },
+    {
+      "color": "#ffffff",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#7f7f7f"
+    },
+    {
+      "color": "#000000",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#000000",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#000000"
+    },
+    {
+      "color": "#000000",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#000000"
+    },
+    {
+      "color": "#000000",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#636363"
+    },
+    {
+      "color": "#000000",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#161616"
+    },
+    {
+      "color": "#000000",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#dedede"
+    },
+    {
+      "color": "#000000",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#000000",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#000000",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#000000"
+    },
+    {
+      "color": "#000000",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#000000",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#5d5d5d"
+    },
+    {
+      "color": "#000000",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#000000"
+    },
+    {
+      "color": "#000000",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#000000"
+    },
+    {
+      "color": "#000000",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#000000"
+    },
+    {
+      "color": "#000000",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#7f7f7f"
+    },
+    {
+      "color": "#808080",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#808080"
+    },
+    {
+      "color": "#808080",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#808080"
+    },
+    {
+      "color": "#808080",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#808080"
+    },
+    {
+      "color": "#808080",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#bdbdbd"
+    },
+    {
+      "color": "#808080",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#989898"
+    },
+    {
+      "color": "#808080",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#f2f2f2"
+    },
+    {
+      "color": "#808080",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#808080",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#666666"
+    },
+    {
+      "color": "#808080",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#3d3d3d"
+    },
+    {
+      "color": "#808080",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#808080",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#b6b6b6"
+    },
+    {
+      "color": "#808080",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#6a6a6a"
+    },
+    {
+      "color": "#808080",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#2e2e2e"
+    },
+    {
+      "color": "#808080",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#808080"
+    },
+    {
+      "color": "#808080",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#7f7f7f"
+    },
+    {
+      "color": "#000001",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#000001"
+    },
+    {
+      "color": "#000001",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#000000"
+    },
+    {
+      "color": "#000001",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#000003"
+    },
+    {
+      "color": "#000001",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#636871"
+    },
+    {
+      "color": "#000001",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#171c26"
+    },
+    {
+      "color": "#000001",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#d8dfee"
+    },
+    {
+      "color": "#000001",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#000001",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#000001"
+    },
+    {
+      "color": "#000001",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#000001"
+    },
+    {
+      "color": "#000001",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#000001",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#5d616b"
+    },
+    {
+      "color": "#000001",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#000104"
+    },
+    {
+      "color": "#000001",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#000000"
+    },
+    {
+      "color": "#000001",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#000001"
+    },
+    {
+      "color": "#000001",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#797f8c"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#fffffe"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#fffffe"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#fffffe"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#fffffe"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#cececd"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#80807f"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#f8f8f7"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#cccccb"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#636362"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#fffffe"
+    },
+    {
+      "color": "#fffffe",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#7f7f7e"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#ff0000"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#888888"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#ff0000"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#ffa89b"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#ff6655"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#ffeeec"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#ce0000"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#800000"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#ff9d8e"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#d50000"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#630000"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#ff0000"
+    },
+    {
+      "color": "#ff0000",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#ee0000"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#00ff00"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#d3d3d3"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#00ff00"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#b7ffb0"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#77ff6f"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#f2fff1"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#00ce00"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#008000"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#97ff8f"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#00ce00"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#006300"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#00ff00"
+    },
+    {
+      "color": "#00ff00",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#009b00"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#0000ff"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#565656"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#0000ff"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#79a4ff"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#2662ff"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#e4edff"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#0024ba"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#000080"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#6e9cff"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#0028c9"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#000063"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#0000ff"
+    },
+    {
+      "color": "#0000ff",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#3872ff"
+    },
+    {
+      "color": "#0af",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#00aaff"
+    },
+    {
+      "color": "#0af",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#a0a0a0"
+    },
+    {
+      "color": "#0af",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#00aaff"
+    },
+    {
+      "color": "#0af",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#a1d6ff"
+    },
+    {
+      "color": "#0af",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#5ebcff"
+    },
+    {
+      "color": "#0af",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#edf7ff"
+    },
+    {
+      "color": "#0af",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "#0af",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#0088ce"
+    },
+    {
+      "color": "#0af",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#005380"
+    },
+    {
+      "color": "#0af",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "#0af",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#91d0ff"
+    },
+    {
+      "color": "#0af",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#008bd2"
+    },
+    {
+      "color": "#0af",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#003f63"
+    },
+    {
+      "color": "#0af",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#00aaff"
+    },
+    {
+      "color": "#0af",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#0087cb"
+    },
+    {
+      "color": "ABC",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#aabbcc"
+    },
+    {
+      "color": "ABC",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#b9b9b9"
+    },
+    {
+      "color": "ABC",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#9abddf"
+    },
+    {
+      "color": "ABC",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#d0ddea"
+    },
+    {
+      "color": "ABC",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#b8c9da"
+    },
+    {
+      "color": "ABC",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#f3f9ff"
+    },
+    {
+      "color": "ABC",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff"
+    },
+    {
+      "color": "ABC",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#8696a7"
+    },
+    {
+      "color": "ABC",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#4b5d6f"
+    },
+    {
+      "color": "ABC",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#000000"
+    },
+    {
+      "color": "ABC",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#c9d6e3"
+    },
+    {
+      "color": "ABC",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#8898a9"
+    },
+    {
+      "color": "ABC",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#394756"
+    },
+    {
+      "color": "ABC",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#aabbcc"
+    },
+    {
+      "color": "ABC",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#718191"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#a43b3880"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#63636380"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#bc001c80"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#e9938c80"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#c65a5480"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#ffe9e680"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff80"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#8b232380"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#5d000880"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#00000080"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#e18d8580"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#922a2980"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#47000580"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#a43b3880"
+    },
+    {
+      "color": "#a43b3880",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#c5595380"
+    },
+    {
+      "color": "#0af8",
+      "lightness": 0,
+      "chroma": 1,
+      "result": "#00aaff88"
+    },
+    {
+      "color": "#0af8",
+      "lightness": 0,
+      "chroma": 0,
+      "result": "#a0a0a088"
+    },
+    {
+      "color": "#0af8",
+      "lightness": 0,
+      "chroma": 2,
+      "result": "#00aaff88"
+    },
+    {
+      "color": "#0af8",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "result": "#a1d6ff88"
+    },
+    {
+      "color": "#0af8",
+      "lightness": 0.2,
+      "chroma": 1,
+      "result": "#5ebcff88"
+    },
+    {
+      "color": "#0af8",
+      "lightness": 0.9,
+      "chroma": 1,
+      "result": "#edf7ff88"
+    },
+    {
+      "color": "#0af8",
+      "lightness": 1,
+      "chroma": 1,
+      "result": "#ffffff88"
+    },
+    {
+      "color": "#0af8",
+      "lightness": -0.15,
+      "chroma": 1,
+      "result": "#0088ce88"
+    },
+    {
+      "color": "#0af8",
+      "lightness": -0.4,
+      "chroma": 1.2,
+      "result": "#00538088"
+    },
+    {
+      "color": "#0af8",
+      "lightness": -1,
+      "chroma": 1,
+      "result": "#00000088"
+    },
+    {
+      "color": "#0af8",
+      "lightness": 0.5,
+      "chroma": 0.75,
+      "toward": "#def8e8",
+      "result": "#91d0ff88"
+    },
+    {
+      "color": "#0af8",
+      "lightness": 0.2,
+      "chroma": 1,
+      "toward": "#1a1a2e",
+      "result": "#008bd288"
+    },
+    {
+      "color": "#0af8",
+      "lightness": 0.5,
+      "chroma": 1,
+      "toward": "#00000080",
+      "result": "#003f6388"
+    },
+    {
+      "color": "#0af8",
+      "lightness": 0,
+      "chroma": 1,
+      "toward": "#ffffff",
+      "result": "#00aaff88"
+    },
+    {
+      "color": "#0af8",
+      "lightness": 1,
+      "chroma": 1,
+      "toward": "#7f7f7f",
+      "result": "#0087cb88"
+    }
   ]
 }

@@ -140,12 +140,33 @@ export interface StyleDefinitionCanvas {
   readonly elements: readonly StyleDefinitionElement[];
 }
 
-export interface StyleDefinitionColor {
+/** A color picked from a palette. */
+export interface StyleDefinitionColorPalette {
   readonly values: readonly string[];
   readonly notEqualTo?: readonly string[];
   readonly contrastTo?: string;
   readonly minContrast?: Readonly<Record<string, number>>;
+  readonly derivedFrom?: undefined;
 }
+
+/**
+ * A color calculated from another one. `lightness` is the share of the way to
+ * the target: the color in `toward`, or white for positive and black for
+ * negative values. `chroma` is a factor and defaults to 1.
+ */
+export interface StyleDefinitionColorDerived {
+  readonly derivedFrom: string;
+  readonly toward?: string;
+  readonly lightness: number;
+  readonly chroma?: number;
+  readonly values?: undefined;
+  readonly notEqualTo?: undefined;
+  readonly contrastTo?: undefined;
+  readonly minContrast?: undefined;
+}
+
+export type StyleDefinitionColor =
+  StyleDefinitionColorPalette | StyleDefinitionColorDerived;
 
 /**
  * A closed numeric range. `min === max` represents a fixed value. `step`

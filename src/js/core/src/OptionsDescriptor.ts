@@ -34,6 +34,10 @@ interface ColorField {
   readonly contrastTo?: string;
   readonly notEqualTo?: readonly string[];
   readonly minContrast?: Readonly<Record<string, number>>;
+  // Set when the color is calculated from another one. Without a value of its
+  // own it follows that color, and its lightness the one in `toward`.
+  readonly derivedFrom?: string;
+  readonly toward?: string;
 }
 
 interface RangeField {
@@ -129,6 +133,8 @@ export class OptionsDescriptor {
       const contrastTo = color?.contrastTo();
       const notEqualTo = color?.notEqualTo() ?? [];
       const minContrast = color?.minContrast() ?? {};
+      const derivedFrom = color?.derivedFrom();
+      const toward = color?.toward();
 
       result[`${name}Color`] = {
         type: 'color',
@@ -140,6 +146,8 @@ export class OptionsDescriptor {
         ...(Object.keys(minContrast).length > 0
           ? { minContrast: { ...minContrast } }
           : {}),
+        ...(derivedFrom ? { derivedFrom } : {}),
+        ...(toward ? { toward } : {}),
       };
       result[`${name}ColorFill`] = {
         type: 'enum',

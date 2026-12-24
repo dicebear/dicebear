@@ -4,6 +4,7 @@ import type { Range } from './StyleDefinition.js';
 import { Color } from './Utils/Color.js';
 import { CircularColorReferenceError } from './Error/CircularColorReferenceError.js';
 import type { Style } from './Style.js';
+import type { Color as StyleColor } from './Style/Color.js';
 import type { Component } from './Style/Component.js';
 import type { ComponentVariant } from './Style/ComponentVariant.js';
 import {
@@ -222,26 +223,40 @@ export class Resolver<D = unknown> {
   }
 
   colorFill(name: string): StyleOptionsColorFillValue {
-    return this.#memo(
-      `${name}ColorFill`,
-      () =>
-        this.#prng.pick(`${name}ColorFill`, this.#options.colorFill(name)) ??
-        'solid',
-    );
+    return this.#memo(`${name}ColorFill`, () => {
+      const fills = this.#options.colorFill(name);
+      const source = this.#style.colors().get(name)?.derivedFrom();
+
+      if (fills.length === 0 && source !== undefined) {
+        return this.colorFill(source);
+      }
+
+      return this.#prng.pick(`${name}ColorFill`, fills) ?? 'solid';
+    });
   }
 
   colorAngle(name: string): number {
-    return this.#memoFloat(
-      `${name}ColorAngle`,
-      this.#options.colorAngle(name),
-      0,
-    );
+    const range = this.#options.colorAngle(name);
+    const source = this.#style.colors().get(name)?.derivedFrom();
+
+    if (!range && source !== undefined) {
+      return this.#memo(`${name}ColorAngle`, () => this.colorAngle(source));
+    }
+
+    return this.#memoFloat(`${name}ColorAngle`, range, 0);
   }
 
   colorOrder(name: string): StyleOptionsColorOrderValue {
     // Deliberately not memoized: unlike colorFill this is no PRNG pick, so it
     // stays out of the {@link resolved} snapshot.
-    return this.#options.colorOrder(name) ?? COLOR_ORDER_RANDOM;
+    const order = this.#options.colorOrder(name);
+    const source = this.#style.colors().get(name)?.derivedFrom();
+
+    if (order === undefined && source !== undefined) {
+      return this.colorOrder(source);
+    }
+
+    return order ?? COLOR_ORDER_RANDOM;
   }
 
   /**
@@ -491,6 +506,11 @@ export class Resolver<D = unknown> {
    * palette: the shuffle and the contrast sort are skipped (the `notEqualTo`
    * and `minContrast` filters still apply), and the gradient stop count
    * defaults to the number of candidates instead of 2.
+   *
+   * A derived color takes whatever the user did not set for it from its
+   * source: the colors, which are calculated then, but also the fill, the
+   * number of stops, the angle and the order. Colors of its own turn it into
+   * an ordinary color without constraints.
    */
   #resolveColor(name: string): readonly string[] {
     const userColors = this.#options.color(name);
@@ -515,10 +535,15 @@ export class Resolver<D = unknown> {
     }
 
     this.#colorResolving.push(name);
+    const derivedFrom = styleColor.derivedFrom();
     const contrastTo = styleColor.contrastTo();
     const notEqualTo = styleColor.notEqualTo();
 
     try {
+      if (derivedFrom !== undefined && userColors === undefined) {
+        return this.#deriveColors(name, styleColor, derivedFrom);
+      }
+
       if (contrastTo && !fixed) {
         const refColor = this.color(contrastTo)[0];
 
@@ -556,6 +581,36 @@ export class Resolver<D = unknown> {
   }
 
   /**
+   * Calculates the stops of a derived color, one for every stop of its source
+   * and in the same order. Draws nothing from the PRNG for the colors, so a
+   * derived color never changes another pick. A fill or a stop count set for
+   * the derived color itself can only take stops away.
+   */
+  #deriveColors(
+    name: string,
+    styleColor: StyleColor,
+    derivedFrom: string,
+  ): readonly string[] {
+    const source = this.color(derivedFrom);
+    const toward = styleColor.toward();
+    // Without a color to move to, `derive` falls back to white.
+    const target = toward === undefined ? undefined : this.color(toward)[0];
+    const colors = source.map((color) =>
+      Color.derive(color, styleColor.lightness(), styleColor.chroma(), target),
+    );
+
+    if (this.colorFill(name) === 'solid') {
+      return colors.slice(0, 1);
+    }
+
+    const range = this.#options.colorFillStops(name);
+
+    return range
+      ? colors.slice(0, this.#prng.integer(`${name}ColorFillStops`, range))
+      : colors;
+  }
+
+  /**
    * Resolves the colors a `minContrast` object refers to and pairs every stop
    * with the minimum of its group. The names are resolved in sorted order, so
    * the order of the keys never decides which circular reference is reported.
@@ -580,6 +635,11 @@ export class Resolver<D = unknown> {
 
   #colorFillStops(name: string, fallback: number): number {
     const range = this.#options.colorFillStops(name);
+    const source = this.#style.colors().get(name)?.derivedFrom();
+
+    if (!range && source !== undefined) {
+      return this.#colorFillStops(source, fallback);
+    }
 
     return range
       ? this.#prng.integer(`${name}ColorFillStops`, range)

@@ -19,11 +19,9 @@ type MutableComponentBase = Omit<ComponentBase, 'probability' | 'variants'> & {
 
 type MutableComponent = MutableComponentBase | ComponentAlias;
 
-type MutableColorGroup = Omit<ColorGroup, 'values'> & { values: string[] };
-
 type MutableDefinition = Omit<StyleDefinition, 'components' | 'colors'> & {
   components?: Record<string, MutableComponent>;
-  colors?: Record<string, MutableColorGroup>;
+  colors?: Record<string, ColorGroup>;
 };
 
 function copyEntries<T extends object>(
@@ -394,5 +392,7 @@ function applyColorPalette(
     return;
   }
 
-  group.values = values;
+  // Colors of its own replace the calculation of a derived color.
+  definition.colors![colorName] =
+    group.derivedFrom === undefined ? { ...group, values } : { values };
 }
