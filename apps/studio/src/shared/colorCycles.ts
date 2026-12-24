@@ -1,14 +1,15 @@
+import { BACKGROUND_GROUP, getDerivation, getExportedColorGroups } from './derivedColors';
+import { hasOwn } from './hasOwn';
 import { isValidMinContrast } from './settings';
 import type { ColorGroupSettings, ExportData } from './types';
 
 /** For every color group the groups its pick depends on. */
 export type ColorGraph = ReadonlyMap<string, readonly string[]>;
 
-/** The group every definition can refer to, even when no layer uses a palette of that name. */
-export const BACKGROUND_GROUP = 'background';
+type StyleColors = Pick<ExportData, 'frame' | 'colors'>;
 
 /** The groups the rules of a color group refer to. */
-function references(settings: ColorGroupSettings): string[] {
+function ruleReferences(settings: ColorGroupSettings): string[] {
   return [
     ...(settings.contrastTo ? [settings.contrastTo] : []),
     ...Object.entries(settings.notEqualTo)
@@ -20,24 +21,39 @@ function references(settings: ColorGroupSettings): string[] {
   ];
 }
 
-/** Whether the rules of a group end up in the exported definition. */
-export function exportsConstraints(data: Pick<ExportData, 'frame' | 'colors'>, group: string): boolean {
-  const entry = Object.entries(data.colors).find(([name]) => name === group)?.[1];
+/** The groups the color of a group depends on, through its rules or because it is calculated. */
+function references(data: StyleColors, group: string): string[] {
+  const derivation = getDerivation(data, group);
 
-  return (
-    entry !== undefined &&
-    (entry.isUsedByComponents ||
-      (group === BACKGROUND_GROUP && data.frame.settings.backgroundColorGroupName === BACKGROUND_GROUP))
-  );
+  if (derivation) {
+    return derivation.toward === null ? [derivation.derivedFrom] : [derivation.derivedFrom, derivation.toward];
+  }
+
+  return ruleReferences(data.colors[group].settings);
 }
 
 /** The dependencies the exported definition will have. */
-export function createColorGraph(data: Pick<ExportData, 'frame' | 'colors'>): ColorGraph {
-  return new Map(
-    Object.entries(data.colors)
-      .filter(([name]) => exportsConstraints(data, name))
-      .map(([name, { settings }]) => [name, references(settings)]),
+export function createColorGraph(data: StyleColors): ColorGraph {
+  const exported = getExportedColorGroups(data);
+  const background = data.frame.settings.backgroundColorGroupName;
+  const graph = new Map(
+    Object.keys(data.colors)
+      .filter((name) => exported.has(name) || (name === BACKGROUND_GROUP && background === BACKGROUND_GROUP))
+      .map((name) => [name, references(data, name)]),
   );
+
+  // Another palette that serves as the background leaves its rules behind, but
+  // it is still calculated.
+  if (
+    background &&
+    !graph.has(BACKGROUND_GROUP) &&
+    hasOwn(data.colors, background) &&
+    getDerivation(data, background)
+  ) {
+    graph.set(BACKGROUND_GROUP, references(data, background));
+  }
+
+  return graph;
 }
 
 /**

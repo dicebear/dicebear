@@ -4,7 +4,7 @@ import { closesCycle, createColorGraph, findCycle, findPath } from './colorCycle
 import type { ColorGroupSettings, ExportColorGroup, ExportData } from './types';
 
 const group = (patch: Partial<ColorGroupSettings> = {}, isUsedByComponents = true): ExportColorGroup => ({
-  settings: { notEqualTo: {}, contrastTo: null, minContrast: {}, ...patch },
+  settings: { notEqualTo: {}, contrastTo: null, minContrast: {}, derivation: null, ...patch },
   isUsedByComponents,
   collection: {},
 });
@@ -106,6 +106,7 @@ describe('circles', () => {
             contrastTo: random() < 0.12 ? names[Math.floor(random() * 4)] : null,
             notEqualTo: Object.fromEntries(others.slice(0, 1).map((other) => [other, true])),
             minContrast: Object.fromEntries(others.slice(1).map((other) => [other, 1.4])),
+            derivation: null,
           };
 
           return [name, group(settings)];

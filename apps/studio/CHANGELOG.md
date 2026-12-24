@@ -19,6 +19,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   DiceBear rejects chains, so a group that hides others cannot be hidden, and a hidden group cannot hide others. A chain
   that is already there is shown in the panel and reported by the export. Rendering a definition that uses it needs
   DiceBear 11.2.
+- Calculate a color group from another one, for example a lighter shade of the same color. The panel sets the group it
+  follows, whether it moves toward white, black or the lightness of another group, how far, and how much of the chroma
+  stays. A preview shows the result for every color of the group it follows. The export writes `derivedFrom` in place of
+  the color styles and takes the groups it needs along, even when no layer uses them. The import reads it back and
+  creates one color style in the calculated color, which the layers of the group use in Figma. Rendering a definition
+  that uses it needs DiceBear 12.
+- The Generate tab shows which color a calculated color group follows. A color you add there replaces the calculated
+  one.
 
 ### Changed
 
@@ -28,8 +36,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   panel and reported by the export.
 - The export writes `clip-rule` only on paths that a clip path uses. On all other paths it had no effect, so definitions
   with even-odd shapes get smaller and look the same.
-- Reference `@dicebear/schema@3.2.0` in exported definition files (was `3.0.0`), the version that knows `minContrast`
-  and `hides`.
+- Reference `@dicebear/schema@3.3.0` in exported definition files (was `3.0.0`), the version that knows `minContrast`,
+  `hides` and `derivedFrom`.
 
 ### Fixed
 

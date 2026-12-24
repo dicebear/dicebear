@@ -1,9 +1,10 @@
-import { BACKGROUND_GROUP } from '@shared/colorCycles';
+import { BACKGROUND_GROUP } from '@shared/derivedColors';
 import { isValidMinContrast } from '@shared/settings';
-import type { ColorGroupSettings, DefinitionColors } from '../types';
+import type { ColorDerivation } from '@shared/types';
+import type { ColorGroupSettings, DefinitionColors, DefinitionDerivedColor, DefinitionPalette } from '../types';
 import { byCodepoint } from '../utils/byCodepoint';
 
-type ColorConstraints = Pick<DefinitionColors[string], 'notEqualTo' | 'contrastTo' | 'minContrast'>;
+type ColorConstraints = Pick<DefinitionPalette, 'notEqualTo' | 'contrastTo' | 'minContrast'>;
 
 /**
  * The constraints of a color group as the definition writes them. References
@@ -32,11 +33,37 @@ export function toDefinitionConstraints(
   };
 }
 
+/** A calculated color group as the definition writes it. */
+export function toDefinitionDerivedColor({ toward, chroma, ...derivation }: ColorDerivation): DefinitionDerivedColor {
+  return {
+    derivedFrom: derivation.derivedFrom,
+    toward: toward ?? undefined,
+    lightness: derivation.lightness,
+    chroma: chroma === 1 ? undefined : chroma,
+  };
+}
+
+/** The settings of a color group an imported definition holds. */
+export function fromDefinitionColor(color: DefinitionColors[string]): ColorGroupSettings {
+  return 'derivedFrom' in color
+    ? {
+        ...fromDefinitionConstraints({}),
+        derivation: {
+          derivedFrom: color.derivedFrom,
+          toward: color.toward ?? null,
+          lightness: color.lightness,
+          chroma: color.chroma ?? 1,
+        },
+      }
+    : fromDefinitionConstraints(color);
+}
+
 /** The settings of a color group for the constraints an imported definition holds. */
 export function fromDefinitionConstraints(constraints: ColorConstraints): ColorGroupSettings {
   return {
     notEqualTo: Object.fromEntries((constraints.notEqualTo ?? []).map((group) => [group, true])),
     contrastTo: constraints.contrastTo ?? null,
     minContrast: { ...constraints.minContrast },
+    derivation: null,
   };
 }

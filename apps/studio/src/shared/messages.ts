@@ -68,7 +68,13 @@ export type RequestMap = {
     result: { name: string; content: string; warnings: string[] };
   };
   'import:run': {
-    params: { name: string; definition: unknown; picksBySeed: Record<string, Record<string, unknown>> };
+    params: {
+      name: string;
+      definition: unknown;
+      picksBySeed: Record<string, Record<string, unknown>>;
+      /** The color of every calculated group for the first color of its source. */
+      derivedColors: Record<string, string>;
+    };
     result: { warnings: string[] };
   };
   'import:check': { params: Record<string, never>; result: { blocked: string | null } };

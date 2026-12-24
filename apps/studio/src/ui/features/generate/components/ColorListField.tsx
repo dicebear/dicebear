@@ -8,6 +8,8 @@ import { cn, toggleInList } from '@/lib/utils';
 type Props = {
   palette: string[];
   selected: string[];
+  /** The group a calculated color follows as long as nothing is selected. */
+  follows?: string;
   allowTransparent?: boolean;
   onChange: (selected: string[]) => void;
 };
@@ -22,7 +24,7 @@ const HEX = /^[0-9a-f]{6}$/i;
 /** A transparent background, as the hex with alpha the renderer accepts. */
 const TRANSPARENT = '00000000';
 
-export function ColorListField({ palette, selected, allowTransparent, onChange }: Props) {
+export function ColorListField({ palette, selected, follows, allowTransparent, onChange }: Props) {
   const custom = selected.filter((value) => !palette.includes(value) && value !== TRANSPARENT);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('4f46e5');
@@ -100,6 +102,7 @@ export function ColorListField({ palette, selected, allowTransparent, onChange }
           </Button>
         </PopoverContent>
       </Popover>
+      {follows && selected.length === 0 && <span className="ml-1 text-muted-foreground">Follows {follows}</span>}
     </div>
   );
 }

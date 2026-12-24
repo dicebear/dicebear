@@ -1,4 +1,4 @@
-import type { ComponentGroupSettings, DefinitionRange, RangeValue } from './types';
+import type { ColorDerivation, ComponentGroupSettings, DefinitionRange, RangeValue } from './types';
 
 // A single variant tag: `category` or `category:value`, each segment camelCase.
 export const VARIANT_TAG_PATTERN = /^[a-z][a-zA-Z0-9]*(:[a-z][a-zA-Z0-9]*)?$/;
@@ -44,6 +44,33 @@ function toFiniteNumber(v: unknown): number | null {
 
 export function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
+}
+
+// Schema bound for the chroma of a calculated color (definition.json).
+export const MAX_CHROMA = 2;
+
+/** The derivation a file stores, kept within the bounds of the schema, or null when there is none. */
+export function toColorDerivation(value: unknown): ColorDerivation | null {
+  if (typeof value !== 'object' || value === null) {
+    return null;
+  }
+
+  const stored = value as Partial<Record<keyof ColorDerivation, unknown>>;
+  const lightness = toFiniteNumber(stored.lightness);
+
+  if (typeof stored.derivedFrom !== 'string' || !stored.derivedFrom || lightness === null) {
+    return null;
+  }
+
+  const toward = typeof stored.toward === 'string' && stored.toward ? stored.toward : null;
+
+  return {
+    derivedFrom: stored.derivedFrom,
+    toward,
+    // Toward a group there is only one direction.
+    lightness: clamp(lightness, toward === null ? -1 : 0, 1),
+    chroma: clamp(toFiniteNumber(stored.chroma ?? 1) ?? 1, 0, MAX_CHROMA),
+  };
 }
 
 function clampRange(value: unknown, min: number, max: number): RangeValue {

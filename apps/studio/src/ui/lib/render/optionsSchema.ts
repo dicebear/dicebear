@@ -13,6 +13,8 @@ export type OptionFieldSpec = {
   component?: string;
   /** For color fields, the palette values of the group. */
   palette?: string[];
+  /** For the color of a calculated group, the label of the group it follows. */
+  follows?: string;
 };
 
 export type OptionGroup = {
@@ -66,6 +68,13 @@ export function groupOptions(entry: StyleEntry): OptionGroup[] {
       .get(group)
       ?.values()
       .map((value) => value.replace(/^#/, '')) ?? [];
+
+  const follows = (group: string): string | undefined => {
+    const source = colors.get(group)?.derivedFrom();
+
+    return source === undefined ? undefined : humanize(source);
+  };
+
   const componentFields: OptionFieldSpec[] = [];
   const colorFields: OptionFieldSpec[] = [];
   const advanced: OptionFieldSpec[] = [];
@@ -87,6 +96,7 @@ export function groupOptions(entry: StyleEntry): OptionGroup[] {
         descriptor: field,
         kind: 'color',
         palette: palette('background'),
+        follows: follows('background'),
       });
 
       continue;
@@ -111,7 +121,14 @@ export function groupOptions(entry: StyleEntry): OptionGroup[] {
     if (name.endsWith('Color') && field.type === 'color') {
       const group = name.slice(0, -'Color'.length);
 
-      colorFields.push({ name, label: humanize(group), descriptor: field, kind: 'color', palette: palette(group) });
+      colorFields.push({
+        name,
+        label: humanize(group),
+        descriptor: field,
+        kind: 'color',
+        palette: palette(group),
+        follows: follows(group),
+      });
 
       continue;
     }

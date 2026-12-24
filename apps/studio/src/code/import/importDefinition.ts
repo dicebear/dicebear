@@ -1,5 +1,5 @@
 import { DefinitionComponentBase, DefinitionComponents, DefinitionFile, FrameSettings } from '../types';
-import { fromDefinitionConstraints } from '../settings/colorConstraints';
+import { fromDefinitionColor } from '../settings/colorConstraints';
 import { fromDefinitionComponent } from '../settings/fromDefinitionComponent';
 import { setColorGroupSettings } from '../settings/setColorGroupSettings';
 import { setComponentGroupSettings } from '../settings/setComponentGroupSettings';
@@ -9,6 +9,7 @@ import { isSupportedComponent } from '../utils/isSupportedComponent';
 import { createGuide } from './createGuide';
 import { definitionPrecision } from './definitionPrecision';
 import { createThumbnail } from './createThumbnail';
+import { paletteValues } from './paletteValues';
 import { createLicense } from './createLicense';
 import { definitionAnimationsToTracks } from '../animation/keyframes';
 import { DefinitionAnimation } from '../animation/types';
@@ -120,10 +121,14 @@ async function ensureEmptyTarget(): Promise<void> {
   }
 }
 
-function createPaintStyles(definition: DefinitionFile, warn: (message: string) => void): Map<string, PaintStyle[]> {
+function createPaintStyles(
+  definition: DefinitionFile,
+  derivedColors: Record<string, string>,
+  warn: (message: string) => void,
+): Map<string, PaintStyle[]> {
   const stylesByGroup = new Map<string, PaintStyle[]>();
 
-  for (const [groupName, group] of Object.entries(definition.colors ?? {})) {
+  for (const groupName of Object.keys(definition.colors ?? {})) {
     if (groupName === CURRENT_COLOR_GROUP) {
       // The marker group carries the `currentColor` layers through Figma, so a
       // palette slot of that name would swallow them on the way back.
@@ -132,7 +137,7 @@ function createPaintStyles(definition: DefinitionFile, warn: (message: string) =
       continue;
     }
 
-    const values = group.values ?? [];
+    const values = paletteValues(definition.colors, groupName, derivedColors);
     // The zero-padded index keeps the palette order stable: the exporter sorts
     // colors by name before writing the definition values.
     const padLength = Math.max(2, String(values.length).length);
@@ -883,6 +888,7 @@ export async function importDefinition(
   definition: DefinitionFile,
   styleName: string,
   picksBySeed: Record<string, Record<string, unknown>>,
+  derivedColors: Record<string, string> = {},
 ): Promise<string[]> {
   validateDefinition(definition);
   await ensureEmptyTarget();
@@ -902,7 +908,7 @@ export async function importDefinition(
       warnings.push(message);
     }
   };
-  const serializer = createDefinitionSerializer(definition, warn);
+  const serializer = createDefinitionSerializer(definition, warn, derivedColors);
 
   // Everything is serialized before the first node is created. An error in
   // here then leaves the file untouched, while a half built file would be
@@ -915,7 +921,7 @@ export async function importDefinition(
 
   await postProgress('Creating color styles');
 
-  const paintStylesByGroup = createPaintStyles(definition, warn);
+  const paintStylesByGroup = createPaintStyles(definition, derivedColors, warn);
   const bindings = new Map<string, string>();
 
   for (const [groupName, sentinel] of serializer.sentinelByColorGroup) {
@@ -1105,8 +1111,21 @@ export async function importDefinition(
     await frame.setFillStyleIdAsync(backgroundStyle.id);
   }
 
+  const survivingGroups = new Set(['background', ...serializer.usedColorGroups]);
+
+  for (const [groupName, color] of Object.entries(definition.colors ?? {})) {
+    // A calculated color takes the groups it is calculated from along.
+    if ('derivedFrom' in color && (groupName === 'background' || serializer.usedColorGroups.has(groupName))) {
+      survivingGroups.add(color.derivedFrom);
+
+      if (color.toward !== undefined) {
+        survivingGroups.add(color.toward);
+      }
+    }
+  }
+
   for (const groupName of Object.keys(definition.colors ?? {})) {
-    if (groupName !== 'background' && !serializer.usedColorGroups.has(groupName)) {
+    if (!survivingGroups.has(groupName)) {
       warn(`palette "${groupName}" is not used by any imported layer and will not survive an export.`);
     }
   }
@@ -1140,7 +1159,7 @@ export async function importDefinition(
   }
 
   for (const [groupName, group] of Object.entries(definition.colors ?? {})) {
-    setColorGroupSettings(frame, groupName, fromDefinitionConstraints(group));
+    setColorGroupSettings(frame, groupName, fromDefinitionColor(group));
   }
 
   await postProgress('Building the thumbnail');
@@ -1155,6 +1174,9 @@ export async function importDefinition(
       title,
       frame,
       paintStylesByGroup,
+      derivedGroups: new Set(
+        Object.entries(definition.colors ?? {}).flatMap(([name, color]) => ('derivedFrom' in color ? [name] : [])),
+      ),
       componentsByGroup,
       warnOnce,
       progress: postProgress,

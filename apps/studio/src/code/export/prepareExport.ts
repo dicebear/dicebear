@@ -1,5 +1,6 @@
 import rgbHex from 'rgb-hex';
 import { hasOwn } from '@shared/hasOwn';
+import { toColorDerivation } from '@shared/settings';
 import { Export, ExportColorGroup, ExportComponentGroup } from '../types';
 import { findAllComponentGroups, type ComponentGroupsMap } from '../queries/findAllComponentGroups';
 import { findAllColorGroups } from '../queries/findAllColorGroups';
@@ -62,6 +63,7 @@ export async function prepareExport(frameSelection: FrameNode): Promise<Export> 
     }
 
     exportColorGroup.settings.contrastTo ??= null;
+    exportColorGroup.settings.derivation = toColorDerivation(exportColorGroup.settings.derivation);
   }
 
   // Source components can embed instances of other groups, so the walk

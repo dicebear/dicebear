@@ -50,6 +50,22 @@ describe('groupOptions', () => {
     expect(groups.find((g) => g.id === 'colors')!.fields[1].palette).toEqual(['ffdbac', '8d5524']);
   });
 
+  it('names the group a calculated color follows', () => {
+    const derived = structuredClone(definition) as { colors: Record<string, unknown> };
+
+    derived.colors.skinShadow = { derivedFrom: 'skin', lightness: -0.2 };
+    derived.colors.background = { derivedFrom: 'skin', lightness: 0.8 };
+
+    const entry = registerStyle({ kind: 'library', id: 'derived', title: 'Derived' }, derived);
+    const fields = groupOptions(entry).find((group) => group.id === 'colors')!.fields;
+
+    expect(fields.map(({ name, palette, follows }) => [name, palette, follows])).toEqual([
+      ['backgroundColor', [], 'Skin'],
+      ['skinColor', ['ffdbac', '8d5524'], undefined],
+      ['skinShadowColor', [], 'Skin'],
+    ]);
+  });
+
   it('leaves out the animation options, which do nothing on a still image', () => {
     const animated = structuredClone(definition);
 

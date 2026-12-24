@@ -100,11 +100,21 @@ the component appears at all, and the ranges for rotation, translation and scale
 that DiceBear picks from. Weights make one variant more likely than another.
 Tags describe a variant, for example `mood:positive`, so that a user of your
 style can filter variants when rendering. Normalize trims every variant of the
-group to the same frame size and keeps the drawing where it is. A color group
-has three settings: the group its color contrasts with most strongly, the groups
-it must not share a color with, and the minimum contrast it keeps to other
-groups. [Color constraints](/create-styles/definition-schema/#color-constraints)
+group to the same frame size and keeps the drawing where it is.
+
+A color group has three rules: the group its color contrasts with most strongly,
+the groups it must not share a color with, and the minimum contrast it keeps to
+other groups.
+[Color constraints](/create-styles/definition-schema/#color-constraints)
 explains how they work together.
+
+A color group can also follow another one, for example as a lighter shade of the
+same color. Choose that group under Calculated from and set the lightness and
+the chroma. The preview shows the result for each of its colors. Your layers in
+Figma still need a color style for the shade. Its color only shows in Figma,
+because the export writes the calculation instead.
+[Derived colors](/create-styles/definition-schema/#derived-colors) describes
+what each value does. A style with such a color needs DiceBear 12.
 
 ![The Settings tab of the eyes component group, with the four tabs of a component group](/create-styles/with-figma/9.webp)
 

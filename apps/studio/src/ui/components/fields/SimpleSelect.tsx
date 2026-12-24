@@ -11,6 +11,7 @@ type Props = {
   emptyLabel?: string;
   onChange: (value: string | null) => void;
   className?: string;
+  'aria-label'?: string;
   size?: 'sm' | 'default';
 };
 
@@ -21,10 +22,10 @@ type Props = {
  */
 const EMPTY = '__empty';
 
-export function SimpleSelect({ value, options, emptyLabel, onChange, className, size = 'sm' }: Props) {
+export function SimpleSelect({ value, options, emptyLabel, onChange, className, size = 'sm', ...props }: Props) {
   return (
     <Select value={value ?? EMPTY} onValueChange={(next) => onChange(next === EMPTY ? null : next)}>
-      <SelectTrigger className={cn('w-full', className)} size={size}>
+      <SelectTrigger className={cn('w-full', className)} size={size} {...props}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent position="popper" collisionPadding={8}>

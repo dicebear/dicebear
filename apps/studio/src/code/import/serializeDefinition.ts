@@ -1,6 +1,7 @@
 import { DefinitionAnimation } from '../animation/types';
 import { DefinitionComponentBase, DefinitionComponents, DefinitionElement, DefinitionFile } from '../types';
 import { expandUses } from './expandUses';
+import { paletteValues } from './paletteValues';
 
 export type PreparedRefColor = {
   /** Set when the reference's `color` attribute points to a palette. */
@@ -192,6 +193,7 @@ export function resolveMasterName(components: DefinitionComponents | undefined, 
 export function createDefinitionSerializer(
   definition: DefinitionFile,
   warn: (message: string) => void,
+  derivedColors: Record<string, string>,
 ): DefinitionSerializer {
   const reserved = collectReservedHexes(definition);
   let nextSentinel = 1;
@@ -231,7 +233,7 @@ export function createDefinitionSerializer(
   };
 
   const firstPaletteValue = (groupName: string): string => {
-    return definition.colors?.[groupName]?.values?.[0] ?? '#000000';
+    return paletteValues(definition.colors, groupName, derivedColors)[0] ?? '#000000';
   };
 
   const resolveColorContext = (
