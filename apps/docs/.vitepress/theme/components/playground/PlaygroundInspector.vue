@@ -99,6 +99,15 @@ const minContrastBy = computed(() =>
     : [],
 );
 
+// The colors that are calculated from the selected one, or toward it.
+const derivedBy = computed(() =>
+  color.value
+    ? entries.colors.value
+        .filter((c) => [c.derivedFrom, c.toward].includes(color.value!.name))
+        .map((c) => c.name)
+    : [],
+);
+
 const general = computed(() =>
   selected.value?.kind === 'general' ? selected.value.id : undefined,
 );
@@ -168,6 +177,9 @@ function reset() {
           :contrasted-by="contrastedBy"
           :min-contrast="minContrast"
           :min-contrast-by="minContrastBy"
+          :derived-from="color.derivedFrom"
+          :toward="color.toward"
+          :derived-by="derivedBy"
         />
 
         <div v-else-if="general === 'canvas'" class="pg-inspector-stack">

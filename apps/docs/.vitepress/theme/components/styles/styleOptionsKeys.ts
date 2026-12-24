@@ -44,4 +44,6 @@ export interface OptionValue {
   weighted?: boolean;
   contrastTo?: string;
   minContrast?: Record<string, number>;
+  derivedFrom?: string;
+  toward?: string;
 }

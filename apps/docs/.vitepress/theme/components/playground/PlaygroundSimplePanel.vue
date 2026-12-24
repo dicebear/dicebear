@@ -100,7 +100,9 @@ const PALETTE: [string, string][] = [
   ['Night', '101216'],
 ];
 
-const defaults = computed(() => background.value?.defaultValues ?? []);
+const defaults = computed(() =>
+  background.value ? entries.styleValues(background.value) : [],
+);
 
 const swatches = computed<Swatch[]>(() => [
   ...(defaults.value.length > 0

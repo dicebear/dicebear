@@ -1,5 +1,7 @@
 import { computed, shallowRef, watch, type InjectionKey, type Ref } from 'vue';
 import { styleUsesVariable } from '@theme/utils/avatar/style';
+import { stripHash } from '@theme/utils/avatar/colors';
+import { deriveColor } from '@theme/utils/avatar/deriveColor';
 import { loadStylePresets, type StylePreset } from '@theme/config/presets';
 import {
   groupTagsByCategory,
@@ -30,6 +32,10 @@ export type ColorInfo = {
   contrastTo: string | null;
   // Minimum contrast ratios to other colors, by name.
   minContrast: Record<string, number>;
+  // The color this one is calculated from while it has no value of its own,
+  // and the color its lightness moves to.
+  derivedFrom: string | null;
+  toward: string | null;
 };
 
 export type GeneralEntry = {
@@ -192,6 +198,8 @@ export function usePlaygroundEntries(styleName: Ref<string>) {
             ? field.contrastTo
             : null,
         minContrast: { ...field.minContrast },
+        derivedFrom: field.derivedFrom ?? null,
+        toward: field.toward ?? null,
       });
     }
 
@@ -280,9 +288,36 @@ export function usePlaygroundEntries(styleName: Ref<string>) {
     return Array.isArray(val) ? (val as string[]) : color.defaultValues;
   }
 
+  /** Whether a color is calculated from another one as it stands. */
+  function isDerived(color: ColorInfo): boolean {
+    return color.derivedFrom !== null && !store.isOptionSet(color.key);
+  }
+
+  /**
+   * What a color looks like when the style decides: its palette, or for a
+   * derived color what comes out of the colors selected for its source.
+   */
+  function styleValues(color: ColorInfo): string[] {
+    const data = loadedStyle.value?.colors().get(color.name);
+    const find = (name: string | null) =>
+      colors.value.find((entry) => entry.name === name);
+    const source = find(color.derivedFrom);
+
+    if (!data || !source) return color.defaultValues;
+
+    const target = find(color.toward);
+    const toward = target && selectedColors(target)[0];
+
+    return selectedColors(source).map((hex) =>
+      stripHash(deriveColor(hex, data.lightness(), data.chroma(), toward)),
+    );
+  }
+
   // Selected colors against the colors of the style. A style without colors
   // of its own shows the plain number.
   function colorCount(color: ColorInfo): string {
+    if (isDerived(color)) return 'auto';
+
     const selected = selectedColors(color).length;
     const total = color.defaultValues.length;
 
@@ -385,6 +420,7 @@ export function usePlaygroundEntries(styleName: Ref<string>) {
     presetLabel,
     activeCount,
     selectedColors,
+    styleValues,
     colorCount,
     keysOf,
     isChanged,

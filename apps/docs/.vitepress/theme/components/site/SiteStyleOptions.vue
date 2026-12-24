@@ -124,6 +124,11 @@ const styleDefaults = computed<Record<string, unknown>>(() => {
     result[`${name}Scale`] = rangeDefault(component.scale(), 1);
   }
   for (const [name, values] of Object.entries(styleColors.value)) {
+    // A derived color has no defaults, it takes everything from its source.
+    if (loadedStyle.value.colors().get(name)?.derivedFrom()) {
+      continue;
+    }
+
     result[`${name}Color`] = values;
     result[`${name}ColorFill`] = 'solid';
     result[`${name}ColorFillStops`] = 2;

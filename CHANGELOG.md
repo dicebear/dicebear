@@ -19,6 +19,10 @@ and this project adheres to
   on its own.
 - **CLI:** `dicebear compare` reports changes to `derivedFrom`, `toward`,
   `lightness` and `chroma`.
+- **Docs:** The playground and the style pages name the color a calculated color
+  follows, and the playground shows what comes out for the current seed. The
+  schema reference, the guides and the core specification describe
+  `derivedFrom`.
 
 ### Changed
 

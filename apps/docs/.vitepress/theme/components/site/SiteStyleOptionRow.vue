@@ -237,6 +237,19 @@ const minContrast = computed(() => {
     }));
 });
 
+// The color this one is calculated from, and the one it moves toward.
+const derivation = computed(() => {
+  const { derivedFrom, toward } = props.value;
+  const link = (name: string) => ({
+    label: capitalCase(name),
+    href: `#${anchorId(`${name}Color`)}`,
+  });
+
+  return derivedFrom
+    ? { source: link(derivedFrom), target: toward ? link(toward) : null }
+    : null;
+});
+
 function anchorId(name: string): string {
   return `options-${name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
 }
@@ -337,6 +350,21 @@ function toggle() {
               }}
             </template>
             Values with less contrast are left out, unless none has enough.
+          </span>
+        </p>
+        <p v-if="derivation" class="site-style-option-contrast">
+          <Link2 :size="14" aria-hidden="true" />
+          <span>
+            Calculated from
+            <a :href="derivation.source.href" class="site-link">{{
+              derivation.source.label
+            }}</a><template v-if="derivation.target">
+              and the lightness of
+              <a :href="derivation.target.href" class="site-link">{{
+                derivation.target.label
+              }}</a></template
+            >. Fill, stops, angle and order come from
+            {{ derivation.source.label }} too, unless they are set.
           </span>
         </p>
         <div v-if="meta.length" class="site-style-option-meta">

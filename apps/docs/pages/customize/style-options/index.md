@@ -107,14 +107,14 @@ Console.WriteLine(descriptor.ToJsonString());
 The descriptor maps each option name to a field descriptor. Each descriptor has
 a `type` and further properties depending on the type:
 
-| Type      | Properties                                            | Example option           |
-| --------- | ----------------------------------------------------- | ------------------------ |
-| `string`  | `list?`                                               | `seed`, `fontFamily`     |
-| `number`  | `min?`, `max?`, `list?`                               | `fontWeight`             |
-| `boolean` |                                                       | `idRandomization`        |
-| `enum`    | `values`, `list?`, `weighted?`, `open?`               | `flip`, `*Variant`       |
-| `color`   | `list?`, `contrastTo?`, `notEqualTo?`, `minContrast?` | `*Color`                 |
-| `range`   | `min?`, `max?`                                        | `rotate`, `borderRadius` |
+| Type      | Properties                                                                       | Example option           |
+| --------- | -------------------------------------------------------------------------------- | ------------------------ |
+| `string`  | `list?`                                                                          | `seed`, `fontFamily`     |
+| `number`  | `min?`, `max?`, `list?`                                                          | `fontWeight`             |
+| `boolean` |                                                                                  | `idRandomization`        |
+| `enum`    | `values`, `list?`, `weighted?`, `open?`                                          | `flip`, `*Variant`       |
+| `color`   | `list?`, `contrastTo?`, `notEqualTo?`, `minContrast?`, `derivedFrom?`, `toward?` | `*Color`                 |
+| `range`   | `min?`, `max?`                                                                   | `rotate`, `borderRadius` |
 
 - `list` means the option also accepts an array of values.
 - `weighted` means an enum option also accepts a map of weights, such as
@@ -127,10 +127,14 @@ a `type` and further properties depending on the type:
 - `notEqualTo` lists the color groups this group must differ from. A UI that
   picks colors itself has to apply the same rule, because with a single explicit
   color per group the renderer has nothing left to filter.
-
 - `minContrast` maps color groups to the contrast ratio this group keeps at
   least to them. A UI that picks colors itself has to apply this rule too.
+- `derivedFrom` names the color group this group is calculated from, and
+  `toward` the one its lightness moves to. Leave the option unset and the color
+  follows that group. A UI that picks a random color for every group should skip
+  it.
 
-`contrastTo`, `notEqualTo` and `minContrast` only appear when the style
-definition declares them. Component aliases (declared with `extends`) have no
-entries of their own and share the options of their source component.
+`contrastTo`, `notEqualTo`, `minContrast`, `derivedFrom` and `toward` only
+appear when the style definition declares them. Component aliases (declared with
+`extends`) have no entries of their own and share the options of their source
+component.

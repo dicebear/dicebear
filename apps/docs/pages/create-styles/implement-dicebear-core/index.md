@@ -318,7 +318,7 @@ A definition is validated once, before `Style` reads it, and every avatar
 rendered from it relies on that. The checks belong to the style validator. The
 `Style` constructor runs it in every port except JavaScript, where the package
 root runs it before it builds a `Style`, so that the lite entry can leave it
-out. The validator runs six checks in this order:
+out. The validator runs seven checks in this order:
 
 1. The definition must not nest deeper than 64 levels. Objects and arrays count
    as levels, and the value itself is the first. The limit keeps schema
@@ -347,15 +347,20 @@ out. The validator runs six checks in this order:
    those the canvas never reaches. Without it the renderer recurses until the
    stack runs out, because a variant's `<defs>` entry is registered only after
    its body has rendered.
-6. Every animation track must list its keyframes in strictly ascending `at`
+6. Every `derivedFrom` and `toward` must name a color of the same `colors` map
+   that has `values`, so a derived color never builds on another one or on
+   itself. Only own keys count here too. The one exception is `toward` with
+   `background`, which the style need not declare.
+7. Every animation track must list its keyframes in strictly ascending `at`
    order (see [Validation](#validation) under animation rendering).
 
 The options validator does the same for the user options when the `Avatar` is
 constructed: they must stay within the same depth limit and pass `options.json`.
 Circular `contrastTo`, `notEqualTo` or `minContrast` chains are not a load-time
-error. The resolver detects them while rendering (see
-[Color options](#color-options)). For all of these checks only the accept/reject
-outcome is part of the contract. Error messages are up to each language.
+error, and neither is a circle that a derived color closes. The resolver detects
+them while rendering (see [Color options](#color-options)). For all of these
+checks only the accept/reject outcome is part of the contract. Error messages
+are up to each language.
 
 Watch the regex engine behind your JSON Schema validator. An anchored pattern
 such as the one for hex colors has to match up to the very end of the input. In
@@ -364,9 +369,9 @@ well, so a naive port accepts `"#00ff00\n"` or a component named `"eyes\n"`, and
 the newline ends up in the SVG. The `validation.json` fixture pins these cases.
 
 The JavaScript package also exports `@dicebear/core/lite`, which runs neither
-validator, so the depth, alias, hiding, cycle and keyframe checks are skipped
-along with the schemas. It is meant for definitions and options that come from
-your own code.
+validator, so the depth, alias, hiding, cycle, color and keyframe checks are
+skipped along with the schemas. It is meant for definitions and options that
+come from your own code.
 
 ## Options resolution
 
@@ -665,7 +670,8 @@ The resolver-level `colorOrder` accessor returns the user value or `'random'`.
 Unlike `colorFill` it is not memoized into the resolved-options snapshot: it is
 no PRNG pick, so the snapshot stays unchanged for existing inputs.
 
-Resolution for each group:
+Resolution for each group with a palette (see [Derived colors](#derived-colors)
+for the others):
 
 1. Get candidate colors from the user option (`${name}Color`) or fall back to
    the style definition's palette. From here on both sources are treated the
@@ -757,6 +763,101 @@ contrast, and in brackets the contrast divided by the minimum:
 Only `#b48c50` passes. If the palette did not hold it, `#dfb868` would be used,
 because it misses its weakest reference by the least.
 
+#### Derived colors
+
+A color with `derivedFrom` takes everything the user did not set for it from its
+source, the color that field names:
+
+- **Fill, angle and order:** Without a user value for `${name}ColorFill`,
+  `${name}ColorAngle` or `${name}ColorOrder`, call the accessor of the source
+  and use its result. The fill and the angle also go into the resolved-options
+  snapshot under the name of the derived color.
+- **Colors:** If the user set `${name}Color`, the color is an ordinary group
+  without constraints, resolved with the steps above. An empty list means no
+  color, as everywhere. Its stop count is the one set for it, then the one
+  sampled for the source, then the fallback of step 3 with its own candidates.
+- Otherwise resolve the source, then the first color of `toward` if the field is
+  set, and call `derive` for every color of the source, in order. A source
+  without colors gives a derived color without colors. A `toward` without colors
+  counts as not set.
+- If the resulting fill is `solid`, keep only the first color. If the user set
+  `${name}ColorFillStops`, sample it and slice to that number. It can take stops
+  away but never adds one.
+
+The colors themselves draw nothing from the PRNG, and inherited values reuse the
+draw of the source, with the key of the source. All of it belongs inside the
+block that detects cycles: a palette with `minContrast` to its own derived color
+is a circle.
+
+```text
+function derive(color, lightness, chroma, toward):
+    alpha = the 2 alpha digits of toHex(color), or ""
+    (L, A, B) = toOklab(color)
+
+    if toward is given: target = L of toOklab(toward)
+    else:               target = 0 if lightness < 0 else 1
+
+    l = L + (target - L) * abs(lightness)
+    a = A * chroma
+    b = B * chroma
+
+    if l <= 0: return "#000000" + alpha
+    if l >= 1: return "#ffffff" + alpha
+
+    rgb = fromOklab(l, a, b)
+    if not inGamut(rgb):
+        low = 0; high = 1
+        repeat 20 times:
+            middle = (low + high) / 2
+            if inGamut(fromOklab(l, a * middle, b * middle)): low = middle
+            else: high = middle
+        rgb = fromOklab(l, a * low, b * low)
+
+    return "#" + hex2(delinearize(each channel of rgb)) + alpha
+
+function toOklab(hex):
+    (r, g, b) = linearize(each channel of parseHex(hex))
+    l = cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+    m = cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+    s = cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+    return (0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s)
+
+function fromOklab(l, a, b):
+    x = l + 0.3963377774 * a + 0.2158037573 * b
+    y = l - 0.1055613458 * a - 0.0638541728 * b
+    z = l - 0.0894841775 * a - 1.291485548 * b
+    x3 = x * x * x; y3 = y * y * y; z3 = z * z * z
+    return (4.0767416621 * x3 - 3.3077115913 * y3 + 0.2309699292 * z3,
+            -1.2684380046 * x3 + 2.6097574011 * y3 - 0.3413193965 * z3,
+            -0.0041960863 * x3 - 0.7034186147 * y3 + 1.707614701 * z3)
+
+function inGamut(rgb):
+    return every channel is >= -0.0001 and <= 1.0001
+
+function cbrt(x):
+    if x <= 0: return 0
+    y = 1
+    repeat 24 times: y = (2 * y + x / (y * y)) / 3
+    return y
+
+function delinearize(value):
+    # the channel whose linearized value is nearest, table = linearize(0..255)
+    low = 0; high = 255
+    while low < high:
+        middle = (low + high + 1) div 2
+        if value >= (table[middle - 1] + table[middle]) / 2: low = middle
+        else: high = middle - 1
+    return low
+```
+
+Evaluate the terms from left to right, as written. The cube root and the way
+back to 8 bits avoid `cbrt` and `pow` on purpose, because math libraries
+disagree in the last bit there. `linearize` is the lookup table described in the
+next section, and its note about fused instructions applies to every product
+here too.
+
 #### WCAG 2.1 contrast ratio
 
 Contrast sorting and filtering are the most likely source of subtle parity drift
@@ -807,8 +908,8 @@ the table yields bit-identical doubles everywhere, and the remaining arithmetic
 
 One more trap: compilers that fuse `a × b + c` into a single FMA instruction
 (e.g. Go on arm64) round once instead of twice and drift in the last ULP. The
-weighted sum in `luminance` must round after every product. In Go that takes
-explicit `float64(...)` conversions around each product.
+weighted sum in `luminance` and the products in `derive` must round every time.
+In Go that takes explicit `float64(...)` conversions around each product.
 
 :::
 
@@ -1338,15 +1439,15 @@ gets the same coverage for free.
 
 The unit fixtures each pin one contract:
 
-| Fixture           | Pins                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fnv1a.json`      | The 32-bit hash and its 8-char hex form for ASCII input, the `seed:key` patterns produced by `Prng.getValue()`, and Unicode (`„é"`, `„日本語"`, emoji, long strings)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `mulberry32.json` | The first 5 chained `{nextFloat, state}` pairs per seed, so state progression is checked, not only the first step                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `prng.json`       | Every `Prng` method (`getValue`, `pick`, `weightedPick`, `bool`, `float`, `integer`, `shuffle`) as `{seed, key, args, result}` cases, including order-independence checks for `pick`, `weightedPick`, and `shuffle`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `numbers.json`    | Number formatting: at most 5 decimal places, halves toward +Infinity, negative half-way boundaries, tiny values that collapse to `0`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `initials.json`   | Seed-to-initials extraction with accents, quotes, email `@`-stripping, CJK, and emoji                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `colors.json`     | The `Color` helpers (`toHex`, `toRgbHex`, `parseHex`, `luminance`, `sortByContrast`, `filterNotEqualTo`, `filterMinContrast`). The luminance entries pin exact doubles, including values around the linearization threshold (see the warning above), the sort cases include a stability check, and the `filterMinContrast` cases include a minimum that is exactly the contrast of two colors and one a single double above it                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `validation.json` | Accept/reject outcomes for definitions and options (error _messages_ are language-specific and not part of the contract), circular `contrastTo` and `minContrast` chains with their resolution path, `minContrast` values at and beyond the limits of the schema, tag tokens that break the grammar (uppercase segments, a third segment, a double `!`), values and option names with a trailing newline, the injection filter behind every kind of Unicode space, animation blocks with unordered or duplicate keyframes or unknown tracks, animations below `defs`, `clipPath`, and `mask` and on a `<style>` element, `animation` given a name or a list, `${name}Animation` given a string or an uppercase name, and `animationSpeed`, `${name}AnimationSpeed`, `animationDelay`, and `${name}AnimationDelay` out of range, with too many bounds, or non-numeric |
+| Fixture           | Pins                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fnv1a.json`      | The 32-bit hash and its 8-char hex form for ASCII input, the `seed:key` patterns produced by `Prng.getValue()`, and Unicode (`„é"`, `„日本語"`, emoji, long strings)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `mulberry32.json` | The first 5 chained `{nextFloat, state}` pairs per seed, so state progression is checked, not only the first step                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `prng.json`       | Every `Prng` method (`getValue`, `pick`, `weightedPick`, `bool`, `float`, `integer`, `shuffle`) as `{seed, key, args, result}` cases, including order-independence checks for `pick`, `weightedPick`, and `shuffle`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `numbers.json`    | Number formatting: at most 5 decimal places, halves toward +Infinity, negative half-way boundaries, tiny values that collapse to `0`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `initials.json`   | Seed-to-initials extraction with accents, quotes, email `@`-stripping, CJK, and emoji                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `colors.json`     | The `Color` helpers (`toHex`, `toRgbHex`, `parseHex`, `luminance`, `sortByContrast`, `filterNotEqualTo`, `filterMinContrast`, `derive`). The luminance entries pin exact doubles, including values around the linearization threshold (see the warning above), the sort cases include a stability check, and the `filterMinContrast` cases include a minimum that is exactly the contrast of two colors and one a single double above it. The `derive` cases cover white, black, grays, colors that leave sRGB, both signs of `lightness`, `toward`, and alpha channels                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `validation.json` | Accept/reject outcomes for definitions and options (error _messages_ are language-specific and not part of the contract), circular `contrastTo` and `minContrast` chains, also through derived colors, with their resolution path, derived colors with an unknown, derived, or prototype-named source, with values out of range, and next to `values` or constraints, `minContrast` values at and beyond the limits of the schema, tag tokens that break the grammar (uppercase segments, a third segment, a double `!`), values and option names with a trailing newline, the injection filter behind every kind of Unicode space, animation blocks with unordered or duplicate keyframes or unknown tracks, animations below `defs`, `clipPath`, and `mask` and on a `<style>` element, `animation` given a name or a list, `${name}Animation` given a string or an uppercase name, and `animationSpeed`, `${name}AnimationSpeed`, `animationDelay`, and `${name}AnimationDelay` out of range, with too many bounds, or non-numeric |
 
 The remaining fixtures come in threes, one set per style. `styles/{name}.json`
 is a vendored copy of the definition. `avatars/{name}.json` holds
@@ -1374,6 +1475,7 @@ cases after those are specific to the style:
 | `animated`    | An opt-in animation component whose variants have `weight: 0` and are reachable only through the `tags` filter                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `declarative` | Every track type, keyword and bezier easings, custom origins, negative delays, finite iterations, named and unnamed timelines, an animated component reference. `animation` off and on, `${name}Animation` switching one name on, two names on, one name off while the rest play, and an unknown name, `animationSpeed` as a factor and as a range, `${name}AnimationSpeed` alone, over a global factor, as a range, for an unknown name, and next to a switched-off name, and `animationDelay` alone, next to a speed, as a range, overridden per name, and for a switched-off name |
 | `contrast`    | `minContrast` to one and to two groups, to a set and an unset `background` and to an unknown group, together with `notEqualTo` and `contrastTo`, as a chain, without a color that passes, with user colors, gradients on both sides, and a fixed color order                                                                                                                                                                                                                                                                                                                         |
+| `derived`     | Tones toward another color, toward an unset and a set `background`, toward white and black, with more, less, and no chroma, and from a source with alpha. Constraints that refer to a derived color. User colors, an empty list, gradients, and a fixed order on the source, the target, and the derived color itself, and own fills, stop counts, and angles                                                                                                                                                                                                                        |
 | `hidden`      | A hat whose variants hide a component and its alias, or only one alias, an alias of the hat that hides as well, the hidden components first in the canvas, hiding over `${name}Probability` and `${name}Variant`, and an invisible hat that hides nothing                                                                                                                                                                                                                                                                                                                            |
 | `coexist`     | A declarative timeline next to a tag-gated `<style>` component, each on its own and both together                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 

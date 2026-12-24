@@ -93,3 +93,8 @@ A style can keep a minimum contrast between two color groups (`minContrast`).
 The rule also applies to the colors you pass: those with too little contrast are
 left out. If none has enough, the one that comes closest is used, so a single
 color is always used.
+
+A style can also calculate a color from another one, such as a light tone of the
+icon color (`derivedFrom`). Set the first color and the calculated ones follow,
+with the same fill, stops, angle and order. All five options still work on the
+calculated color itself: with a `{color}Color` of its own it no longer follows.
