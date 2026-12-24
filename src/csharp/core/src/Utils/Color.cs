@@ -171,6 +171,145 @@ namespace DiceBear.Internal
         }
 
         /// <summary>
+        /// Calculates a tone of a color: the hue stays, the lightness moves the
+        /// share <paramref name="lightness"/> of the way to its target, the
+        /// chroma is multiplied by <paramref name="chroma"/>.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// The target is the lightness of <paramref name="toward"/>. Without
+        /// it, the target is white for a positive and black for a negative
+        /// <paramref name="lightness"/>. A result outside sRGB loses chroma until
+        /// it fits. The alpha channel is carried over.
+        /// </para>
+        /// <para>
+        /// Works in OKLab, with nothing but basic arithmetic and comparisons:
+        /// those are exactly specified, so every language port gets the same
+        /// color. Do not replace the cube root with <c>Math.Cbrt</c> or reorder
+        /// the terms. See https://bottosson.github.io/posts/oklab/
+        /// </para>
+        /// </remarks>
+        internal static string Derive(string color, double lightness, double chroma, string? toward = null)
+        {
+            var hex = ToHex(color);
+            var alpha = hex.Length > 7 ? hex.Substring(7) : string.Empty;
+            var source = ToOklab(color);
+            var target = toward is not null
+                ? ToOklab(toward).L
+                : lightness < 0 ? 0.0 : 1.0;
+
+            var l = source.L + ((target - source.L) * Math.Abs(lightness));
+            var a = source.A * chroma;
+            var b = source.B * chroma;
+
+            if (l <= 0)
+            {
+                return "#000000" + alpha;
+            }
+
+            if (l >= 1)
+            {
+                return "#ffffff" + alpha;
+            }
+
+            var rgb = FromOklab(l, a, b);
+
+            if (!IsInGamut(rgb))
+            {
+                var low = 0.0;
+                var high = 1.0;
+
+                for (var i = 0; i < 20; i++)
+                {
+                    var middle = (low + high) / 2;
+
+                    if (IsInGamut(FromOklab(l, a * middle, b * middle)))
+                    {
+                        low = middle;
+                    }
+                    else
+                    {
+                        high = middle;
+                    }
+                }
+
+                rgb = FromOklab(l, a * low, b * low);
+            }
+
+            return "#" + HexChannel(rgb.Red) + HexChannel(rgb.Green) + HexChannel(rgb.Blue) + alpha;
+        }
+
+        /// <summary>
+        /// Converts a hex color into OKLab.
+        /// </summary>
+        private static (double L, double A, double B) ToOklab(string hex)
+        {
+            var (red, green, blue) = ParseHex(hex);
+            var r = Linearize(red);
+            var g = Linearize(green);
+            var b = Linearize(blue);
+
+            var l = CubeRoot((0.4122214708 * r) + (0.5363325363 * g) + (0.0514459929 * b));
+            var m = CubeRoot((0.2119034982 * r) + (0.6806995451 * g) + (0.1073969566 * b));
+            var s = CubeRoot((0.0883024619 * r) + (0.2817188376 * g) + (0.6299787005 * b));
+
+            return (
+                (0.2104542553 * l) + (0.793617785 * m) - (0.0040720468 * s),
+                (1.9779984951 * l) - (2.428592205 * m) + (0.4505937099 * s),
+                (0.0259040371 * l) + (0.7827717662 * m) - (0.808675766 * s));
+        }
+
+        /// <summary>
+        /// Converts an OKLab color into linear-light sRGB. Channels leave the
+        /// range from 0 to 1 when sRGB cannot show the color.
+        /// </summary>
+        private static (double Red, double Green, double Blue) FromOklab(double l, double a, double b)
+        {
+            var x = l + (0.3963377774 * a) + (0.2158037573 * b);
+            var y = l - (0.1055613458 * a) - (0.0638541728 * b);
+            var z = l - (0.0894841775 * a) - (1.291485548 * b);
+            var x3 = x * x * x;
+            var y3 = y * y * y;
+            var z3 = z * z * z;
+
+            return (
+                (4.0767416621 * x3) - (3.3077115913 * y3) + (0.2309699292 * z3),
+                (-1.2684380046 * x3) + (2.6097574011 * y3) - (0.3413193965 * z3),
+                (-0.0041960863 * x3) - (0.7034186147 * y3) + (1.707614701 * z3));
+        }
+
+        /// <summary>
+        /// Whether sRGB can show a linear-light color. The tolerance keeps
+        /// colors on the edge of the range, which the round trip moves by a tiny
+        /// amount.
+        /// </summary>
+        private static bool IsInGamut((double Red, double Green, double Blue) rgb) =>
+            rgb.Red >= -0.0001 && rgb.Red <= 1.0001
+            && rgb.Green >= -0.0001 && rgb.Green <= 1.0001
+            && rgb.Blue >= -0.0001 && rgb.Blue <= 1.0001;
+
+        /// <summary>
+        /// Cube root by Newton's method with a fixed number of steps. 24 are
+        /// enough for the smallest value an 8-bit color leads to.
+        /// </summary>
+        private static double CubeRoot(double x)
+        {
+            if (x <= 0)
+            {
+                return 0;
+            }
+
+            var y = 1.0;
+
+            for (var i = 0; i < 24; i++)
+            {
+                y = ((2 * y) + (x / (y * y))) / 3;
+            }
+
+            return y;
+        }
+
+        /// <summary>
         /// WCAG 2.1 contrast ratio between two relative luminances, from 1 to
         /// 21.
         /// </summary>
@@ -203,6 +342,33 @@ namespace DiceBear.Internal
         /// Converts an 8-bit sRGB channel value into linear-light space.
         /// </summary>
         private static double Linearize(int channel) => Linearized[channel];
+
+        /// <summary>
+        /// Converts a linear-light value into the two hex digits of the 8-bit
+        /// sRGB channel value with the nearest entry in the table. Values
+        /// outside the range from 0 to 1 are clamped.
+        /// </summary>
+        private static string HexChannel(double value)
+        {
+            var low = 0;
+            var high = 255;
+
+            while (low < high)
+            {
+                var middle = (low + high + 1) / 2;
+
+                if (value >= (Linearized[middle - 1] + Linearized[middle]) / 2)
+                {
+                    low = middle;
+                }
+                else
+                {
+                    high = middle - 1;
+                }
+            }
+
+            return low.ToString("x2", CultureInfo.InvariantCulture);
+        }
 
         /// <summary>
         /// Linear-light value for every 8-bit sRGB channel value, precomputed

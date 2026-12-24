@@ -101,7 +101,9 @@ void main() {
       "colors": {
         "fill": { "values": ["#000000"] },
         "outline": { "values": ["#111111", "#eeeeee"], "contrastTo": "fill", "notEqualTo": ["fill"] },
-        "brows": { "values": ["#111111", "#eeeeee"], "minContrast": { "fill": 1.4, "outline": 2 } }
+        "brows": { "values": ["#111111", "#eeeeee"], "minContrast": { "fill": 1.4, "outline": 2 } },
+        "light": { "derivedFrom": "fill", "toward": "background", "lightness": 0.5 },
+        "dark": { "derivedFrom": "outline", "lightness": -0.5 }
       }
     }
     '''));
@@ -148,6 +150,20 @@ void main() {
     );
     expect(fillColor.containsKey('minContrast'), isFalse);
     expect(backgroundColor.containsKey('minContrast'), isFalse);
+
+    // A derived color names its source and target.
+    expect(descriptor['lightColor'], {
+      'type': 'color',
+      'list': true,
+      'derivedFrom': 'fill',
+      'toward': 'background',
+    });
+    expect(descriptor['darkColor'], {
+      'type': 'color',
+      'list': true,
+      'derivedFrom': 'outline',
+    });
+    expect(fillColor.containsKey('derivedFrom'), isFalse);
   });
 
   test('circular color reference is reported', () {

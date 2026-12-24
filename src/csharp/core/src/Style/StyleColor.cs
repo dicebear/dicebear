@@ -25,7 +25,8 @@ namespace DiceBear.Internal
         internal StyleColor(JsonObject data) => _data = data;
 
         /// <summary>
-        /// Returns the candidate color values, in definition order.
+        /// Returns the candidate color values, in definition order, or an empty
+        /// list for a color that is calculated from another one.
         /// </summary>
         internal IReadOnlyList<string> Values() => _values ??= Strings("values");
 
@@ -56,6 +57,29 @@ namespace DiceBear.Internal
         /// </summary>
         internal JsonObject? MinContrastNode() =>
             JsonRead.Obj(_data, "minContrast")?.DeepClone().AsObject();
+
+        /// <summary>
+        /// Returns the name of the color this one is calculated from, or
+        /// <see langword="null"/> when it has a palette of its own.
+        /// </summary>
+        internal string? DerivedFrom() => JsonRead.Str(_data, "derivedFrom");
+
+        /// <summary>
+        /// Returns the name of the color whose lightness a derived color moves
+        /// to, or <see langword="null"/> when the target is white or black.
+        /// </summary>
+        internal string? Toward() => JsonRead.Str(_data, "toward");
+
+        /// <summary>
+        /// Returns how far the lightness of a derived color moves to its
+        /// target, 0 for a color with a palette.
+        /// </summary>
+        internal double Lightness() => JsonRead.Num(_data["lightness"]) ?? 0.0;
+
+        /// <summary>
+        /// Returns the factor for the chroma of a derived color, 1 when unset.
+        /// </summary>
+        internal double Chroma() => JsonRead.Num(_data["chroma"]) ?? 1.0;
 
         private IReadOnlyList<KeyValuePair<string, double>> ReadMinContrast()
         {

@@ -26,6 +26,7 @@ class StyleValidator:
         StyleValidator._validate_aliases(data)
         StyleValidator._validate_hides(data)
         StyleValidator._validate_component_cycles(data)
+        StyleValidator._validate_derived_colors(data)
         StyleValidator._validate_animations(data)
 
     @staticmethod
@@ -249,6 +250,53 @@ class StyleValidator:
         for name in references:
             if name not in done:
                 visit(name)
+
+        if len(errors) > 0:
+            raise StyleValidationError(errors)
+
+    @staticmethod
+    def _validate_derived_colors(data: dict[str, Any]) -> None:
+        """Verify that ``derivedFrom`` and ``toward`` name colors with a palette.
+
+        A color derived from a derived one would need a rule for which step a
+        user option replaces, so chains are not allowed. ``toward`` may name
+        ``background`` without a declaration, since users can set that color for
+        every style. Constraints of a palette can still close a circle with a
+        derived color, which the resolver reports.
+        """
+        colors: dict[str, Any] = data.get("colors", {})
+        errors: list[ErrorDetail] = []
+
+        for name, color in colors.items():
+            if "derivedFrom" not in color:
+                continue
+
+            for field in ("derivedFrom", "toward"):
+                target = color.get(field)
+
+                if target is None:
+                    continue
+
+                path = f"/colors/{name}/{field}"
+
+                if target not in colors:
+                    if field != "toward" or target != "background":
+                        errors.append(
+                            {
+                                "instancePath": path,
+                                "message": f'references unknown color "{target}"',
+                            }
+                        )
+                elif "derivedFrom" in colors[target]:
+                    errors.append(
+                        {
+                            "instancePath": path,
+                            "message": (
+                                f'references derived color "{target}" — '
+                                "chains are not allowed"
+                            ),
+                        }
+                    )
 
         if len(errors) > 0:
             raise StyleValidationError(errors)

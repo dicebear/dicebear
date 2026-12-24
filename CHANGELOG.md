@@ -10,13 +10,13 @@ and this project adheres to
 
 ### Added
 
-- **Core (JavaScript):** A style can calculate a color from another one with
-  `derivedFrom`. `lightness` moves it toward white, toward black or toward the
-  lightness of the color in `toward`, and `chroma` scales how colorful it is.
-  The hue stays the same, so a light tone does not turn gray the way a
-  transparent one does. When a user sets the source color, the derived colors
-  follow, including the stops and the angle of a gradient. Every option of a
-  derived color can still be set on its own.
+- **Core:** A style can calculate a color from another one with `derivedFrom`.
+  `lightness` moves it toward white, toward black or toward the lightness of the
+  color in `toward`, and `chroma` scales how colorful it is. The hue stays the
+  same, so a light tone does not turn gray the way a transparent one does. When
+  a user sets the source color, the derived colors follow, including the stops
+  and the angle of a gradient. Every option of a derived color can still be set
+  on its own.
 - **CLI:** `dicebear compare` reports changes to `derivedFrom`, `toward`,
   `lightness` and `chroma`.
 

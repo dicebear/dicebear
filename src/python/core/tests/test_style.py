@@ -313,6 +313,31 @@ def test_color_min_contrast() -> None:
     assert colors["skin"].min_contrast() == {}
 
 
+def test_derived_color_fields() -> None:
+    definition = _minimal()
+    definition["colors"] = {
+        "icon": {"values": ["#a43b38"]},
+        "light": {
+            "derivedFrom": "icon",
+            "toward": "background",
+            "lightness": 0.5,
+            "chroma": 0.75,
+        },
+        "dark": {"derivedFrom": "icon", "lightness": -1},
+    }
+    colors = Style(definition).colors()
+
+    assert colors["light"].derived_from() == "icon"
+    assert colors["light"].toward() == "background"
+    assert colors["light"].lightness() == 0.5
+    assert colors["light"].chroma() == 0.75
+    assert colors["light"].values() == []
+    assert colors["dark"].toward() is None
+    assert colors["dark"].lightness() == -1
+    assert colors["dark"].chroma() == 1
+    assert colors["icon"].derived_from() is None
+
+
 def test_color_contrast_to() -> None:
     background = Style(_full()).colors()["background"]
     assert background.contrast_to() == "skin"

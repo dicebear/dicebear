@@ -278,6 +278,15 @@ def test_color_filter_min_contrast(entry: dict[str, Any]) -> None:
     assert result == entry["result"]
 
 
+@pytest.mark.parametrize("entry", _COLORS["derive"])
+def test_color_derive(entry: dict[str, Any]) -> None:
+    result = Color.derive(
+        entry["color"], entry["lightness"], entry["chroma"], entry.get("toward")
+    )
+
+    assert result == entry["result"]
+
+
 # ---------------------------------------------------------------------------
 # Validation
 # ---------------------------------------------------------------------------

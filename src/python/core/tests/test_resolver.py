@@ -10,6 +10,7 @@ from dicebear import Style
 from dicebear.errors import CircularColorReferenceError, ValidationError
 from dicebear.options import Options
 from dicebear.resolver import Resolver
+from dicebear.utils.color import Color
 from dicebear.validator import StyleValidator
 
 
@@ -948,6 +949,138 @@ def test_circular_min_contrast_throws_for_the_name_that_sorts_first() -> None:
         with pytest.raises(CircularColorReferenceError) as exc_info:
             resolver.color(name)
         assert exc_info.value.chain == chain
+
+
+_DERIVED = {
+    "ground": {"values": ["#def8e8"]},
+    "icon": {"values": ["#a43b38", "#1034b1", "#007956", "#ffd54f"]},
+    "light": {
+        "derivedFrom": "icon",
+        "toward": "ground",
+        "lightness": 0.5,
+        "chroma": 0.75,
+    },
+}
+
+
+def _derived(options: dict[str, Any], colors: dict[str, Any] = _DERIVED) -> Resolver:
+    canvas = {"width": 100, "height": 100, "elements": []}
+    return _make_resolver(Style({"canvas": canvas, "colors": colors}), options)
+
+
+def _lighter(color: str, target: str = "#def8e8") -> str:
+    return Color.derive(color, 0.5, 0.75, target)
+
+
+def test_derived_color_follows_its_source() -> None:
+    seen = set()
+
+    for i in range(40):
+        resolver = _derived({"seed": f"derived-{i}"})
+        # Asked for first, so the derived color has to resolve its source.
+        light = resolver.color("light")
+        icon = resolver.color("icon")
+        assert light == [_lighter(icon[0])]
+        seen.add(icon[0])
+
+    assert len(seen) == 4
+
+
+def test_derived_color_follows_colors_the_user_sets() -> None:
+    options = {"iconColor": "#61206f", "groundColor": "#111111"}
+    assert _derived(options).color("light") == [_lighter("#61206f", "#111111")]
+
+
+def test_derived_color_moves_toward_white_when_the_target_has_no_color() -> None:
+    options = {"iconColor": "#61206f", "groundColor": []}
+    assert _derived(options).color("light") == [_lighter("#61206f", "#ffffff")]
+
+
+def test_derived_color_moves_toward_the_first_stop_of_a_gradient() -> None:
+    options = {
+        "iconColor": "#61206f",
+        "groundColor": ["#1a1a2e", "#def8e8"],
+        "groundColorFill": "linear",
+        "groundColorOrder": "fixed",
+    }
+    assert _derived(options).color("light") == [_lighter("#61206f", "#1a1a2e")]
+
+
+def test_derived_color_is_empty_when_the_source_has_no_color() -> None:
+    assert _derived({"iconColor": []}).color("light") == []
+
+
+def test_derived_color_takes_over_the_gradient_of_its_source() -> None:
+    resolver = _derived(
+        {
+            "seed": "gradient",
+            "iconColorFill": "radial",
+            "iconColorFillStops": 3,
+            "iconColorAngle": [10, 80],
+        }
+    )
+
+    assert resolver.color_fill("light") == "radial"
+    assert len(resolver.color("light")) == 3
+    assert resolver.color("light") == [_lighter(c) for c in resolver.color("icon")]
+    assert resolver.color_angle("light") == resolver.color_angle("icon") != 0
+
+
+def test_derived_color_prefers_its_own_options() -> None:
+    resolver = _derived(
+        {
+            "iconColorFill": "linear",
+            "iconColorFillStops": 4,
+            "iconColorAngle": 45,
+            "lightColorFill": "radial",
+            "lightColorFillStops": 2,
+            "lightColorAngle": 90,
+        }
+    )
+
+    assert resolver.color_fill("light") == "radial"
+    assert resolver.color_angle("light") == 90
+    assert resolver.color("light") == [_lighter(c) for c in resolver.color("icon")[:2]]
+
+
+def test_derived_color_uses_only_the_first_stop_with_a_solid_fill() -> None:
+    resolver = _derived({"iconColorFill": "linear", "lightColorFill": "solid"})
+    assert len(resolver.color("icon")) == 2
+    assert resolver.color("light") == [_lighter(resolver.color("icon")[0])]
+
+
+def test_derived_color_with_own_colors_behaves_like_an_ordinary_color() -> None:
+    own = ["#ff00ff", "#00ffff", "#ffff00"]
+    plain = {"icon": _DERIVED["icon"], "light": {"values": own}}
+    seen = set()
+
+    for i in range(40):
+        color = _derived({"seed": f"own-{i}", "lightColor": own}).color("light")
+        assert color == _derived({"seed": f"own-{i}"}, plain).color("light")
+        seen.add(color[0])
+
+    assert len(seen) == 3
+
+
+def test_derived_color_with_own_colors_keeps_order_and_stops_of_its_source() -> None:
+    own = ["#ff00ff", "#00ffff", "#ffff00", "#808080"]
+    options = {"lightColor": own, "iconColorFill": "linear"}
+    assert _derived({**options, "iconColorOrder": "fixed"}).color("light") == own
+    assert len(_derived({**options, "iconColorFillStops": 3}).color("light")) == 3
+
+
+def test_circular_derived_color_throws() -> None:
+    resolver = _derived(
+        {},
+        {
+            "a": {"derivedFrom": "b", "lightness": 0.5},
+            "b": {"values": ["#ffffff", "#000000"], "minContrast": {"a": 2}},
+        },
+    )
+
+    with pytest.raises(CircularColorReferenceError) as exc_info:
+        resolver.color("a")
+    assert exc_info.value.chain == ["a", "b", "a"]
 
 
 def test_circular_not_equal_to_throws() -> None:

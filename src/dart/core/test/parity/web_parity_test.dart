@@ -62,10 +62,12 @@ void main() {
     }
   });
 
-  // glass covers the renderer broadly, hidden the resolver's component hiding.
+  // glass covers the renderer broadly, hidden the resolver's component hiding,
+  // derived the calculated colors.
   for (final (name, styleJson, avatarsJson) in [
     ('glass', glassStyle, glassAvatars),
     ('hidden', hiddenStyle, hiddenAvatars),
+    ('derived', derivedStyle, derivedAvatars),
   ]) {
     test('$name avatars render byte-identically on this platform', () {
       final style = Style.parse(styleJson);

@@ -178,14 +178,29 @@ namespace DiceBear.Internal
         internal string ColorFill(string name) =>
             Memo(name + "ColorFill", (self: this, name), static state => state.self.ResolveColorFill(state.name));
 
-        internal double ColorAngle(string name) =>
-            MemoFloat(name + "ColorAngle", _options.ColorAngle(name), 0.0);
+        internal double ColorAngle(string name)
+        {
+            var range = _options.ColorAngle(name);
+            var source = DerivedFrom(name);
+
+            return !range.HasValue && source is not null
+                ? MemoFloat(name + "ColorAngle", null, ColorAngle(source))
+                : MemoFloat(name + "ColorAngle", range, 0.0);
+        }
 
         /// <summary>
         /// Deliberately not memoized: unlike <see cref="ColorFill"/> this is no
         /// PRNG pick, so it stays out of the <see cref="Resolved"/> snapshot.
         /// </summary>
-        internal string ColorOrder(string name) => _options.ColorOrder(name) ?? ColorOrderRandom;
+        internal string ColorOrder(string name)
+        {
+            var order = _options.ColorOrder(name);
+            var source = DerivedFrom(name);
+
+            return order is null && source is not null
+                ? ColorOrder(source)
+                : order ?? ColorOrderRandom;
+        }
 
         /// <summary>
         /// Picks the rotate, translateX, translateY and scale values for a
@@ -491,12 +506,20 @@ namespace DiceBear.Internal
         /// <see cref="CircularColorReferenceException"/>.
         /// </summary>
         /// <remarks>
+        /// <para>
         /// A user-set <c>{name}ColorOrder: "fixed"</c> pins the candidates to
         /// their given order, whether they come from the option or from the
         /// style's palette: the shuffle and the contrast sort are skipped
         /// (the <c>notEqualTo</c> and <c>minContrast</c> filters still apply),
         /// and the gradient stop count defaults to the number of candidates
         /// instead of 2.
+        /// </para>
+        /// <para>
+        /// A derived color takes whatever the user did not set for it from its
+        /// source: the colors, which are calculated then, but also the fill, the
+        /// number of stops, the angle and the order. Colors of its own turn it
+        /// into an ordinary color without constraints.
+        /// </para>
         /// </remarks>
         private IReadOnlyList<string> ResolveColor(string name)
         {
@@ -528,9 +551,15 @@ namespace DiceBear.Internal
 
             var contrastTo = styleColor.ContrastTo();
             var notEqualTo = styleColor.NotEqualTo();
+            var derivedFrom = styleColor.DerivedFrom();
 
             try
             {
+                if (derivedFrom is not null && userColors is null)
+                {
+                    return DeriveColors(name, styleColor, derivedFrom);
+                }
+
                 if (!string.IsNullOrEmpty(contrastTo) && !isFixed)
                 {
                     var reference = Color(contrastTo!);
@@ -574,6 +603,47 @@ namespace DiceBear.Internal
         }
 
         /// <summary>
+        /// Returns the source of a derived color, <see langword="null"/> for any
+        /// other color.
+        /// </summary>
+        private string? DerivedFrom(string name) =>
+            _style.Colors().TryGetValue(name, out var styleColor) ? styleColor.DerivedFrom() : null;
+
+        /// <summary>
+        /// Calculates the stops of a derived color, one for every stop of its
+        /// source and in the same order.
+        /// </summary>
+        /// <remarks>
+        /// Draws nothing from the PRNG for the colors, so a derived color never
+        /// changes another pick. A fill or a stop count set for the derived
+        /// color itself can only take stops away.
+        /// </remarks>
+        private IReadOnlyList<string> DeriveColors(string name, StyleColor styleColor, string derivedFrom)
+        {
+            var source = Color(derivedFrom);
+            var toward = styleColor.Toward();
+
+            // Without a color to move to, Derive falls back to white.
+            var target = toward is null ? null : Color(toward).FirstOrDefault();
+            var colors = source
+                .Select(stop => DiceBear.Internal.Color.Derive(
+                    stop,
+                    styleColor.Lightness(),
+                    styleColor.Chroma(),
+                    target))
+                .ToList();
+
+            if (ColorFill(name) == "solid")
+            {
+                return Take(colors, 1);
+            }
+
+            return _options.ColorFillStops(name).HasValue
+                ? Take(colors, ColorFillStops(name, colors.Count))
+                : colors;
+        }
+
+        /// <summary>
         /// Resolves the colors a <c>minContrast</c> object refers to and pairs
         /// every stop with the minimum of its group.
         /// </summary>
@@ -599,8 +669,15 @@ namespace DiceBear.Internal
         /// <summary>
         /// The body behind <see cref="ColorFill"/>, run once per color name.
         /// </summary>
-        private string ResolveColorFill(string name) =>
-            _prng.Pick(name + "ColorFill", _options.ColorFill(name)) ?? "solid";
+        private string ResolveColorFill(string name)
+        {
+            var fills = _options.ColorFill(name);
+            var source = DerivedFrom(name);
+
+            return fills.Count == 0 && source is not null
+                ? ColorFill(source)
+                : _prng.Pick(name + "ColorFill", fills) ?? "solid";
+        }
 
         /// <summary>
         /// Applies <c>{name}ColorOrder</c> to the candidate list.
@@ -618,7 +695,9 @@ namespace DiceBear.Internal
 
             if (!range.HasValue)
             {
-                return fallback;
+                var source = DerivedFrom(name);
+
+                return source is null ? fallback : ColorFillStops(source, fallback);
             }
 
             var stops = _prng.Integer(name + "ColorFillStops", range.Value);

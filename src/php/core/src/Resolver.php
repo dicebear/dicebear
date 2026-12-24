@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DiceBear;
 
 use DiceBear\Error\CircularColorReferenceError;
+use DiceBear\Style\Color as StyleColor;
 use DiceBear\Utils\Color as ColorUtil;
 
 /**
@@ -231,22 +232,42 @@ class Resolver
 
     public function colorFill(string $name): string
     {
-        return $this->memo(
-            "{$name}ColorFill",
-            fn() => $this->prng->pick("{$name}ColorFill", $this->options->colorFill($name)) ?? 'solid',
-        );
+        return $this->memo("{$name}ColorFill", function () use ($name): string {
+            $fills = $this->options->colorFill($name);
+            $source = $this->derivedFrom($name);
+
+            if (count($fills) === 0 && $source !== null) {
+                return $this->colorFill($source);
+            }
+
+            return $this->prng->pick("{$name}ColorFill", $fills) ?? 'solid';
+        });
     }
 
     public function colorAngle(string $name): float
     {
-        return $this->memoFloat("{$name}ColorAngle", $this->options->colorAngle($name), 0.0);
+        $range = $this->options->colorAngle($name);
+        $source = $this->derivedFrom($name);
+
+        if ($range === null && $source !== null) {
+            return $this->memo("{$name}ColorAngle", fn() => $this->colorAngle($source));
+        }
+
+        return $this->memoFloat("{$name}ColorAngle", $range, 0.0);
     }
 
     public function colorOrder(string $name): string
     {
         // Deliberately not memoized: unlike colorFill this is no PRNG pick, so
         // it stays out of the {@see resolved} snapshot.
-        return $this->options->colorOrder($name) ?? Options::COLOR_ORDER_RANDOM;
+        $order = $this->options->colorOrder($name);
+        $source = $this->derivedFrom($name);
+
+        if ($order === null && $source !== null) {
+            return $this->colorOrder($source);
+        }
+
+        return $order ?? Options::COLOR_ORDER_RANDOM;
     }
 
     /**
@@ -572,10 +593,15 @@ class Resolver
         }
 
         $this->colorResolving[] = $name;
+        $derivedFrom = $styleColor->derivedFrom();
         $contrastTo = $styleColor->contrastTo();
         $notEqualTo = $styleColor->notEqualTo();
 
         try {
+            if ($derivedFrom !== null && $userColors === null) {
+                return $this->deriveColors($name, $styleColor, $derivedFrom);
+            }
+
             if ($contrastTo !== null && !$fixed) {
                 $refColor = $this->color($contrastTo)[0] ?? null;
 
@@ -612,6 +638,44 @@ class Resolver
         } finally {
             array_pop($this->colorResolving);
         }
+    }
+
+    /**
+     * Returns the source of a derived color, `null` for any other color.
+     */
+    private function derivedFrom(string $name): ?string
+    {
+        return ($this->style->colors()[$name] ?? null)?->derivedFrom();
+    }
+
+    /**
+     * Calculates the stops of a derived color, one for every stop of its source
+     * and in the same order. Draws nothing from the PRNG for the colors, so a
+     * derived color never changes another pick. A fill or a stop count set for
+     * the derived color itself can only take stops away.
+     *
+     * @return list<string>
+     */
+    private function deriveColors(string $name, StyleColor $styleColor, string $derivedFrom): array
+    {
+        $source = $this->color($derivedFrom);
+        $toward = $styleColor->toward();
+        // Without a color to move to, `derive` falls back to white.
+        $target = $toward === null ? null : ($this->color($toward)[0] ?? null);
+        $colors = array_map(
+            fn(string $color) => ColorUtil::derive($color, $styleColor->lightness(), $styleColor->chroma(), $target),
+            $source,
+        );
+
+        if ($this->colorFill($name) === 'solid') {
+            return array_slice($colors, 0, 1);
+        }
+
+        $range = $this->options->colorFillStops($name);
+
+        return $range === null
+            ? $colors
+            : array_slice($colors, 0, $this->prng->integer("{$name}ColorFillStops", $range));
     }
 
     /**
@@ -654,6 +718,11 @@ class Resolver
     private function colorFillStops(string $name, int $fallback): int
     {
         $range = $this->options->colorFillStops($name);
+        $source = $this->derivedFrom($name);
+
+        if ($range === null && $source !== null) {
+            return $this->colorFillStops($source, $fallback);
+        }
 
         return $range === null ? $fallback : $this->prng->integer("{$name}ColorFillStops", $range);
     }

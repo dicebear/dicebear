@@ -122,6 +122,21 @@ void main() {
           );
         }
       });
+
+      test('derive', () {
+        for (final e in cases('derive')) {
+          expect(
+            Color.derive(
+              e['color'] as String,
+              (e['lightness'] as num).toDouble(),
+              (e['chroma'] as num).toDouble(),
+              e['toward'] as String?,
+            ),
+            e['result'] as String,
+            reason: 'derive ${jsonEncode(e)}',
+          );
+        }
+      });
     },
   );
 }

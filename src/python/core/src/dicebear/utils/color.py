@@ -121,6 +121,60 @@ class Color:
 
         return passing if len(passing) > 0 else closest
 
+    @staticmethod
+    def derive(
+        color: str, lightness: float, chroma: float, toward: str | None = None
+    ) -> str:
+        """Calculate a tone of a color.
+
+        The hue stays, the lightness moves the share ``lightness`` of the way to
+        its target, the chroma is multiplied by ``chroma``. The target is the
+        lightness of ``toward``. Without it, the target is white for a positive
+        and black for a negative ``lightness``. A result outside sRGB loses
+        chroma until it fits. The alpha channel is carried over.
+
+        Works in OKLab, with nothing but basic arithmetic and comparisons: those
+        are exactly specified, so every language port gets the same color. Do not
+        replace the cube root with ``math.cbrt`` or reorder the terms.
+
+        See https://bottosson.github.io/posts/oklab/
+        """
+        alpha = Color.to_hex(color)[7:]
+        source_l, source_a, source_b = _to_oklab(color)
+
+        if toward is not None:
+            target = _to_oklab(toward)[0]
+        else:
+            target = 0.0 if lightness < 0 else 1.0
+
+        lab_l = source_l + (target - source_l) * abs(lightness)
+        lab_a = source_a * chroma
+        lab_b = source_b * chroma
+
+        if lab_l <= 0:
+            return "#000000" + alpha
+
+        if lab_l >= 1:
+            return "#ffffff" + alpha
+
+        rgb = _from_oklab(lab_l, lab_a, lab_b)
+
+        if not _is_in_gamut(rgb):
+            low = 0.0
+            high = 1.0
+
+            for _ in range(20):
+                middle = (low + high) / 2
+
+                if _is_in_gamut(_from_oklab(lab_l, lab_a * middle, lab_b * middle)):
+                    low = middle
+                else:
+                    high = middle
+
+            rgb = _from_oklab(lab_l, lab_a * low, lab_b * low)
+
+        return "#" + "".join(f"{_delinearize(v):02x}" for v in rgb) + alpha
+
 
 # Linear-light value for every 8-bit sRGB channel value, precomputed from
 # ``srgb / 12.92`` below the 0.04045 threshold and
@@ -396,3 +450,81 @@ def _contrast_ratio(a: float, b: float) -> float:
 def _linearize(channel: int) -> float:
     """Convert an 8-bit sRGB channel value into linear-light space."""
     return _LINEARIZED[channel]
+
+
+def _delinearize(value: float) -> int:
+    """Convert a linear-light value into the nearest 8-bit sRGB channel value.
+
+    Values outside the range from 0 to 1 are clamped.
+    """
+    low = 0
+    high = 255
+
+    while low < high:
+        middle = (low + high + 1) >> 1
+
+        if value >= (_LINEARIZED[middle - 1] + _LINEARIZED[middle]) / 2:
+            low = middle
+        else:
+            high = middle - 1
+
+    return low
+
+
+def _to_oklab(hex_value: str) -> tuple[float, float, float]:
+    """Convert a hex color into OKLab."""
+    r, g, b = (_linearize(channel) for channel in Color.parse_hex(hex_value))
+
+    l_ = _cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+    m_ = _cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+    s_ = _cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+
+    return (
+        0.2104542553 * l_ + 0.793617785 * m_ - 0.0040720468 * s_,
+        1.9779984951 * l_ - 2.428592205 * m_ + 0.4505937099 * s_,
+        0.0259040371 * l_ + 0.7827717662 * m_ - 0.808675766 * s_,
+    )
+
+
+def _from_oklab(lab_l: float, lab_a: float, lab_b: float) -> tuple[float, float, float]:
+    """Convert an OKLab color into linear-light sRGB.
+
+    Channels leave the range from 0 to 1 when sRGB cannot show the color.
+    """
+    x = lab_l + 0.3963377774 * lab_a + 0.2158037573 * lab_b
+    y = lab_l - 0.1055613458 * lab_a - 0.0638541728 * lab_b
+    z = lab_l - 0.0894841775 * lab_a - 1.291485548 * lab_b
+    x3 = x * x * x
+    y3 = y * y * y
+    z3 = z * z * z
+
+    return (
+        4.0767416621 * x3 - 3.3077115913 * y3 + 0.2309699292 * z3,
+        -1.2684380046 * x3 + 2.6097574011 * y3 - 0.3413193965 * z3,
+        -0.0041960863 * x3 - 0.7034186147 * y3 + 1.707614701 * z3,
+    )
+
+
+def _is_in_gamut(rgb: tuple[float, float, float]) -> bool:
+    """Whether sRGB can show a linear-light color.
+
+    The tolerance keeps colors on the edge of the range, which the round trip
+    moves by a tiny amount.
+    """
+    return all(-0.0001 <= v <= 1.0001 for v in rgb)
+
+
+def _cbrt(x: float) -> float:
+    """Cube root by Newton's method with a fixed number of steps.
+
+    24 are enough for the smallest value an 8-bit color leads to.
+    """
+    if x <= 0:
+        return 0.0
+
+    y = 1.0
+
+    for _ in range(24):
+        y = (2 * y + x / (y * y)) / 3
+
+    return y

@@ -7,6 +7,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/dicebear/dicebear-go/v11/internal/color"
 	"github.com/dicebear/dicebear-go/v11/internal/errs"
 	"github.com/dicebear/dicebear-go/v11/internal/style"
 )
@@ -261,6 +262,153 @@ func TestCircularMinContrastReportsTheNameThatSortsFirst(t *testing.T) {
 				t.Fatalf("color(%s) error = %v, want the chain %v", want[0], err, want)
 			}
 		}
+	}
+}
+
+// A light tone of icon that moves toward ground.
+const derivedStyleJSON = `{
+	"canvas": { "width": 100, "height": 100, "elements": [] },
+	"colors": {
+		"ground": { "values": ["#def8e8"] },
+		"icon": { "values": ["#a43b38", "#1034b1", "#007956", "#ffd54f"] },
+		"light": { "derivedFrom": "icon", "toward": "ground", "lightness": 0.5, "chroma": 0.75 }
+	}
+}`
+
+func lighter(target string, colors ...string) []string {
+	out := make([]string, len(colors))
+	for i, c := range colors {
+		out[i] = color.Derive(c, 0.5, 0.75, target)
+	}
+	return out
+}
+
+func expectColors(t *testing.T, r *resolver, name string, want []string) {
+	t.Helper()
+
+	if got := mustColor(t, r, name); !slices.Equal(got, want) {
+		t.Errorf("color(%q) = %v, want %v", name, got, want)
+	}
+}
+
+func TestDerivedColorFollowsItsSource(t *testing.T) {
+	seen := map[string]bool{}
+
+	for i := 0; i < 40; i++ {
+		r := makeResolver(t, derivedStyleJSON, fmt.Sprintf(`{"seed":"derived-%d"}`, i))
+		// Asked for first, so the derived color has to resolve its source.
+		light := mustColor(t, r, "light")
+		icon := mustColor(t, r, "icon")
+
+		if want := lighter("#def8e8", icon...); !slices.Equal(light, want) {
+			t.Errorf("light = %v, want %v", light, want)
+		}
+		seen[icon[0]] = true
+	}
+
+	if len(seen) != 4 {
+		t.Errorf("saw %d colors, want 4", len(seen))
+	}
+}
+
+func TestDerivedColorFollowsColorsTheUserSets(t *testing.T) {
+	// Without a color for the target it moves toward white, and a gradient
+	// counts with its first stop.
+	for ground, target := range map[string]string{
+		`"#111111"`:              "#111111",
+		`[]`:                     "#ffffff",
+		`["#1a1a2e", "#def8e8"]`: "#1a1a2e",
+	} {
+		r := makeResolver(t, derivedStyleJSON, `{
+			"iconColor": "#61206f",
+			"groundColor": `+ground+`,
+			"groundColorFill": "linear",
+			"groundColorOrder": "fixed"
+		}`)
+
+		expectColors(t, r, "light", lighter(target, "#61206f"))
+	}
+
+	expectColors(t, makeResolver(t, derivedStyleJSON, `{"iconColor":[]}`), "light", nil)
+}
+
+func TestDerivedColorTakesOverTheGradientOfItsSource(t *testing.T) {
+	r := makeResolver(t, derivedStyleJSON, `{
+		"seed": "gradient",
+		"iconColorFill": "radial",
+		"iconColorFillStops": 3,
+		"iconColorAngle": [10, 80]
+	}`)
+
+	if got := len(mustColor(t, r, "light")); got != 3 {
+		t.Errorf("light has %d stops, want 3", got)
+	}
+	expectColors(t, r, "light", lighter("#def8e8", mustColor(t, r, "icon")...))
+
+	if got := r.colorFill("light"); got != "radial" {
+		t.Errorf("colorFill = %q, want radial", got)
+	}
+	if got, want := r.colorAngle("light"), r.colorAngle("icon"); got != want || got == 0 {
+		t.Errorf("colorAngle = %v, want %v", got, want)
+	}
+}
+
+func TestDerivedColorPrefersItsOwnOptions(t *testing.T) {
+	r := makeResolver(t, derivedStyleJSON, `{
+		"iconColorFill": "linear",
+		"iconColorFillStops": 4,
+		"iconColorAngle": 45,
+		"lightColorFill": "radial",
+		"lightColorFillStops": 2,
+		"lightColorAngle": 90
+	}`)
+
+	expectColors(t, r, "light", lighter("#def8e8", mustColor(t, r, "icon")[:2]...))
+	if got := r.colorFill("light"); got != "radial" {
+		t.Errorf("colorFill = %q, want radial", got)
+	}
+	if got := r.colorAngle("light"); got != 90 {
+		t.Errorf("colorAngle = %v, want 90", got)
+	}
+
+	r = makeResolver(t, derivedStyleJSON, `{"iconColorFill":"linear","lightColorFill":"solid"}`)
+	expectColors(t, r, "light", lighter("#def8e8", mustColor(t, r, "icon")[0]))
+}
+
+func TestDerivedColorWithOwnColorsBehavesLikeAnOrdinaryColor(t *testing.T) {
+	own := `["#ff00ff", "#00ffff", "#ffff00", "#808080"]`
+	plain := `{"canvas":{"width":100,"height":100,"elements":[]},"colors":{"light":{"values":` + own + `}}}`
+
+	for i := 0; i < 40; i++ {
+		seed := fmt.Sprintf(`"seed":"own-%d"`, i)
+		want := mustColor(t, makeResolver(t, plain, `{`+seed+`}`), "light")
+
+		expectColors(t, makeResolver(t, derivedStyleJSON, `{`+seed+`,"lightColor":`+own+`}`), "light", want)
+	}
+
+	// The order and the stop count still come from the source.
+	r := makeResolver(t, derivedStyleJSON, `{
+		"lightColor": `+own+`,
+		"iconColorFill": "linear",
+		"iconColorFillStops": 3,
+		"iconColorOrder": "fixed"
+	}`)
+	expectColors(t, r, "light", []string{"#ff00ff", "#00ffff", "#ffff00"})
+}
+
+func TestCircularDerivedColorIsReported(t *testing.T) {
+	r := makeResolver(t, `{
+		"canvas": { "width": 100, "height": 100, "elements": [] },
+		"colors": {
+			"a": { "derivedFrom": "b", "lightness": 0.5 },
+			"b": { "values": ["#ffffff", "#000000"], "minContrast": { "a": 2 } }
+		}
+	}`, `{}`)
+
+	_, err := r.color("a")
+	var circular *errs.CircularColorReferenceError
+	if want := []string{"a", "b", "a"}; !errors.As(err, &circular) || !slices.Equal(circular.Chain, want) {
+		t.Errorf("color(a) error = %v, want the chain %v", err, want)
 	}
 }
 

@@ -457,24 +457,39 @@ func (r *resolver) cachedColor(key string) ([]string, bool) {
 }
 
 func (r *resolver) colorFill(name string) string {
-	v, ok := prng.Pick(r.rng, name+"ColorFill", r.options.colorFill(name), strIdentity)
-	if !ok {
-		v = "solid"
+	fills := r.options.colorFill(name)
+	source := r.derivedFrom(name)
+
+	v := "solid"
+	if len(fills) == 0 && source != "" {
+		v = r.colorFill(source)
+	} else if picked, ok := prng.Pick(r.rng, name+"ColorFill", fills, strIdentity); ok {
+		v = picked
 	}
 	r.record(name+"ColorFill", v)
 	return v
 }
 
 func (r *resolver) colorAngle(name string) float64 {
-	return r.floatOpt(name+"ColorAngle", r.options.colorAngle(name), 0)
+	rng := r.options.colorAngle(name)
+
+	if source := r.derivedFrom(name); rng == nil && source != "" {
+		return r.floatOpt(name+"ColorAngle", nil, r.colorAngle(source))
+	}
+
+	return r.floatOpt(name+"ColorAngle", rng, 0)
 }
 
-// colorOrder returns the user's ${name}ColorOrder, or "random" when unset.
+// colorOrder returns the user's ${name}ColorOrder, or "random" when unset. An
+// unset order of a derived color comes from its source.
 // Deliberately not recorded: unlike colorFill this is no PRNG pick, so it
 // stays out of the resolved snapshot.
 func (r *resolver) colorOrder(name string) string {
 	if v := r.options.colorOrder(name); v != "" {
 		return v
+	}
+	if source := r.derivedFrom(name); source != "" {
+		return r.colorOrder(source)
 	}
 	return style.ColorOrderRandom
 }
@@ -572,6 +587,11 @@ func (r *resolver) isVisible(name string, comp *style.Component) bool {
 // palette: the shuffle and the contrast sort are skipped (the notEqualTo and
 // minContrast filters still apply), and the gradient stop count defaults to the
 // number of candidates instead of 2.
+//
+// A derived color takes whatever the user did not set for it from its source:
+// the colors, which are calculated then, but also the fill, the number of stops,
+// the angle and the order. Colors of its own turn it into an ordinary color
+// without constraints.
 func (r *resolver) resolveColor(name string) ([]string, error) {
 	styleColor, hasStyleColor := r.style.Colors()[name]
 
@@ -612,13 +632,68 @@ func (r *resolver) resolveColor(name string) ([]string, error) {
 	}
 
 	r.colorResolving = append(r.colorResolving, name)
-	ordered, err := r.applyColorConstraints(name, styleColor, candidates, fixed)
+	var colors []string
+	var err error
+	if styleColor.DerivedFrom != "" && !hasUserColors {
+		colors, err = r.deriveColors(name, styleColor)
+	} else {
+		colors, err = r.applyColorConstraints(name, styleColor, candidates, fixed)
+		colors = takeN(colors, stops)
+	}
 	r.colorResolving = r.colorResolving[:len(r.colorResolving)-1]
 	if err != nil {
 		return nil, err
 	}
 
-	return takeN(ordered, stops), nil
+	return colors, nil
+}
+
+// derivedFrom returns the source of a derived color, "" for any other color.
+func (r *resolver) derivedFrom(name string) string {
+	return r.style.Colors()[name].DerivedFrom
+}
+
+// deriveColors calculates the stops of a derived color, one for every stop of
+// its source and in the same order. It draws nothing from the PRNG for the
+// colors, so a derived color never changes another pick. A fill or a stop count
+// set for the derived color itself can only take stops away.
+func (r *resolver) deriveColors(name string, styleColor style.ColorDef) ([]string, error) {
+	source, err := r.color(styleColor.DerivedFrom)
+	if err != nil {
+		return nil, err
+	}
+
+	// Without a color to move to, color.Derive falls back to white.
+	target := ""
+	if styleColor.Toward != "" {
+		cols, err := r.color(styleColor.Toward)
+		if err != nil {
+			return nil, err
+		}
+		if len(cols) > 0 {
+			target = cols[0]
+		}
+	}
+
+	chroma := 1.0
+	if styleColor.Chroma != nil {
+		chroma = *styleColor.Chroma
+	}
+
+	colors := make([]string, len(source))
+	for i, c := range source {
+		colors[i] = color.Derive(c, styleColor.Lightness, chroma, target)
+	}
+
+	if r.colorFill(name) == "solid" {
+		return takeN(colors, 1), nil
+	}
+
+	if r.options.colorFillStops(name) != nil {
+		return takeN(colors, r.colorFillStops(name, len(colors))), nil
+	}
+
+	return colors, nil
 }
 
 // orderColors applies ${name}ColorOrder to the candidate list. "random"
@@ -702,6 +777,9 @@ func (r *resolver) colorFillStops(name string, fallback int) int {
 			n = 0
 		}
 		return n
+	}
+	if source := r.derivedFrom(name); source != "" {
+		return r.colorFillStops(source, fallback)
 	}
 	return fallback
 }

@@ -81,6 +81,12 @@ func (d *OptionsDescriptor) ToJSON() map[string]any {
 			if len(cd.MinContrast) > 0 {
 				field["minContrast"] = maps.Clone(cd.MinContrast)
 			}
+			if cd.DerivedFrom != "" {
+				field["derivedFrom"] = cd.DerivedFrom
+			}
+			if cd.Toward != "" {
+				field["toward"] = cd.Toward
+			}
 		}
 
 		result[name+"Color"] = field
