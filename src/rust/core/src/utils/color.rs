@@ -136,6 +136,119 @@ pub fn filter_min_contrast(candidates: &[String], references: &[(String, f64)]) 
     }
 }
 
+/// Calculates a tone of a color: the hue stays, the lightness moves the share
+/// `lightness` of the way to its target, the chroma is multiplied by `chroma`.
+/// The target is the lightness of `toward`. Without it, the target is white for
+/// a positive and black for a negative `lightness`. A result outside sRGB loses
+/// chroma until it fits. The alpha channel is carried over.
+///
+/// Works in OKLab, with nothing but basic arithmetic and comparisons: those are
+/// exactly specified, so every language port gets the same color. Do not
+/// replace the cube root with `f64::cbrt`, use `mul_add` or reorder the terms.
+///
+/// See <https://bottosson.github.io/posts/oklab/>.
+pub fn derive(color: &str, lightness: f64, chroma: f64, toward: Option<&str>) -> String {
+    let hex = to_hex(color);
+    let alpha = hex.get(7..).unwrap_or_default();
+    let [source_l, source_a, source_b] = to_oklab(color);
+
+    let target = match toward {
+        Some(toward) => to_oklab(toward)[0],
+        None if lightness < 0.0 => 0.0,
+        None => 1.0,
+    };
+
+    let l = source_l + (target - source_l) * lightness.abs();
+    let a = source_a * chroma;
+    let b = source_b * chroma;
+
+    if l <= 0.0 {
+        return format!("#000000{alpha}");
+    }
+
+    if l >= 1.0 {
+        return format!("#ffffff{alpha}");
+    }
+
+    let mut rgb = from_oklab(l, a, b);
+
+    if !is_in_gamut(&rgb) {
+        let mut low = 0.0;
+        let mut high = 1.0;
+
+        for _ in 0..20 {
+            let middle = (low + high) / 2.0;
+
+            if is_in_gamut(&from_oklab(l, a * middle, b * middle)) {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+
+        rgb = from_oklab(l, a * low, b * low);
+    }
+
+    let [r, g, b] = rgb.map(delinearize);
+
+    format!("#{r:02x}{g:02x}{b:02x}{alpha}")
+}
+
+/// Converts a hex color into OKLab.
+fn to_oklab(hex: &str) -> [f64; 3] {
+    let (r, g, b) = parse_hex(hex);
+    let (r, g, b) = (linearize(r), linearize(g), linearize(b));
+
+    let l = cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    let m = cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    let s = cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+
+    [
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ]
+}
+
+/// Converts an OKLab color into linear-light sRGB. Channels leave the range from
+/// 0 to 1 when sRGB cannot show the color.
+fn from_oklab(l: f64, a: f64, b: f64) -> [f64; 3] {
+    let x = l + 0.3963377774 * a + 0.2158037573 * b;
+    let y = l - 0.1055613458 * a - 0.0638541728 * b;
+    let z = l - 0.0894841775 * a - 1.291485548 * b;
+    let x3 = x * x * x;
+    let y3 = y * y * y;
+    let z3 = z * z * z;
+
+    [
+        4.0767416621 * x3 - 3.3077115913 * y3 + 0.2309699292 * z3,
+        -1.2684380046 * x3 + 2.6097574011 * y3 - 0.3413193965 * z3,
+        -0.0041960863 * x3 - 0.7034186147 * y3 + 1.707614701 * z3,
+    ]
+}
+
+/// Whether sRGB can show a linear-light color. The tolerance keeps colors on the
+/// edge of the range, which the round trip moves by a tiny amount.
+fn is_in_gamut(rgb: &[f64; 3]) -> bool {
+    rgb.iter().all(|v| (-0.0001..=1.0001).contains(v))
+}
+
+/// Cube root by Newton's method with a fixed number of steps. 24 are enough for
+/// the smallest value an 8-bit color leads to.
+fn cbrt(x: f64) -> f64 {
+    if x <= 0.0 {
+        return 0.0;
+    }
+
+    let mut y = 1.0;
+
+    for _ in 0..24 {
+        y = (2.0 * y + x / (y * y)) / 3.0;
+    }
+
+    y
+}
+
 /// WCAG 2.1 contrast ratio between two relative luminances, from 1 to 21.
 fn contrast_ratio(a: f64, b: f64) -> f64 {
     (a.max(b) + 0.05) / (a.min(b) + 0.05)
@@ -195,6 +308,25 @@ const LINEARIZED: [f64; 256] = [
 /// Converts an 8-bit sRGB channel value into linear-light space.
 fn linearize(channel: u8) -> f64 {
     LINEARIZED[usize::from(channel)]
+}
+
+/// Converts a linear-light value into the 8-bit sRGB channel value with the
+/// nearest entry in the table. Values outside the range from 0 to 1 are clamped.
+fn delinearize(value: f64) -> u8 {
+    let mut low: u8 = 0;
+    let mut high: u8 = 255;
+
+    while low < high {
+        let middle = low + (high - low).div_ceil(2);
+
+        if value >= (linearize(middle - 1) + linearize(middle)) / 2.0 {
+            low = middle;
+        } else {
+            high = middle - 1;
+        }
+    }
+
+    low
 }
 
 #[cfg(test)]
@@ -303,6 +435,19 @@ mod tests {
                 "filterMinContrast {c}"
             );
         }
+
+        for c in f["derive"].as_array().unwrap() {
+            assert_eq!(
+                derive(
+                    c["color"].as_str().unwrap(),
+                    c["lightness"].as_f64().unwrap(),
+                    c["chroma"].as_f64().unwrap(),
+                    c["toward"].as_str(),
+                ),
+                c["result"].as_str().unwrap(),
+                "derive {c}"
+            );
+        }
     }
 
     #[test]
@@ -374,6 +519,38 @@ mod tests {
         assert_eq!(
             filter_min_contrast(&candidates, &references),
             vec!["#777777", "777777"]
+        );
+    }
+
+    #[test]
+    fn derive_moves_toward_white_and_black() {
+        assert_eq!(derive("#a43b38", 0.0, 1.0, None), "#a43b38");
+        assert_eq!(derive("#a43b38", 0.5, 1.0, None), "#fa8880");
+        assert_eq!(derive("#a43b38", -0.4, 1.0, None), "#5d0008");
+
+        for color in ["#a43b38", "#ffff00", "#000000", "#ffffff"] {
+            assert_eq!(derive(color, 1.0, 2.0, None), "#ffffff");
+            assert_eq!(derive(color, -1.0, 2.0, None), "#000000");
+        }
+    }
+
+    #[test]
+    fn derive_reduces_the_chroma_instead_of_clipping_a_channel() {
+        // Clipping would give #398cff, #ff6954 and #42ff3b.
+        assert_eq!(derive("#0000ff", 0.5, 1.0, None), "#79a4ff");
+        assert_eq!(derive("#ff0000", 0.5, 1.0, None), "#ffa89b");
+        assert_eq!(derive("#00ff00", 0.5, 1.0, None), "#b7ffb0");
+    }
+
+    #[test]
+    fn derive_carries_only_the_alpha_channel_of_the_color_over() {
+        assert_eq!(derive("#a43b3880", 0.5, 1.0, None), "#fa888080");
+        assert_eq!(derive("#a43b3880", 1.0, 1.0, None), "#ffffff80");
+        assert_eq!(derive("#a43b3880", -1.0, 1.0, None), "#00000080");
+        assert_eq!(derive("#0AF8", 0.0, 1.0, None), "#00aaff88");
+        assert_eq!(
+            derive("#a43b38", 0.5, 1.0, Some("#1a1a2e00")),
+            derive("#a43b38", 0.5, 1.0, Some("#1a1a2e"))
         );
     }
 }

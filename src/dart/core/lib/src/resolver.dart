@@ -313,22 +313,43 @@ class Resolver {
   List<String> color(String name) =>
       _memo('${name}Color', () => _resolveColor(name));
 
-  String colorFill(String name) => _memo(
-        '${name}ColorFill',
-        () =>
-            _prng.pick('${name}ColorFill', _options.colorFill(name)) ?? 'solid',
-      );
+  String colorFill(String name) => _memo('${name}ColorFill', () {
+        final fills = _options.colorFill(name);
+        final source = _derivedFrom(name);
+
+        if (fills.isEmpty && source != null) {
+          return colorFill(source);
+        }
+
+        return _prng.pick('${name}ColorFill', fills) ?? 'solid';
+      });
 
   /// Memoized like every float option, but only ever called while a gradient
   /// def is built — `${name}ColorAngle` therefore appears in the snapshot
   /// only for colors that actually rendered as a gradient.
-  double colorAngle(String name) =>
-      _memoFloat('${name}ColorAngle', _options.colorAngle(name), 0);
+  double colorAngle(String name) {
+    final range = _options.colorAngle(name);
+    final source = _derivedFrom(name);
+
+    if (range == null && source != null) {
+      return _memo('${name}ColorAngle', () => colorAngle(source));
+    }
+
+    return _memoFloat('${name}ColorAngle', range, 0);
+  }
 
   /// Deliberately not memoized: unlike [colorFill] this is no PRNG pick, so
   /// it stays out of the [resolved] snapshot.
-  String colorOrder(String name) =>
-      _options.colorOrder(name) ?? colorOrderRandom;
+  String colorOrder(String name) {
+    final order = _options.colorOrder(name);
+    final source = _derivedFrom(name);
+
+    if (order == null && source != null) {
+      return colorOrder(source);
+    }
+
+    return order ?? colorOrderRandom;
+  }
 
   /// Picks the rotate/translateX/translateY/scale values for a single
   /// component. Memoized per `name`, so the four values land in [resolved] as
@@ -416,6 +437,11 @@ class Resolver {
   /// palette: the shuffle and the contrast sort are skipped (the
   /// `notEqualTo` and `minContrast` filters still apply), and the gradient stop
   /// count defaults to the number of candidates instead of 2.
+  ///
+  /// A derived color takes whatever the user did not set for it from its
+  /// source: the colors, which are calculated then, but also the fill, the
+  /// number of stops, the angle and the order. Colors of its own turn it into
+  /// an ordinary color without constraints.
   List<String> _resolveColor(String name) {
     final userColors = _options.color(name);
     final styleColor = _style.colors[name];
@@ -443,8 +469,13 @@ class Resolver {
     _colorResolving.add(name);
     final contrastTo = _contrastTo(styleColor);
     final notEqualTo = styleColor.notEqualTo();
+    final derivedFrom = styleColor.derivedFrom();
 
     try {
+      if (derivedFrom != null && userColors == null) {
+        return _deriveColors(name, styleColor, derivedFrom);
+      }
+
       if (contrastTo != null && !fixed) {
         final refColors = color(contrastTo);
 
@@ -475,6 +506,43 @@ class Resolver {
     } finally {
       _colorResolving.removeLast();
     }
+  }
+
+  /// Returns the source of a derived color, `null` for any other color.
+  String? _derivedFrom(String name) => _style.colors[name]?.derivedFrom();
+
+  /// Calculates the stops of a derived color, one for every stop of its source
+  /// and in the same order. Draws nothing from the PRNG for the colors, so a
+  /// derived color never changes another pick. A fill or a stop count set for
+  /// the derived color itself can only take stops away.
+  List<String> _deriveColors(
+    String name,
+    ColorDefinition styleColor,
+    String derivedFrom,
+  ) {
+    final source = color(derivedFrom);
+    final toward = styleColor.toward();
+    // Without a color to move to, `derive` falls back to white.
+    final target = toward == null ? null : color(toward).firstOrNull;
+    final colors = [
+      for (final stop in source)
+        Color.derive(
+          stop,
+          styleColor.lightness(),
+          styleColor.chroma(),
+          target,
+        ),
+    ];
+
+    if (colorFill(name) == 'solid') {
+      return _takeN(colors, 1);
+    }
+
+    final range = _options.colorFillStops(name);
+
+    return range == null
+        ? colors
+        : _takeN(colors, _prng.integer('${name}ColorFillStops', range));
   }
 
   /// Resolves the colors a `minContrast` object refers to and pairs every stop
@@ -508,6 +576,11 @@ class Resolver {
   /// the `${name}ColorFillStops` PRNG key never appears in the snapshot.
   int _colorFillStops(String name, int fallback) {
     final range = _options.colorFillStops(name);
+    final source = _derivedFrom(name);
+
+    if (range == null && source != null) {
+      return _colorFillStops(source, fallback);
+    }
 
     return range != null
         ? _prng.integer('${name}ColorFillStops', range)

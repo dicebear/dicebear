@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { ColorGroupSettings } from '../types';
-import { fromDefinitionConstraints, toDefinitionConstraints } from './colorConstraints';
+import {
+  fromDefinitionColor,
+  fromDefinitionConstraints,
+  toDefinitionConstraints,
+  toDefinitionDerivedColor,
+} from './colorConstraints';
 import { getColorGroupSettings } from './getColorGroupSettings';
 
 const settings = (patch: Partial<ColorGroupSettings>): ColorGroupSettings => ({
   notEqualTo: {},
   contrastTo: null,
   minContrast: {},
+  derivation: null,
   ...patch,
 });
 
@@ -98,11 +104,17 @@ describe('fromDefinitionConstraints', () => {
       notEqualTo: { skin: true },
       contrastTo: 'background',
       minContrast: { skin: 1.4, background: 2 },
+      derivation: null,
     });
   });
 
   it('starts without rules when the definition has none', () => {
-    expect(fromDefinitionConstraints({})).toEqual({ notEqualTo: {}, contrastTo: null, minContrast: {} });
+    expect(fromDefinitionConstraints({})).toEqual({
+      notEqualTo: {},
+      contrastTo: null,
+      minContrast: {},
+      derivation: null,
+    });
   });
 
   it('copies the object of the definition', () => {
@@ -114,8 +126,35 @@ describe('fromDefinitionConstraints', () => {
   });
 });
 
+describe('a calculated color', () => {
+  it('leaves out what the definition does not need', () => {
+    const derivation = { derivedFrom: 'icon', toward: null, lightness: 0, chroma: 1 };
+
+    expect(JSON.stringify(toDefinitionDerivedColor(derivation))).toBe('{"derivedFrom":"icon","lightness":0}');
+  });
+
+  it('comes back from the settings as it was', () => {
+    for (const color of [
+      { derivedFrom: 'icon', lightness: -0.25 },
+      { derivedFrom: 'icon', toward: 'background', lightness: 0, chroma: 0 },
+      { derivedFrom: 'icon', toward: 'background', lightness: 0.5, chroma: 0.75 },
+    ]) {
+      const { derivation, ...rules } = fromDefinitionColor(color);
+
+      expect(rules).toEqual({ notEqualTo: {}, contrastTo: null, minContrast: {} });
+      expect(JSON.stringify(toDefinitionDerivedColor(derivation!))).toBe(JSON.stringify(color));
+    }
+  });
+
+  it('is none when the group has a palette', () => {
+    expect(fromDefinitionColor({ values: ['#000000'], notEqualTo: ['skin'] })).toEqual(
+      fromDefinitionConstraints({ notEqualTo: ['skin'] }),
+    );
+  });
+});
+
 describe('getColorGroupSettings', () => {
-  it('has no minimums in a file that was written before the setting existed', () => {
+  it('reads a file that was written before the later settings existed', () => {
     const frame = {
       getPluginData: () => JSON.stringify({ notEqualTo: { skin: true }, contrastTo: null }),
     } as unknown as FrameNode;
@@ -124,6 +163,7 @@ describe('getColorGroupSettings', () => {
       notEqualTo: { skin: true },
       contrastTo: null,
       minContrast: {},
+      derivation: null,
     });
   });
 });

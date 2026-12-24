@@ -16,6 +16,8 @@ export type ThumbnailOptions = {
   /** The finished avatar frame, the sample tiles are clones of it. */
   frame: FrameNode;
   paintStylesByGroup: Map<string, PaintStyle[]>;
+  /** The groups that are calculated. Their one color style only fits the first color of the source. */
+  derivedGroups: ReadonlySet<string>;
   /** The imported main components, named `group/variant`. */
   componentsByGroup: Map<string, ComponentNode[]>;
   warnOnce: (message: string) => void;
@@ -204,18 +206,24 @@ async function hasTransformedDescendant(
 /**
  * Rebinds every layer that sits on a palette style to the style of the color
  * the resolver picked for that palette. Layers inside instances take the
- * binding as an override.
+ * binding as an override. No style exists for the colors a calculated group
+ * gets, so its layers take the plain color.
  */
-async function applyColorPicks(
+export async function applyColorPicks(
   root: SceneNode & ChildrenMixin,
   picks: Picks,
-  paintStylesByGroup: Map<string, PaintStyle[]>,
+  { paintStylesByGroup, derivedGroups }: Pick<ThumbnailOptions, 'paintStylesByGroup' | 'derivedGroups'>,
 ): Promise<void> {
   const groupByStyleId = new Map<string, string>();
   const targetByGroup = new Map<string, string>();
+  const paintByGroup = new Map<string, SolidPaint>();
 
   for (const [group, styles] of paintStylesByGroup) {
     const hex = pickHex(picks, group);
+
+    if (hex !== null && derivedGroups.has(group)) {
+      paintByGroup.set(group, figma.util.solidPaint(`#${hex}`));
+    }
 
     for (const style of styles) {
       groupByStyleId.set(style.id, group);
@@ -227,23 +235,32 @@ async function applyColorPicks(
     }
   }
 
-  if (targetByGroup.size === 0) {
+  if (targetByGroup.size === 0 && paintByGroup.size === 0) {
     return;
   }
 
   for (const node of [root, ...root.findAll()]) {
     if ('fillStyleId' in node && typeof node.fillStyleId === 'string') {
-      const target = targetByGroup.get(groupByStyleId.get(node.fillStyleId) ?? '');
+      const group = groupByStyleId.get(node.fillStyleId) ?? '';
+      const target = targetByGroup.get(group);
+      const paint = paintByGroup.get(group);
 
-      if (target && target !== node.fillStyleId) {
+      if (paint) {
+        // Setting the paint takes the layer off its color style.
+        node.fills = [paint];
+      } else if (target && target !== node.fillStyleId) {
         await node.setFillStyleIdAsync(target);
       }
     }
 
     if ('strokeStyleId' in node && typeof node.strokeStyleId === 'string') {
-      const target = targetByGroup.get(groupByStyleId.get(node.strokeStyleId) ?? '');
+      const group = groupByStyleId.get(node.strokeStyleId) ?? '';
+      const target = targetByGroup.get(group);
+      const paint = paintByGroup.get(group);
 
-      if (target && target !== node.strokeStyleId) {
+      if (paint) {
+        node.strokes = [paint];
+      } else if (target && target !== node.strokeStyleId) {
         await node.setStrokeStyleIdAsync(target);
       }
     }
@@ -276,7 +293,7 @@ async function createSampleAvatar(
   }
 
   await applyVariantPicks(clone, picks, variantsByGroup, options.warnOnce);
-  await applyColorPicks(clone, picks, options.paintStylesByGroup);
+  await applyColorPicks(clone, picks, options);
 
   scaleClone(clone, TILE_SIZE / options.frame.width);
   clone.x = 0;

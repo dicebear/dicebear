@@ -12,8 +12,8 @@ const styleSubject = "style definition"
 
 // Style validates a style definition: the depth check, definition.json, then
 // the cross-key checks the schema cannot express, in the order aliases, hides,
-// component cycles, animations. The checks read the same generic value the
-// schema validated, so the definition is decoded once.
+// component cycles, derived colors, animations. The checks read the same generic
+// value the schema validated, so the definition is decoded once.
 func Style(instanceJSON []byte) error {
 	inst, err := decode(instanceJSON, styleSubject)
 	if err != nil {
@@ -36,6 +36,10 @@ func Style(instanceJSON []byte) error {
 	}
 
 	if err := checkComponentCycles(bases, aliases); err != nil {
+		return err
+	}
+
+	if err := checkDerivedColors(root); err != nil {
 		return err
 	}
 
@@ -258,6 +262,58 @@ func checkComponentCycles(bases map[string]map[string]any, aliases map[string]st
 	for _, name := range sortedKeys(bases) {
 		if !done[name] {
 			visit(name)
+		}
+	}
+
+	if len(details) > 0 {
+		return &errs.ValidationError{Subject: styleSubject, Details: details}
+	}
+	return nil
+}
+
+// checkDerivedColors verifies that derivedFrom and toward name colors of the
+// style that have a palette. A color derived from a derived one would need a
+// rule for which step a user option replaces, so chains are not allowed. toward
+// may name background without a declaration, since users can set that color for
+// every style. Constraints of a palette can still close a circle with a derived
+// color, which the resolver reports. Colors are walked in sorted name order
+// (deterministic error order).
+func checkDerivedColors(root map[string]any) error {
+	colors, _ := root["colors"].(map[string]any)
+	isDerived := func(name string) bool {
+		entry, _ := colors[name].(map[string]any)
+		_, derived := entry["derivedFrom"]
+		return derived
+	}
+
+	var details []string
+
+	for _, name := range sortedKeys(colors) {
+		if !isDerived(name) {
+			continue
+		}
+
+		entry, _ := colors[name].(map[string]any)
+
+		for _, field := range []string{"derivedFrom", "toward"} {
+			target, ok := entry[field].(string)
+			if !ok {
+				continue
+			}
+
+			if _, known := colors[target]; !known {
+				if field != "toward" || target != "background" {
+					details = append(details, fmt.Sprintf(
+						"/colors/%s/%s references unknown color \"%s\"",
+						name, field, target,
+					))
+				}
+			} else if isDerived(target) {
+				details = append(details, fmt.Sprintf(
+					"/colors/%s/%s references derived color \"%s\" — chains are not allowed",
+					name, field, target,
+				))
+			}
 		}
 	}
 

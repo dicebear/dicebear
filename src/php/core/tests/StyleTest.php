@@ -377,6 +377,33 @@ class StyleTest extends TestCase
         $this->assertSame([], $colors['skin']->minContrast());
     }
 
+    public function testDerivedColorFields(): void
+    {
+        $colors = (new Style([
+            'canvas' => ['width' => 100, 'height' => 100, 'elements' => []],
+            'colors' => [
+                'icon' => ['values' => ['#a43b38']],
+                'light' => [
+                    'derivedFrom' => 'icon',
+                    'toward' => 'background',
+                    'lightness' => 0.5,
+                    'chroma' => 0.75,
+                ],
+                'dark' => ['derivedFrom' => 'icon', 'lightness' => -1],
+            ],
+        ]))->colors();
+
+        $this->assertSame('icon', $colors['light']->derivedFrom());
+        $this->assertSame('background', $colors['light']->toward());
+        $this->assertSame(0.5, $colors['light']->lightness());
+        $this->assertSame(0.75, $colors['light']->chroma());
+        $this->assertSame([], $colors['light']->values());
+        $this->assertNull($colors['dark']->toward());
+        $this->assertSame(-1.0, $colors['dark']->lightness());
+        $this->assertSame(1.0, $colors['dark']->chroma());
+        $this->assertNull($colors['icon']->derivedFrom());
+    }
+
     public function testColorContrastTo(): void
     {
         $style = new Style(self::full());

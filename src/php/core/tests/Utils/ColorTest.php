@@ -204,4 +204,52 @@ class ColorTest extends TestCase
         $this->assertSame(['#ff0000', '#00ff00'], Color::filterMinContrast(['#ff0000', '#00ff00'], []));
         $this->assertSame([], Color::filterMinContrast([], [['color' => '#ffffff', 'ratio' => 3]]));
     }
+
+    // derive
+
+    public function testDeriveReturnsTheColorItselfWithoutAChange(): void
+    {
+        foreach (['#a43b38', '#000001', '#fffffe', '#00ff00'] as $color) {
+            $this->assertSame($color, Color::derive($color, 0, 1));
+        }
+    }
+
+    public function testDeriveMovesTowardWhiteAndBlack(): void
+    {
+        $this->assertSame('#fa8880', Color::derive('#a43b38', 0.5, 1));
+        $this->assertSame('#5d0008', Color::derive('#a43b38', -0.4, 1));
+    }
+
+    public function testDeriveReturnsPureWhiteAndBlackAtTheEnds(): void
+    {
+        foreach (['#a43b38', '#ffff00', '#000000', '#ffffff'] as $color) {
+            $this->assertSame('#ffffff', Color::derive($color, 1, 2));
+            $this->assertSame('#000000', Color::derive($color, -1, 2));
+        }
+    }
+
+    public function testDeriveReducesTheChromaInsteadOfClippingAChannel(): void
+    {
+        // Clipping would give #398cff, #ff6954 and #42ff3b.
+        $this->assertSame('#79a4ff', Color::derive('#0000ff', 0.5, 1));
+        $this->assertSame('#ffa89b', Color::derive('#ff0000', 0.5, 1));
+        $this->assertSame('#b7ffb0', Color::derive('#00ff00', 0.5, 1));
+    }
+
+    public function testDeriveCarriesOnlyTheAlphaChannelOfTheColorOver(): void
+    {
+        $this->assertSame('#fa888080', Color::derive('#a43b3880', 0.5, 1));
+        $this->assertSame('#ffffff80', Color::derive('#a43b3880', 1, 1));
+        $this->assertSame('#00000080', Color::derive('#a43b3880', -1, 1));
+        $this->assertSame(
+            Color::derive('#a43b38', 0.5, 1, '#1a1a2e'),
+            Color::derive('#a43b38', 0.5, 1, '#1a1a2e00'),
+        );
+    }
+
+    public function testDeriveAcceptsShortUppercaseAndUnprefixedValues(): void
+    {
+        $this->assertSame('#00aaff', Color::derive('0AF', 0, 1));
+        $this->assertSame('#00aaff88', Color::derive('#0af8', 0, 1));
+    }
 }

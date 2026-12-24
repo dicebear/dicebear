@@ -15,9 +15,10 @@ class ColorDefinition {
 
   ColorDefinition(Map<String, Object?> data) : _data = data;
 
-  /// Returns the candidate color values, in definition order.
+  /// Returns the candidate color values, in definition order, or an empty list
+  /// for a color that is calculated from another one.
   List<String> values() => _values ??= List.unmodifiable(
-        (_data['values'] as List<Object?>).cast<String>(),
+        (_data['values'] as List<Object?>? ?? const []).cast<String>(),
       );
 
   /// Returns the names of the colors that the resolver should avoid picking,
@@ -36,4 +37,19 @@ class ColorDefinition {
         (_data['minContrast'] as Map<String, Object?>? ?? const {})
             .cast<String, num>(),
       );
+
+  /// Returns the name of the color this one is calculated from, or `null` when
+  /// it has a palette of its own.
+  String? derivedFrom() => _data['derivedFrom'] as String?;
+
+  /// Returns the name of the color whose lightness a derived color moves to,
+  /// or `null` when the target is white or black.
+  String? toward() => _data['toward'] as String?;
+
+  /// Returns how far the lightness of a derived color moves to its target, 0
+  /// for a color with a palette.
+  double lightness() => (_data['lightness'] as num? ?? 0).toDouble();
+
+  /// Returns the factor for the chroma of a derived color, 1 when unset.
+  double chroma() => (_data['chroma'] as num? ?? 1).toDouble();
 }

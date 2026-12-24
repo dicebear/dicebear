@@ -1,6 +1,6 @@
 /// Color helpers used by the renderer and the option resolver: hex
-/// normalization, WCAG relative luminance, contrast sorting, and exclusion and
-/// minimum contrast filtering.
+/// normalization, WCAG relative luminance, contrast sorting, exclusion and
+/// minimum contrast filtering, and derived tones.
 library;
 
 import 'dart:math' as math;
@@ -154,6 +154,124 @@ abstract final class Color {
     }
 
     return passing.isNotEmpty ? passing : closest;
+  }
+
+  /// Calculates a tone of a color: the hue stays, the lightness moves the share
+  /// [lightness] of the way to its target, the chroma is multiplied by [chroma].
+  /// The target is the lightness of [toward]. Without it, the target is white
+  /// for a positive and black for a negative [lightness]. A result outside sRGB
+  /// loses chroma until it fits. The alpha channel is carried over.
+  ///
+  /// Works in OKLab, with nothing but basic arithmetic and comparisons: those
+  /// are exactly specified, so every language port gets the same color. Do not
+  /// replace the cube root with `math.pow` or reorder the terms.
+  ///
+  /// See https://bottosson.github.io/posts/oklab/
+  static String derive(
+    String color,
+    double lightness,
+    double chroma, [
+    String? toward,
+  ]) {
+    final hex = toHex(color);
+    final alpha = hex.length > 7 ? hex.substring(7) : '';
+    final source = _toOklab(color);
+    final target =
+        toward != null ? _toOklab(toward).l : (lightness < 0 ? 0.0 : 1.0);
+
+    final l = source.l + (target - source.l) * lightness.abs();
+    final a = source.a * chroma;
+    final b = source.b * chroma;
+
+    if (l <= 0) {
+      return '#000000$alpha';
+    }
+
+    if (l >= 1) {
+      return '#ffffff$alpha';
+    }
+
+    var rgb = _fromOklab(l, a, b);
+
+    if (!_isInGamut(rgb)) {
+      var low = 0.0;
+      var high = 1.0;
+
+      for (var i = 0; i < 20; i++) {
+        final middle = (low + high) / 2;
+
+        if (_isInGamut(_fromOklab(l, a * middle, b * middle))) {
+          low = middle;
+        } else {
+          high = middle;
+        }
+      }
+
+      rgb = _fromOklab(l, a * low, b * low);
+    }
+
+    final channels = [
+      for (final value in rgb)
+        _delinearize(value).toRadixString(16).padLeft(2, '0'),
+    ];
+
+    return '#${channels.join()}$alpha';
+  }
+
+  /// Converts a hex color into OKLab.
+  static ({double l, double a, double b}) _toOklab(String hex) {
+    final rgb = parseHex(hex);
+    final r = _linearize(rgb[0]);
+    final g = _linearize(rgb[1]);
+    final b = _linearize(rgb[2]);
+
+    final l = _cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    final m = _cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    final s = _cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+
+    return (
+      l: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      a: 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      b: 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    );
+  }
+
+  /// Converts an OKLab color into linear-light sRGB. Channels leave the range
+  /// from 0 to 1 when sRGB cannot show the color.
+  static List<double> _fromOklab(double l, double a, double b) {
+    final x = l + 0.3963377774 * a + 0.2158037573 * b;
+    final y = l - 0.1055613458 * a - 0.0638541728 * b;
+    final z = l - 0.0894841775 * a - 1.291485548 * b;
+    final x3 = x * x * x;
+    final y3 = y * y * y;
+    final z3 = z * z * z;
+
+    return [
+      4.0767416621 * x3 - 3.3077115913 * y3 + 0.2309699292 * z3,
+      -1.2684380046 * x3 + 2.6097574011 * y3 - 0.3413193965 * z3,
+      -0.0041960863 * x3 - 0.7034186147 * y3 + 1.707614701 * z3,
+    ];
+  }
+
+  /// Whether sRGB can show a linear-light color. The tolerance keeps colors on
+  /// the edge of the range, which the round trip moves by a tiny amount.
+  static bool _isInGamut(List<double> rgb) =>
+      rgb.every((value) => value >= -0.0001 && value <= 1.0001);
+
+  /// Cube root by Newton's method with a fixed number of steps. 24 are enough
+  /// for the smallest value an 8-bit color leads to.
+  static double _cbrt(double x) {
+    if (x <= 0) {
+      return 0;
+    }
+
+    var y = 1.0;
+
+    for (var i = 0; i < 24; i++) {
+      y = (2 * y + x / (y * y)) / 3;
+    }
+
+    return y;
   }
 
   /// WCAG 2.1 contrast ratio between two relative luminances, from 1 to 21.
@@ -445,5 +563,25 @@ abstract final class Color {
   /// Converts an 8-bit sRGB channel value into linear-light space.
   static double _linearize(int channel) {
     return _linearized[channel];
+  }
+
+  /// Converts a linear-light value into the 8-bit sRGB channel value with the
+  /// nearest entry in the table. Values outside the range from 0 to 1 are
+  /// clamped.
+  static int _delinearize(double value) {
+    var low = 0;
+    var high = 255;
+
+    while (low < high) {
+      final middle = (low + high + 1) >> 1;
+
+      if (value >= (_linearized[middle - 1] + _linearized[middle]) / 2) {
+        low = middle;
+      } else {
+        high = middle - 1;
+      }
+    }
+
+    return low;
   }
 }

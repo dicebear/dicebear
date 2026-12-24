@@ -172,6 +172,32 @@ class OptionsDescriptorTest extends TestCase
         $this->assertArrayNotHasKey('minContrast', $schema['backgroundColor']);
     }
 
+    public function testExposesTheSourceOfDerivedColors(): void
+    {
+        $schema = (new OptionsDescriptor(new Style([
+            'canvas' => ['width' => 100, 'height' => 100, 'elements' => []],
+            'colors' => [
+                'icon' => ['values' => ['#a43b38']],
+                'light' => ['derivedFrom' => 'icon', 'toward' => 'background', 'lightness' => 0.5],
+                'dark' => ['derivedFrom' => 'icon', 'lightness' => -0.5],
+            ],
+        ])))->toJSON();
+
+        $this->assertSame([
+            'type' => 'color',
+            'list' => true,
+            'derivedFrom' => 'icon',
+            'toward' => 'background',
+        ], $schema['lightColor']);
+        $this->assertSame([
+            'type' => 'color',
+            'list' => true,
+            'derivedFrom' => 'icon',
+        ], $schema['darkColor']);
+        $this->assertArrayHasKey('lightColorFill', $schema);
+        $this->assertArrayNotHasKey('derivedFrom', $schema['iconColor']);
+    }
+
     // caching
 
     public function testStructurallyEqual(): void

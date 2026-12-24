@@ -424,29 +424,42 @@ impl<'a> Resolver<'a> {
     }
 
     pub fn color_fill(&self, name: &str) -> String {
-        let value = self
-            .prng
-            .pick(&format!("{name}ColorFill"), &self.options.color_fill(name))
-            .cloned()
-            .unwrap_or_else(|| "solid".to_string());
+        let fills = self.options.color_fill(name);
+        let value = match self.derived_from(name) {
+            Some(source) if fills.is_empty() => self.color_fill(source),
+            _ => self
+                .prng
+                .pick(&format!("{name}ColorFill"), &fills)
+                .cloned()
+                .unwrap_or_else(|| "solid".to_string()),
+        };
         self.record(&format!("{name}ColorFill"), Value::from(value.clone()));
         value
     }
 
     pub fn color_angle(&self, name: &str) -> f64 {
-        self.float(
-            &format!("{name}ColorAngle"),
-            self.options.color_angle(name),
-            0.0,
-        )
+        let key = format!("{name}ColorAngle");
+        let range = self.options.color_angle(name);
+
+        match self.derived_from(name) {
+            Some(source) if range.is_none() => {
+                let value = self.color_angle(source);
+                self.record(&key, num_value(value));
+                value
+            }
+            _ => self.float(&key, range, 0.0),
+        }
     }
 
     pub fn color_order(&self, name: &str) -> String {
         // Deliberately not recorded: unlike colorFill this is no PRNG pick, so
         // it stays out of the resolved() snapshot.
-        self.options
-            .color_order(name)
-            .unwrap_or_else(|| COLOR_ORDER_RANDOM.to_string())
+        self.options.color_order(name).unwrap_or_else(|| {
+            self.derived_from(name).map_or_else(
+                || COLOR_ORDER_RANDOM.to_string(),
+                |source| self.color_order(source),
+            )
+        })
     }
 
     /// Returns `(rotate, translate_x, translate_y, scale)` for a component, each
@@ -539,10 +552,18 @@ impl<'a> Resolver<'a> {
     /// palette: the shuffle and the contrast sort are skipped (the
     /// `notEqualTo` and `minContrast` filters still apply), and the gradient stop
     /// count defaults to the number of candidates instead of 2.
+    ///
+    /// A derived color takes whatever the user did not set for it from its
+    /// source: the colors, which are calculated then, but also the fill, the
+    /// number of stops, the angle and the order. Colors of its own turn it into
+    /// an ordinary color without constraints.
     fn resolve_color(&self, name: &str) -> Result<Vec<String>, Error> {
         let style_color = self.style.colors().get(name);
         let user_colors = self.options.color(name);
         let fixed = self.color_order(name) == COLOR_ORDER_FIXED;
+        let derived_from = style_color
+            .and_then(Color::derived_from)
+            .filter(|_| user_colors.is_none());
         let source: Vec<String> = user_colors
             .or_else(|| style_color.map(|c| c.values().to_vec()))
             .unwrap_or_default();
@@ -567,11 +588,61 @@ impl<'a> Resolver<'a> {
         }
 
         self.color_resolving.borrow_mut().push(name.to_string());
-        // Apply constraints, then always pop the stack (even on error).
-        let outcome = self.apply_color_constraints(name, style_color, candidates, fixed);
+        // Derive the color or apply its constraints, then always pop the stack
+        // (even on error).
+        let outcome = match derived_from {
+            Some(source) => self.derive_colors(name, style_color, source),
+            None => self
+                .apply_color_constraints(name, style_color, candidates, fixed)
+                .map(|colors| colors.into_iter().take(stops).collect()),
+        };
         self.color_resolving.borrow_mut().pop();
 
-        Ok(outcome?.into_iter().take(stops).collect())
+        outcome
+    }
+
+    /// The source of a derived color, `None` for any other color.
+    fn derived_from(&self, name: &str) -> Option<&'a str> {
+        self.style.colors().get(name).and_then(Color::derived_from)
+    }
+
+    /// Calculates the stops of a derived color, one for every stop of its source
+    /// and in the same order. Draws nothing from the PRNG for the colors, so a
+    /// derived color never changes another pick. A fill or a stop count set for
+    /// the derived color itself can only take stops away.
+    fn derive_colors(
+        &self,
+        name: &str,
+        style_color: &Color,
+        derived_from: &str,
+    ) -> Result<Vec<String>, Error> {
+        let source = self.color(derived_from)?;
+        // Without a color to move to, `derive` falls back to white.
+        let target = match style_color.toward() {
+            Some(toward) => self.color(toward)?.into_iter().next(),
+            None => None,
+        };
+        let stops = if self.color_fill(name) == "solid" {
+            1
+        } else {
+            match self.options.color_fill_stops(name) {
+                Some(_) => self.color_fill_stops(name, source.len()),
+                None => source.len(),
+            }
+        };
+
+        Ok(source
+            .iter()
+            .take(stops)
+            .map(|c| {
+                color::derive(
+                    c,
+                    style_color.lightness(),
+                    style_color.chroma(),
+                    target.as_deref(),
+                )
+            })
+            .collect())
     }
 
     fn apply_color_constraints(
@@ -641,12 +712,13 @@ impl<'a> Resolver<'a> {
     }
 
     fn color_fill_stops(&self, name: &str, fallback: usize) -> usize {
-        match self.options.color_fill_stops(name) {
-            Some(range) => self
+        match (self.options.color_fill_stops(name), self.derived_from(name)) {
+            (Some(range), _) => self
                 .prng
                 .integer(&format!("{name}ColorFillStops"), &range)
                 .max(0) as usize,
-            None => fallback,
+            (None, Some(source)) => self.color_fill_stops(source, fallback),
+            (None, None) => fallback,
         }
     }
 
@@ -686,6 +758,7 @@ mod tests {
     use crate::error::Error;
     use crate::options::Options;
     use crate::style::Style;
+    use crate::utils::color::derive;
 
     const MINIMAL_STYLE: &str = r#"{"canvas":{"width":100,"height":100,"elements":[]}}"#;
 
@@ -825,6 +898,171 @@ mod tests {
 
         assert_eq!(resolve(&style, options, "background"), vec!["#ffffff"]);
         assert_eq!(resolve(&style, fixed, "background"), vec!["#111111"]);
+    }
+
+    /// A light tone of `icon` that moves toward `ground`.
+    fn derived_style() -> Style {
+        colored(json!({
+            "ground": { "values": ["#def8e8"] },
+            "icon": { "values": ["#a43b38", "#1034b1", "#007956", "#ffd54f"] },
+            "light": { "derivedFrom": "icon", "toward": "ground", "lightness": 0.5, "chroma": 0.75 },
+        }))
+    }
+
+    fn colored(colors: Value) -> Style {
+        let definition = json!({
+            "canvas": { "width": 100, "height": 100, "elements": [] },
+            "colors": colors,
+        });
+
+        Style::from_str(&definition.to_string()).unwrap()
+    }
+
+    fn lighter(color: &str, target: &str) -> String {
+        derive(color, 0.5, 0.75, Some(target))
+    }
+
+    #[test]
+    fn derived_color_follows_its_source() {
+        let style = derived_style();
+        let mut seen = std::collections::BTreeSet::new();
+
+        for i in 0..40 {
+            let options = Options::new(json!({ "seed": format!("derived-{i}") }));
+            let resolver = Resolver::new(&style, &options);
+            // Asked for first, so the derived color has to resolve its source.
+            let light = resolver.color("light").unwrap();
+            let icon = resolver.color("icon").unwrap();
+
+            assert_eq!(light, vec![lighter(&icon[0], "#def8e8")]);
+            seen.extend(icon);
+        }
+
+        assert_eq!(seen.len(), 4);
+    }
+
+    #[test]
+    fn derived_color_follows_colors_the_user_sets() {
+        let style = derived_style();
+        // Without a color for the target it moves toward white, and a gradient
+        // counts with its first stop.
+        for (ground, target) in [
+            (json!("#111111"), "#111111"),
+            (json!([]), "#ffffff"),
+            (json!(["#1a1a2e", "#def8e8"]), "#1a1a2e"),
+        ] {
+            let options = json!({
+                "iconColor": "#61206f",
+                "groundColor": ground,
+                "groundColorFill": "linear",
+                "groundColorOrder": "fixed",
+            });
+
+            assert_eq!(
+                resolve(&style, options, "light"),
+                vec![lighter("#61206f", target)]
+            );
+        }
+
+        assert!(resolve(&style, json!({ "iconColor": [] }), "light").is_empty());
+    }
+
+    #[test]
+    fn derived_color_takes_over_the_gradient_of_its_source() {
+        let style = derived_style();
+        let options = Options::new(json!({
+            "seed": "gradient",
+            "iconColorFill": "radial",
+            "iconColorFillStops": 3,
+            "iconColorAngle": [10, 80],
+        }));
+        let resolver = Resolver::new(&style, &options);
+        let light = resolver.color("light").unwrap();
+        let expected: Vec<String> = resolver
+            .color("icon")
+            .unwrap()
+            .iter()
+            .map(|c| lighter(c, "#def8e8"))
+            .collect();
+
+        assert_eq!(light.len(), 3);
+        assert_eq!(light, expected);
+        assert_eq!(resolver.color_fill("light"), "radial");
+        assert_eq!(resolver.color_angle("light"), resolver.color_angle("icon"));
+        assert_ne!(resolver.color_angle("light"), 0.0);
+    }
+
+    #[test]
+    fn derived_color_prefers_its_own_options() {
+        let style = derived_style();
+        let options = Options::new(json!({
+            "iconColorFill": "linear",
+            "iconColorFillStops": 4,
+            "iconColorAngle": 45,
+            "lightColorFill": "radial",
+            "lightColorFillStops": 2,
+            "lightColorAngle": 90,
+        }));
+        let resolver = Resolver::new(&style, &options);
+        let expected: Vec<String> = resolver.color("icon").unwrap()[..2]
+            .iter()
+            .map(|c| lighter(c, "#def8e8"))
+            .collect();
+
+        assert_eq!(resolver.color("light").unwrap(), expected);
+        assert_eq!(resolver.color_fill("light"), "radial");
+        assert_eq!(resolver.color_angle("light"), 90.0);
+
+        let options = json!({ "iconColorFill": "linear", "lightColorFill": "solid" });
+        let first = resolve(&style, options.clone(), "icon").remove(0);
+
+        assert_eq!(
+            resolve(&style, options, "light"),
+            vec![lighter(&first, "#def8e8")]
+        );
+    }
+
+    #[test]
+    fn derived_color_with_own_colors_behaves_like_an_ordinary_color() {
+        let own = json!(["#ff00ff", "#00ffff", "#ffff00", "#808080"]);
+        let style = derived_style();
+        let plain = colored(json!({ "light": { "values": own } }));
+
+        for i in 0..40 {
+            let seed = format!("own-{i}");
+
+            assert_eq!(
+                resolve(&style, json!({ "seed": seed, "lightColor": own }), "light"),
+                resolve(&plain, json!({ "seed": seed }), "light")
+            );
+        }
+
+        // The order and the stop count still come from the source.
+        let options = json!({
+            "lightColor": own,
+            "iconColorFill": "linear",
+            "iconColorFillStops": 3,
+            "iconColorOrder": "fixed",
+        });
+
+        assert_eq!(
+            resolve(&style, options, "light"),
+            vec!["#ff00ff", "#00ffff", "#ffff00"]
+        );
+    }
+
+    #[test]
+    fn circular_derived_color_is_reported() {
+        let style = colored(json!({
+            "a": { "derivedFrom": "b", "lightness": 0.5 },
+            "b": { "values": ["#ffffff", "#000000"], "minContrast": { "a": 2 } },
+        }));
+        let options = Options::new(json!({}));
+
+        match Resolver::new(&style, &options).color("a") {
+            Err(Error::CircularColorReference(chain)) => assert_eq!(chain, vec!["a", "b", "a"]),
+            _ => panic!("expected a circular color reference error"),
+        }
     }
 
     const PALETTE: [&str; 5] = ["#241d22", "#b48c50", "#f1d792", "#dfb868", "#9b3025"];

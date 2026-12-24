@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { getExportedColorGroups } from '@shared/derivedColors';
 import { cn } from '@/lib/utils';
 import { SidebarItem } from '@/components/SidebarItem';
 import { useAppStore, type StageKind } from '@/store';
@@ -63,10 +64,11 @@ export function StyleSidebar() {
     return result;
   }, [data.components]);
 
-  const usedColorGroups = useMemo(
-    () => Object.keys(data.colors).filter((name) => data.colors[name].isUsedByComponents),
-    [data.colors],
-  );
+  const colorGroups = useMemo(() => {
+    const exported = getExportedColorGroups(data);
+
+    return Object.keys(data.colors).filter((name) => exported.has(name));
+  }, [data]);
 
   return (
     <>
@@ -83,9 +85,9 @@ export function StyleSidebar() {
           ))}
         </Section>
       )}
-      {usedColorGroups.length > 0 && (
+      {colorGroups.length > 0 && (
         <Section gap="tight" title="Colors">
-          {usedColorGroups.map((name) => (
+          {colorGroups.map((name) => (
             <MenuItem key={name} kind="color" name={name}>
               {name}
             </MenuItem>

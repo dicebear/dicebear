@@ -269,6 +269,13 @@ func TestColorParity(t *testing.T) {
 			} `json:"references"`
 			Result []string `json:"result"`
 		} `json:"filterMinContrast"`
+		Derive []struct {
+			Color     string  `json:"color"`
+			Lightness float64 `json:"lightness"`
+			Chroma    float64 `json:"chroma"`
+			Toward    string  `json:"toward"`
+			Result    string  `json:"result"`
+		} `json:"derive"`
 	}
 	readFixture(t, "colors.json", &f)
 
@@ -319,6 +326,15 @@ func TestColorParity(t *testing.T) {
 		}
 		if got := color.FilterMinContrast(c.Candidates, references); !equalStrings(got, c.Result) {
 			t.Errorf("FilterMinContrast %s = %v, want %v", c.ID, got, c.Result)
+		}
+	}
+
+	if len(f.Derive) == 0 {
+		t.Error("colors.json holds no derive cases")
+	}
+	for _, c := range f.Derive {
+		if got := color.Derive(c.Color, c.Lightness, c.Chroma, c.Toward); got != c.Result {
+			t.Errorf("Derive(%q, %v, %v, %q) = %q, want %q", c.Color, c.Lightness, c.Chroma, c.Toward, got, c.Result)
 		}
 	}
 }

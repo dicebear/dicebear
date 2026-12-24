@@ -83,6 +83,8 @@ class OptionsDescriptor {
       final notEqualTo = _style.colors[name]?.notEqualTo() ?? const <String>[];
       final minContrast =
           _style.colors[name]?.minContrast() ?? const <String, num>{};
+      final derivedFrom = _style.colors[name]?.derivedFrom();
+      final toward = _style.colors[name]?.toward();
 
       result['${name}Color'] = {
         'type': 'color',
@@ -93,6 +95,8 @@ class OptionsDescriptor {
         if (notEqualTo.isNotEmpty) 'notEqualTo': List<String>.of(notEqualTo),
         if (minContrast.isNotEmpty)
           'minContrast': Map<String, num>.of(minContrast),
+        if (derivedFrom != null) 'derivedFrom': derivedFrom,
+        if (toward != null) 'toward': toward,
       };
       result['${name}ColorFill'] = {
         'type': 'enum',

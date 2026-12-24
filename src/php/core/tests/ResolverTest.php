@@ -8,6 +8,7 @@ use DiceBear\Error\CircularColorReferenceError;
 use DiceBear\Options;
 use DiceBear\Resolver;
 use DiceBear\Style;
+use DiceBear\Utils\Color;
 use PHPUnit\Framework\TestCase;
 
 class ResolverTest extends TestCase
@@ -887,6 +888,163 @@ class ResolverTest extends TestCase
         sort($picked);
 
         return $picked;
+    }
+
+    private const DERIVED = [
+        'ground' => ['values' => ['#def8e8']],
+        'icon' => ['values' => ['#a43b38', '#1034b1', '#007956', '#ffd54f']],
+        'light' => ['derivedFrom' => 'icon', 'toward' => 'ground', 'lightness' => 0.5, 'chroma' => 0.75],
+    ];
+
+    /**
+     * @param array<string, mixed> $options
+     * @param array<string, mixed> $colors
+     */
+    private static function derived(array $options, array $colors = self::DERIVED): Resolver
+    {
+        return self::makeResolver(new Style([
+            'canvas' => ['width' => 100, 'height' => 100, 'elements' => []],
+            'colors' => $colors,
+        ]), $options);
+    }
+
+    private static function lighter(string $color, string $target = '#def8e8'): string
+    {
+        return Color::derive($color, 0.5, 0.75, $target);
+    }
+
+    public function testDerivedColorFollowsItsSource(): void
+    {
+        $seen = [];
+
+        for ($i = 0; $i < 40; $i++) {
+            $resolver = self::derived(['seed' => "derived-{$i}"]);
+            // Asked for first, so the derived color has to resolve its source.
+            $light = $resolver->color('light');
+            $icon = $resolver->color('icon');
+
+            $this->assertSame([self::lighter($icon[0])], $light);
+            $seen[$icon[0]] = true;
+        }
+
+        $this->assertCount(4, $seen);
+    }
+
+    public function testDerivedColorFollowsColorsTheUserSets(): void
+    {
+        $resolver = self::derived(['iconColor' => '#61206f', 'groundColor' => '#111111']);
+
+        $this->assertSame([self::lighter('#61206f', '#111111')], $resolver->color('light'));
+    }
+
+    public function testDerivedColorMovesTowardWhiteWhenTheTargetHasNoColor(): void
+    {
+        $resolver = self::derived(['iconColor' => '#61206f', 'groundColor' => []]);
+
+        $this->assertSame([self::lighter('#61206f', '#ffffff')], $resolver->color('light'));
+    }
+
+    public function testDerivedColorMovesTowardTheFirstStopOfAGradient(): void
+    {
+        $resolver = self::derived([
+            'iconColor' => '#61206f',
+            'groundColor' => ['#1a1a2e', '#def8e8'],
+            'groundColorFill' => 'linear',
+            'groundColorOrder' => 'fixed',
+        ]);
+
+        $this->assertSame([self::lighter('#61206f', '#1a1a2e')], $resolver->color('light'));
+    }
+
+    public function testDerivedColorIsEmptyWhenTheSourceHasNoColor(): void
+    {
+        $this->assertSame([], self::derived(['iconColor' => []])->color('light'));
+    }
+
+    public function testDerivedColorTakesOverTheGradientOfItsSource(): void
+    {
+        $resolver = self::derived([
+            'seed' => 'gradient',
+            'iconColorFill' => 'radial',
+            'iconColorFillStops' => 3,
+            'iconColorAngle' => [10, 80],
+        ]);
+
+        $this->assertSame('radial', $resolver->colorFill('light'));
+        $this->assertCount(3, $resolver->color('light'));
+        $this->assertSame(
+            array_map(fn(string $color) => self::lighter($color), $resolver->color('icon')),
+            $resolver->color('light'),
+        );
+        $this->assertSame($resolver->colorAngle('icon'), $resolver->colorAngle('light'));
+        $this->assertNotEquals(0, $resolver->colorAngle('light'));
+    }
+
+    public function testDerivedColorPrefersItsOwnOptions(): void
+    {
+        $resolver = self::derived([
+            'iconColorFill' => 'linear',
+            'iconColorFillStops' => 4,
+            'iconColorAngle' => 45,
+            'lightColorFill' => 'radial',
+            'lightColorFillStops' => 2,
+            'lightColorAngle' => 90,
+        ]);
+
+        $this->assertSame('radial', $resolver->colorFill('light'));
+        $this->assertEquals(90, $resolver->colorAngle('light'));
+        $this->assertSame(
+            array_map(fn(string $color) => self::lighter($color), array_slice($resolver->color('icon'), 0, 2)),
+            $resolver->color('light'),
+        );
+    }
+
+    public function testDerivedColorUsesOnlyTheFirstStopWithASolidFill(): void
+    {
+        $resolver = self::derived(['iconColorFill' => 'linear', 'lightColorFill' => 'solid']);
+
+        $this->assertCount(2, $resolver->color('icon'));
+        $this->assertSame([self::lighter($resolver->color('icon')[0])], $resolver->color('light'));
+    }
+
+    public function testDerivedColorWithOwnColorsBehavesLikeAnOrdinaryColor(): void
+    {
+        $own = ['#ff00ff', '#00ffff', '#ffff00'];
+        $plain = ['icon' => self::DERIVED['icon'], 'light' => ['values' => $own]];
+        $seen = [];
+
+        for ($i = 0; $i < 40; $i++) {
+            $color = self::derived(['seed' => "own-{$i}", 'lightColor' => $own])->color('light');
+
+            $this->assertSame(self::derived(['seed' => "own-{$i}"], $plain)->color('light'), $color);
+            $seen[$color[0]] = true;
+        }
+
+        $this->assertCount(3, $seen);
+    }
+
+    public function testDerivedColorWithOwnColorsKeepsOrderAndStopsOfItsSource(): void
+    {
+        $own = ['#ff00ff', '#00ffff', '#ffff00', '#808080'];
+        $options = ['lightColor' => $own, 'iconColorFill' => 'linear'];
+
+        $this->assertSame($own, self::derived([...$options, 'iconColorOrder' => 'fixed'])->color('light'));
+        $this->assertCount(3, self::derived([...$options, 'iconColorFillStops' => 3])->color('light'));
+    }
+
+    public function testCircularDerivedColorThrows(): void
+    {
+        $resolver = self::derived([], [
+            'a' => ['derivedFrom' => 'b', 'lightness' => 0.5],
+            'b' => ['values' => ['#ffffff', '#000000'], 'minContrast' => ['a' => 2]],
+        ]);
+
+        try {
+            $resolver->color('a');
+            $this->fail('Expected CircularColorReferenceError');
+        } catch (CircularColorReferenceError $e) {
+            $this->assertSame(['a', 'b', 'a'], $e->chain);
+        }
     }
 
     public function testMinContrastPicksAmongTheColorsThatPass(): void

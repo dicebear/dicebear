@@ -219,6 +219,44 @@ describe('diffDefinition', () => {
     );
   });
 
+  it('reports a derivation that was added, changed or removed', () => {
+    const withShade = (shade) => {
+      const definition = baseDefinition();
+
+      definition.colors.shade = shade;
+
+      return new Style(definition);
+    };
+    const details = (from, to) =>
+      diffDefinition(withShade(from), withShade(to)).map((change) => {
+        assert.equal(change.scope, 'color');
+        assert.equal(change.name, 'shade');
+
+        return change.detail;
+      });
+    const derived = { derivedFrom: 'skin', lightness: 0.5 };
+
+    assert.deepEqual(details(derived, { ...derived, lightness: 0.4 }), [
+      'lightness 0.5 -> 0.4',
+    ]);
+    assert.deepEqual(details(derived, { ...derived, derivedFrom: 'eye' }), [
+      'derivedFrom "skin" -> "eye"',
+    ]);
+    assert.deepEqual(details(derived, { ...derived, toward: 'background' }), [
+      'toward unset -> "background"',
+    ]);
+    assert.deepEqual(details(derived, { ...derived, chroma: 0.75 }), [
+      'chroma 1 -> 0.75',
+    ]);
+    assert.deepEqual(details(derived, { ...derived, chroma: 1 }), []);
+    assert.deepEqual(details({ values: ['#ffffff'] }, derived), [
+      'values -#ffffff',
+      'derivedFrom unset -> "skin"',
+      'lightness unset -> 0.5',
+      'chroma unset -> 1',
+    ]);
+  });
+
   it('ignores the order of the minContrast keys', () => {
     const changes = diff((after) => {
       after.colors.skin.minContrast = { eye: 1.4, background: 2 };
@@ -337,6 +375,73 @@ describe('dicebear compare', () => {
     assert.equal(style.changes[0].scope, 'color');
     assert.deepEqual(style.variants.different, []);
     assert.ok(style.seeds.different.length > 0);
+  });
+
+  describe('with a derived color', () => {
+    // The eyes sit on a face of the derived color, so an eye that moves only
+    // shows when the two get different colors.
+    const derivedDefinition = () => {
+      const definition = baseDefinition();
+
+      definition.colors.eye = { values: ['#ffffff'] };
+      definition.colors.skin = { values: ['#a43b38'] };
+      definition.colors.shade = { derivedFrom: 'skin', lightness: 0.5 };
+
+      for (const variant of Object.values(definition.components.face.variants)) {
+        variant.elements[0].attributes.fill.name = 'shade';
+      }
+
+      return definition;
+    };
+    const compare = (name, before, after) => {
+      const result = runCli([
+        'compare',
+        write(`${name}/before.json`, before),
+        write(`${name}/after.json`, after),
+        ...compareArgs,
+        '--json',
+      ]);
+
+      return JSON.parse(result.stdout).styles[0];
+    };
+
+    it('keeps a changed derivation out of the variant sweep', () => {
+      const definition = derivedDefinition();
+
+      definition.colors.shade.lightness = 0.2;
+
+      const style = compare('derived', derivedDefinition(), definition);
+
+      assert.equal(style.changes.length, 1);
+      assert.deepEqual(style.variants.different, []);
+      assert.ok(style.seeds.different.length > 0);
+    });
+
+    it('keeps a palette that became a derived color out of it too', () => {
+      const definition = derivedDefinition();
+
+      definition.colors.shade = { values: ['#123456'] };
+
+      const style = compare('derived-from', definition, derivedDefinition());
+
+      assert.deepEqual(style.variants.different, []);
+      assert.ok(style.seeds.different.length > 0);
+    });
+
+    it('does not render the derived color white', () => {
+      const definition = derivedDefinition();
+
+      definition.components.face.variants.round.elements[1].attributes = {
+        transform: 'translate(20 20)',
+      };
+
+      const style = compare('derived-moved', derivedDefinition(), definition);
+
+      assert.deepEqual(
+        style.variants.different.map((entry) => entry.name),
+        ['face/round'],
+      );
+    });
   });
 
   it('tolerates differences below --tolerance', () => {

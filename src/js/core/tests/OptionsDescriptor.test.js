@@ -205,6 +205,33 @@ describe('OptionsDescriptor', () => {
       assert.ok(!('minContrast' in schema.backgroundColor));
     });
 
+    it('should expose derivedFrom and toward on derived colors', () => {
+      const schema = new OptionsDescriptor(
+        new Style({
+          canvas: { width: 100, height: 100, elements: [] },
+          colors: {
+            icon: { values: ['#a43b38'] },
+            light: { derivedFrom: 'icon', toward: 'background', lightness: 0.5 },
+            dark: { derivedFrom: 'icon', lightness: -0.5 },
+          },
+        }),
+      ).toJSON();
+
+      assert.deepEqual(schema.lightColor, {
+        type: 'color',
+        list: true,
+        derivedFrom: 'icon',
+        toward: 'background',
+      });
+      assert.deepEqual(schema.darkColor, {
+        type: 'color',
+        list: true,
+        derivedFrom: 'icon',
+      });
+      assert.ok('lightColorFill' in schema);
+      assert.ok(!('derivedFrom' in schema.iconColor));
+    });
+
     it('should not hand out the minContrast object of the definition', () => {
       const descriptor = new OptionsDescriptor(fullStyle);
 

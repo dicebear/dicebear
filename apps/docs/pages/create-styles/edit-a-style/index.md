@@ -85,7 +85,10 @@ it is a short guide for whoever opens the file after you.
 The rest of the style sits on the other pages. Thumbnail holds the cover that
 Figma shows for the file, Components holds the parts of the avatar, and License
 holds the credits of the definition in one card. The palettes came along as
-color styles.
+color styles. A color that is
+[calculated from another one](/create-styles/definition-schema/#derived-colors)
+has a single color style. Changing it has no effect on the export, you set the
+calculation in the panel of its color group.
 
 On the Components page every group is a row, and every variant in it is a
 component named `<group>/<variant>`. When DiceBear draws an avatar, it picks one

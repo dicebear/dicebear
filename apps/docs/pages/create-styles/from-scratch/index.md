@@ -314,6 +314,27 @@ it, the one that comes closest is used. See
 [Color constraints](/create-styles/definition-schema/#color-constraints) for
 gradients and several groups. A style with this rule needs DiceBear 11.1.
 
+### Derived colors
+
+A lighter or darker tone of a color does not need a palette. `derivedFrom`
+calculates it from the color that was picked:
+
+```json
+{
+  "hairLight": {
+    "derivedFrom": "hair",
+    "lightness": 0.2
+  }
+}
+```
+
+`lightness` goes from -1 (black) to 1 (white). Here `hairLight` moves a fifth of
+the way to white and keeps the hue, for strands on top of the hair for example.
+When a user sets `hairColor`, it follows. See
+[Derived colors](/create-styles/definition-schema/#derived-colors) for tones
+that move toward the background instead. A style with this field needs
+DiceBear 12.
+
 ## Animations
 
 An element or a component reference can carry `animations`. This one lets the

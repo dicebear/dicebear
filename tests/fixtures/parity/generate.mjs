@@ -440,6 +440,59 @@ styles.contrast = {
 };
 writeJson(join('styles', 'contrast.json'), styles.contrast);
 
+// A synthetic style for derived colors. `background` is not declared, so it has
+// no color unless the user sets one:
+//
+// - `light`, `middle`: toward the lightness of `ground`, with and without a
+//   factor for the chroma
+// - `pale`, `shade`: toward white and black
+// - `gray`: no chroma
+// - `vivid`: leaves sRGB and has to lose chroma again
+// - `haze`: from a palette with an alpha channel and a short hex value
+// - `mist`: toward `background`
+// - `snow`, `coal`: the ends of the range
+// - `edge`, `other`, `text`: palettes with rules that refer to derived colors
+const derivedColors = {
+  ground: { values: ['#def8e8', '#1a1a2e'] },
+  icon: { values: ['#a43b38', '#1034b1', '#007956', '#ffd54f'] },
+  veil: { values: ['#a43b3880', '#0af'] },
+  light: { derivedFrom: 'icon', toward: 'ground', lightness: 0.5, chroma: 0.75 },
+  middle: { derivedFrom: 'icon', toward: 'ground', lightness: 0.2 },
+  pale: { derivedFrom: 'icon', lightness: 0.5 },
+  shade: { derivedFrom: 'icon', lightness: -0.3, chroma: 1.2 },
+  gray: { derivedFrom: 'icon', lightness: 0, chroma: 0 },
+  vivid: { derivedFrom: 'icon', lightness: 0.35, chroma: 2 },
+  haze: { derivedFrom: 'veil', lightness: 0.5 },
+  mist: { derivedFrom: 'icon', toward: 'background', lightness: 0.6 },
+  snow: { derivedFrom: 'icon', lightness: 1 },
+  coal: { derivedFrom: 'icon', lightness: -1 },
+  edge: {
+    values: ['#ffffff', '#000000', '#808080', '#404040'],
+    minContrast: { light: 3 },
+  },
+  other: { values: ['#ffffff', '#123456'], notEqualTo: ['snow'] },
+  text: { values: ['#ffffff', '#000000'], contrastTo: 'middle' },
+};
+
+styles.derived = {
+  canvas: {
+    width: 100,
+    height: 100,
+    elements: Object.keys(derivedColors).map((name, i) => ({
+      type: 'element',
+      name: 'rect',
+      attributes: {
+        y: `${i * 5}`,
+        width: '100',
+        height: '5',
+        fill: { type: 'color', name },
+      },
+    })),
+  },
+  colors: derivedColors,
+};
+writeJson(join('styles', 'derived.json'), styles.derived);
+
 // A synthetic style with declarative animations, pinning the renderer's CSS
 // generation for every port: canonical wrapper order across all six tracks,
 // endpoint padding, per-keyframe easings against a block default, keyframe
@@ -1149,6 +1202,48 @@ const filterMinContrastCases = [
   },
 ];
 
+const deriveSources = [
+  '#a43b38',
+  '#1034b1',
+  '#007956',
+  '#ffd54f',
+  '#ffffff',
+  '#000000',
+  '#808080',
+  '#000001',
+  '#fffffe',
+  '#ff0000',
+  '#00ff00',
+  '#0000ff',
+  // Short forms, a missing hash, uppercase and alpha.
+  '#0af',
+  'ABC',
+  '#a43b3880',
+  '#0af8',
+];
+
+const deriveSteps = [
+  { lightness: 0, chroma: 1 },
+  { lightness: 0, chroma: 0 },
+  { lightness: 0, chroma: 2 },
+  { lightness: 0.5, chroma: 0.75 },
+  { lightness: 0.2, chroma: 1 },
+  { lightness: 0.9, chroma: 1 },
+  { lightness: 1, chroma: 1 },
+  { lightness: -0.15, chroma: 1 },
+  { lightness: -0.4, chroma: 1.2 },
+  { lightness: -1, chroma: 1 },
+  { lightness: 0.5, chroma: 0.75, toward: '#def8e8' },
+  { lightness: 0.2, chroma: 1, toward: '#1a1a2e' },
+  { lightness: 0.5, chroma: 1, toward: '#00000080' },
+  { lightness: 0, chroma: 1, toward: '#ffffff' },
+  { lightness: 1, chroma: 1, toward: '#7f7f7f' },
+];
+
+const deriveCases = deriveSources.flatMap((color) =>
+  deriveSteps.map((step) => ({ color, ...step })),
+);
+
 writeJson('colors.json', {
   toHex: hexInputs.map((input) => ({ input, result: Color.toHex(input) })),
   toRgbHex: hexInputs.map((input) => ({
@@ -1171,6 +1266,10 @@ writeJson('colors.json', {
   filterMinContrast: filterMinContrastCases.map((c) => ({
     ...c,
     result: Color.filterMinContrast(c.candidates, c.references),
+  })),
+  derive: deriveCases.map((c) => ({
+    ...c,
+    result: Color.derive(c.color, c.lightness, c.chroma, c.toward),
   })),
 });
 
@@ -1313,6 +1412,14 @@ function minContrastReferences(count) {
   return Object.fromEntries(
     Array.from({ length: count }, (_, i) => [`color${i}`, 2]),
   );
+}
+
+// A style with a palette `icon` and a color `light` next to it.
+function derivedStyle(light, more = {}) {
+  return {
+    canvas: { width: 100, height: 100, elements: [] },
+    colors: { icon: { values: ['#a43b38'] }, light, ...more },
+  };
 }
 
 const styleValidationCases = [
@@ -1897,6 +2004,78 @@ const styleValidationCases = [
     id: 'min-contrast-65-references',
     definition: minContrastStyle(minContrastReferences(65)),
   },
+  { id: 'derived', definition: derivedStyle({ derivedFrom: 'icon', lightness: 0.5 }) },
+  { id: 'derived-integer', definition: derivedStyle({ derivedFrom: 'icon', lightness: -1, chroma: 2 }) },
+  {
+    id: 'derived-toward',
+    definition: derivedStyle(
+      { derivedFrom: 'icon', toward: 'ground', lightness: 0.5, chroma: 0.75 },
+      { ground: { values: ['#ffffff'] } },
+    ),
+  },
+  // Users can set `background` for every style, declared or not.
+  {
+    id: 'derived-toward-undeclared-background',
+    definition: derivedStyle({ derivedFrom: 'icon', toward: 'background', lightness: 0 }),
+  },
+  {
+    id: 'derived-toward-its-source',
+    definition: derivedStyle({ derivedFrom: 'icon', toward: 'icon', lightness: 0.5 }),
+  },
+  { id: 'derived-without-lightness', definition: derivedStyle({ derivedFrom: 'icon' }) },
+  { id: 'derived-without-source', definition: derivedStyle({ lightness: 0.5 }) },
+  { id: 'derived-lightness-too-high', definition: derivedStyle({ derivedFrom: 'icon', lightness: 1.1 }) },
+  { id: 'derived-lightness-too-low', definition: derivedStyle({ derivedFrom: 'icon', lightness: -1.1 }) },
+  { id: 'derived-lightness-string', definition: derivedStyle({ derivedFrom: 'icon', lightness: '0.5' }) },
+  { id: 'derived-chroma-too-high', definition: derivedStyle({ derivedFrom: 'icon', lightness: 0, chroma: 2.1 }) },
+  { id: 'derived-chroma-negative', definition: derivedStyle({ derivedFrom: 'icon', lightness: 0, chroma: -0.1 }) },
+  {
+    id: 'derived-toward-with-negative-lightness',
+    definition: derivedStyle({ derivedFrom: 'icon', toward: 'background', lightness: -0.5 }),
+  },
+  {
+    id: 'derived-with-values',
+    definition: derivedStyle({ derivedFrom: 'icon', lightness: 0.5, values: ['#ffffff'] }),
+  },
+  {
+    id: 'derived-with-constraint',
+    definition: derivedStyle({ derivedFrom: 'icon', lightness: 0.5, minContrast: { icon: 2 } }),
+  },
+  {
+    id: 'derived-trailing-newline-name',
+    definition: derivedStyle({ derivedFrom: 'icon\n', lightness: 0.5 }),
+  },
+  // What the schema cannot check: the names have to lead to a palette.
+  { id: 'derived-unknown-source', definition: derivedStyle({ derivedFrom: 'nothing', lightness: 0.5 }) },
+  { id: 'derived-undeclared-background', definition: derivedStyle({ derivedFrom: 'background', lightness: 0.5 }) },
+  { id: 'derived-prototype-member', definition: derivedStyle({ derivedFrom: 'constructor', lightness: 0.5 }) },
+  { id: 'derived-self', definition: derivedStyle({ derivedFrom: 'light', lightness: 0.5 }) },
+  {
+    id: 'derived-chain',
+    definition: derivedStyle(
+      { derivedFrom: 'icon', lightness: 0.5 },
+      { lighter: { derivedFrom: 'light', lightness: 0.5 } },
+    ),
+  },
+  {
+    id: 'derived-toward-unknown',
+    definition: derivedStyle({ derivedFrom: 'icon', toward: 'nothing', lightness: 0.5 }),
+  },
+  {
+    id: 'derived-toward-derived',
+    definition: derivedStyle(
+      { derivedFrom: 'icon', lightness: 0.5 },
+      { middle: { derivedFrom: 'icon', toward: 'light', lightness: 0.5 } },
+    ),
+  },
+  {
+    id: 'derived-toward-derived-background',
+    definition: derivedStyle(
+      { derivedFrom: 'icon', toward: 'background', lightness: 0.5 },
+      { background: { derivedFrom: 'icon', lightness: 0.9 } },
+    ),
+  },
+  { id: 'derived-background', definition: derivedStyle({ values: ['#ffffff'] }, { background: { derivedFrom: 'icon', lightness: 0.9 } }) },
 ];
 
 const optionsValidationCases = [
@@ -2060,6 +2239,30 @@ const circularColorCases = [
     id: 'min-contrast-two-cycles',
     style: circularStyle({
       a: { values: ['#000000'], minContrast: { c: 2, b: 2 } },
+      b: { values: ['#ffffff'], notEqualTo: ['a'] },
+      c: { values: ['#ffffff'], notEqualTo: ['a'] },
+    }),
+  },
+  {
+    id: 'derived-from-a-color-that-refers-back',
+    style: circularStyle({
+      a: { derivedFrom: 'b', lightness: 0.5 },
+      b: { values: ['#ffffff', '#000000'], minContrast: { a: 2 } },
+    }),
+  },
+  {
+    id: 'derived-toward-a-color-that-refers-back',
+    style: circularStyle({
+      a: { derivedFrom: 'b', toward: 'c', lightness: 0.5 },
+      b: { values: ['#ffffff'] },
+      c: { values: ['#000000'], notEqualTo: ['a'] },
+    }),
+  },
+  // The source resolves before the target.
+  {
+    id: 'derived-two-cycles',
+    style: circularStyle({
+      a: { derivedFrom: 'c', toward: 'b', lightness: 0.5 },
       b: { values: ['#ffffff'], notEqualTo: ['a'] },
       c: { values: ['#ffffff'], notEqualTo: ['a'] },
     }),
@@ -2477,6 +2680,97 @@ const avatarFixtures = {
     { id: 'legacy-on', options: { seed: 'parity-1', tags: 'animation' } },
     { id: 'declarative-on', options: { seed: 'parity-1', animation: true } },
     { id: 'both-on', options: { seed: 'parity-1', animation: true, tags: 'animation' } },
+  ]),
+  derived: avatarCases([
+    ...Array.from({ length: 8 }, (_, i) => ({
+      id: `seed-${i}`,
+      options: { seed: `seed-${i}` },
+    })),
+    // The tones follow a color the user sets, also when they need a dark target.
+    { id: 'user-source', options: { seed: 'seed-0', iconColor: '#61206f' } },
+    {
+      id: 'white-on-dark',
+      options: { seed: 'seed-0', iconColor: '#ffffff', groundColor: '#111111' },
+    },
+    { id: 'user-background', options: { seed: 'seed-0', backgroundColor: '#202124' } },
+    { id: 'source-with-alpha', options: { seed: 'seed-0', iconColor: '#a43b3840' } },
+    { id: 'source-without-color', options: { seed: 'seed-0', iconColor: [] } },
+    { id: 'target-without-color', options: { seed: 'seed-0', groundColor: [] } },
+    // A gradient reaches the tones with its stops, their order and its angle.
+    ...['seed-0', 'seed-1', 'seed-2'].map((seed) => ({
+      id: `gradient-${seed}`,
+      options: {
+        seed,
+        iconColorFill: ['linear', 'radial'],
+        iconColorFillStops: [2, 4],
+        iconColorAngle: [-90, 90],
+      },
+    })),
+    {
+      id: 'gradient-fixed',
+      options: { seed: 'seed-0', iconColorFill: 'linear', iconColorOrder: 'fixed' },
+    },
+    // Only the first stop of the target counts.
+    {
+      id: 'gradient-target',
+      options: {
+        seed: 'seed-0',
+        groundColor: ['#1a1a2e', '#def8e8'],
+        groundColorFill: 'linear',
+        groundColorOrder: 'fixed',
+      },
+    },
+    // Options of the derived color itself.
+    { id: 'own-color', options: { seed: 'seed-0', lightColor: '#ff00ff' } },
+    { id: 'own-color-empty', options: { seed: 'seed-0', lightColor: [] } },
+    ...['seed-0', 'seed-1', 'seed-2', 'seed-3', 'seed-4', 'seed-5'].map((seed) => ({
+      id: `own-colors-${seed}`,
+      options: { seed, lightColor: ['#ff00ff', '#00ffff', '#ffff00'] },
+    })),
+    {
+      id: 'own-colors-in-the-fill-of-the-source',
+      options: {
+        seed: 'seed-0',
+        lightColor: ['#ff00ff', '#00ffff', '#ffff00'],
+        iconColorFill: 'linear',
+        iconColorFillStops: 3,
+        iconColorAngle: 45,
+        iconColorOrder: 'fixed',
+      },
+    },
+    {
+      id: 'own-colors-in-the-stop-count-of-the-source',
+      options: {
+        seed: 'seed-0',
+        lightColor: ['#ff00ff', '#00ffff', '#ffff00', '#808080'],
+        iconColorFill: 'linear',
+        iconColorFillStops: 3,
+      },
+    },
+    {
+      id: 'own-solid-fill',
+      options: { seed: 'seed-0', iconColorFill: 'linear', lightColorFill: 'solid' },
+    },
+    {
+      id: 'own-gradient-over-solid-source',
+      options: { seed: 'seed-0', lightColorFill: 'linear' },
+    },
+    {
+      id: 'own-fill-stops-and-angle',
+      options: {
+        seed: 'seed-0',
+        iconColorFill: 'linear',
+        iconColorFillStops: 4,
+        iconColorAngle: 45,
+        lightColorFill: 'radial',
+        lightColorFillStops: 3,
+        lightColorAngle: 90,
+      },
+    },
+    {
+      id: 'own-order-has-no-effect-without-own-colors',
+      options: { seed: 'seed-0', iconColorFill: 'linear', lightColorOrder: 'fixed' },
+    },
   ]),
   contrast: avatarCases([
     // Several seeds, because the filter keeps the shuffled order: a port that

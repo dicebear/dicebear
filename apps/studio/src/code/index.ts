@@ -216,9 +216,9 @@ onEvent('settings:color:set', async (event) => {
 
 onRequest('export:run', async () => createExport());
 
-onRequest('import:run', async ({ definition, name, picksBySeed }) =>
+onRequest('import:run', async ({ definition, name, picksBySeed, derivedColors }) =>
   withoutSelectionEvents(async () => {
-    const warnings = await importDefinition(definition as DefinitionFile, name, picksBySeed);
+    const warnings = await importDefinition(definition as DefinitionFile, name, picksBySeed, derivedColors);
 
     invalidateExportCache();
 

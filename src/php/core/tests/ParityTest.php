@@ -322,6 +322,16 @@ class ParityTest extends TestCase
             ];
         }
 
+        foreach ($fixtures['derive'] as $entry) {
+            $toward = $entry['toward'] ?? null;
+
+            $cases["derive {$entry['color']} {$entry['lightness']} {$entry['chroma']} {$toward}"] = [
+                'derive',
+                [$entry['color'], $entry['lightness'], $entry['chroma'], $toward],
+                $entry['result'],
+            ];
+        }
+
         return $cases;
     }
 

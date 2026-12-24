@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from dicebear.utils.color import Color
 
 # ---------------------------------------------------------------------------
@@ -176,3 +178,45 @@ def test_min_contrast_keeps_all_without_references() -> None:
         "#00ff00",
     ]
     assert Color.filter_min_contrast([], [("#ffffff", 3)]) == []
+
+
+# ---------------------------------------------------------------------------
+# derive
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("color", ["#a43b38", "#000001", "#fffffe", "#00ff00"])
+def test_derive_returns_the_color_itself_without_a_change(color: str) -> None:
+    assert Color.derive(color, 0, 1) == color
+
+
+def test_derive_moves_toward_white_and_black() -> None:
+    assert Color.derive("#a43b38", 0.5, 1) == "#fa8880"
+    assert Color.derive("#a43b38", -0.4, 1) == "#5d0008"
+
+
+@pytest.mark.parametrize("color", ["#a43b38", "#ffff00", "#000000", "#ffffff"])
+def test_derive_returns_pure_white_and_black_at_the_ends(color: str) -> None:
+    assert Color.derive(color, 1, 2) == "#ffffff"
+    assert Color.derive(color, -1, 2) == "#000000"
+
+
+def test_derive_reduces_the_chroma_instead_of_clipping_a_channel() -> None:
+    # Clipping would give #398cff, #ff6954 and #42ff3b.
+    assert Color.derive("#0000ff", 0.5, 1) == "#79a4ff"
+    assert Color.derive("#ff0000", 0.5, 1) == "#ffa89b"
+    assert Color.derive("#00ff00", 0.5, 1) == "#b7ffb0"
+
+
+def test_derive_carries_only_the_alpha_channel_of_the_color_over() -> None:
+    assert Color.derive("#a43b3880", 0.5, 1) == "#fa888080"
+    assert Color.derive("#a43b3880", 1, 1) == "#ffffff80"
+    assert Color.derive("#a43b3880", -1, 1) == "#00000080"
+    assert Color.derive("#a43b38", 0.5, 1, "#1a1a2e00") == Color.derive(
+        "#a43b38", 0.5, 1, "#1a1a2e"
+    )
+
+
+def test_derive_accepts_short_uppercase_and_unprefixed_values() -> None:
+    assert Color.derive("0AF", 0, 1) == "#00aaff"
+    assert Color.derive("#0af8", 0, 1) == "#00aaff88"

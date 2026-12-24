@@ -9,6 +9,7 @@ from .errors import CircularColorReferenceError
 from .options import COLOR_ORDER_FIXED, COLOR_ORDER_RANDOM, Options, Range
 from .prng import Prng
 from .style import Style
+from .style.color import Color as StyleColor
 from .style.component import Component
 from .style.component_variant import ComponentVariant
 from .utils.color import Color as ColorUtil
@@ -315,23 +316,36 @@ class Resolver:
         return self._memo(f"{name}Color", lambda: self._resolve_color(name))
 
     def color_fill(self, name: str) -> str:
-        return self._memo(
-            f"{name}ColorFill",
-            lambda: (
-                self._prng.pick(f"{name}ColorFill", self._options.color_fill(name))
-                or "solid"
-            ),
-        )
+        def compute() -> str:
+            fills = self._options.color_fill(name)
+            source = self._derived_from(name)
+
+            if len(fills) == 0 and source is not None:
+                return self.color_fill(source)
+
+            return self._prng.pick(f"{name}ColorFill", fills) or "solid"
+
+        return self._memo(f"{name}ColorFill", compute)
 
     def color_angle(self, name: str) -> float:
-        return self._memo_float(
-            f"{name}ColorAngle", self._options.color_angle(name), 0.0
-        )
+        range_ = self._options.color_angle(name)
+        source = self._derived_from(name)
+
+        if range_ is None and source is not None:
+            return self._memo(f"{name}ColorAngle", lambda: self.color_angle(source))
+
+        return self._memo_float(f"{name}ColorAngle", range_, 0.0)
 
     def color_order(self, name: str) -> str:
         # Deliberately not memoized: unlike color_fill this is no PRNG pick, so
         # it stays out of the resolved() snapshot.
-        return self._options.color_order(name) or COLOR_ORDER_RANDOM
+        order = self._options.color_order(name)
+        source = self._derived_from(name)
+
+        if order is None and source is not None:
+            return self.color_order(source)
+
+        return order or COLOR_ORDER_RANDOM
 
     def component_transform(self, name: str) -> dict[str, float]:
         """Pick the rotate/translateX/translateY/scale values for a component.
@@ -426,6 +440,11 @@ class Resolver:
         palette: the shuffle and the contrast sort are skipped (the
         ``notEqualTo`` and ``minContrast`` filters still apply), and the gradient
         stop count defaults to the number of candidates instead of 2.
+
+        A derived color takes whatever the user did not set for it from its
+        source: the colors, which are calculated then, but also the fill, the
+        number of stops, the angle and the order. Colors of its own turn it into
+        an ordinary color without constraints.
         """
         user_colors = self._options.color(name)
         style_color = self._style.colors().get(name)
@@ -454,10 +473,14 @@ class Resolver:
             raise CircularColorReferenceError([*self._color_resolving, name])
 
         self._color_resolving.append(name)
+        derived_from = style_color.derived_from()
         contrast_to = style_color.contrast_to()
         not_equal_to = style_color.not_equal_to()
 
         try:
+            if derived_from is not None and user_colors is None:
+                return self._derive_colors(name, style_color, derived_from)
+
             if contrast_to is not None and not fixed:
                 ref = self.color(contrast_to)
                 ref_color = ref[0] if len(ref) > 0 else None
@@ -488,6 +511,45 @@ class Resolver:
         finally:
             self._color_resolving.pop()
 
+    def _derived_from(self, name: str) -> str | None:
+        """Return the source of a derived color, ``None`` for any other color."""
+        style_color = self._style.colors().get(name)
+
+        return None if style_color is None else style_color.derived_from()
+
+    def _derive_colors(
+        self, name: str, style_color: StyleColor, derived_from: str
+    ) -> list[str]:
+        """Calculate the stops of a derived color.
+
+        There is one for every stop of its source, in the same order. Draws
+        nothing from the PRNG for the colors, so a derived color never changes
+        another pick. A fill or a stop count set for the derived color itself can
+        only take stops away.
+        """
+        source = self.color(derived_from)
+        toward = style_color.toward()
+        # Without a color to move to, `derive` falls back to white.
+        targets = [] if toward is None else self.color(toward)
+        target = targets[0] if len(targets) > 0 else None
+        colors = [
+            ColorUtil.derive(
+                color, style_color.lightness(), style_color.chroma(), target
+            )
+            for color in source
+        ]
+
+        if self.color_fill(name) == "solid":
+            return colors[:1]
+
+        range_ = self._options.color_fill_stops(name)
+
+        return (
+            colors
+            if range_ is None
+            else colors[: self._prng.integer(f"{name}ColorFillStops", range_)]
+        )
+
     def _min_contrast_references(
         self, min_contrast: dict[str, float]
     ) -> list[tuple[str, float]]:
@@ -513,6 +575,10 @@ class Resolver:
 
     def _color_fill_stops(self, name: str, fallback: int) -> int:
         range_ = self._options.color_fill_stops(name)
+        source = self._derived_from(name)
+
+        if range_ is None and source is not None:
+            return self._color_fill_stops(source, fallback)
 
         return (
             fallback

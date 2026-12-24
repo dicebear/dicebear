@@ -192,4 +192,79 @@ describe('Color', () => {
       assert.deepEqual(candidates, ['#ffffff', '#000000']);
     });
   });
+
+  describe('derive', () => {
+    const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+    it('should return the color itself without a change', () => {
+      for (const color of ['#a43b38', '#000001', '#fffffe', '#00ff00', '#0000ff', '#808080']) {
+        assert.equal(Color.derive(color, 0, 1), color);
+      }
+    });
+
+    it('should move toward white and black', () => {
+      assert.equal(Color.derive('#a43b38', 0.5, 1), '#fa8880');
+      assert.equal(Color.derive('#a43b38', -0.4, 1), '#5d0008');
+    });
+
+    it('should return pure white and black at the ends', () => {
+      for (const color of ['#a43b38', '#ffff00', '#0000ff', '#000000', '#ffffff']) {
+        assert.equal(Color.derive(color, 1, 2), '#ffffff');
+        assert.equal(Color.derive(color, -1, 2), '#000000');
+      }
+    });
+
+    it('should take the lightness of the target, but not its hue', () => {
+      const target = '#1a1a2e';
+      const result = Color.derive('#a43b38', 0.5, 1, target);
+
+      assert.ok(Color.luminance(result) < Color.luminance('#a43b38'));
+      assert.ok(Color.luminance(result) > Color.luminance(target));
+
+      const [r, g, b] = channels(result);
+
+      assert.ok(r > g && r > b);
+
+      const [gray, ...rest] = channels(Color.derive('#808080', 1, 1, '#0000ff'));
+
+      assert.deepEqual(rest, [gray, gray]);
+    });
+
+    it('should keep gray gray and turn a color gray without chroma', () => {
+      for (const result of [
+        Color.derive('#808080', 0.3, 2),
+        Color.derive('#a43b38', 0, 0),
+        Color.derive('#1034b1', 0.5, 0),
+      ]) {
+        const [r, g, b] = channels(result);
+
+        assert.ok(r === g && g === b, result);
+      }
+    });
+
+    it('should reduce the chroma instead of clipping a channel', () => {
+      // Clipping would give #398cff, #ff6954 and #42ff3b.
+      assert.equal(Color.derive('#0000ff', 0.5, 1), '#79a4ff');
+      assert.equal(Color.derive('#ff0000', 0.5, 1), '#ffa89b');
+      assert.equal(Color.derive('#00ff00', 0.5, 1), '#b7ffb0');
+    });
+
+    it('should carry the alpha channel of the color over', () => {
+      assert.equal(Color.derive('#a43b3880', 0.5, 1), '#fa888080');
+      assert.equal(Color.derive('#a43b3880', 1, 1), '#ffffff80');
+      assert.equal(Color.derive('#a43b3880', -1, 1), '#00000080');
+    });
+
+    it('should ignore the alpha channel of the target', () => {
+      assert.equal(
+        Color.derive('#a43b38', 0.5, 1, '#1a1a2e00'),
+        Color.derive('#a43b38', 0.5, 1, '#1a1a2e'),
+      );
+    });
+
+    it('should accept short, uppercase and unprefixed values', () => {
+      assert.equal(Color.derive('0AF', 0, 1), '#00aaff');
+      assert.equal(Color.derive('#0af8', 0, 1), '#00aaff88');
+    });
+  });
 });

@@ -28,6 +28,8 @@ void main() {
     'glassAvatars': read('avatars/glass.json'),
     'hiddenStyle': read('styles/hidden.json'),
     'hiddenAvatars': read('avatars/hidden.json'),
+    'derivedStyle': read('styles/derived.json'),
+    'derivedAvatars': read('avatars/derived.json'),
   };
 
   final buffer = StringBuffer()

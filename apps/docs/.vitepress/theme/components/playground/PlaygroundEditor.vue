@@ -10,6 +10,7 @@
 import { computed, inject, ref, watch } from 'vue';
 import { computedAsync, useDebounceFn } from '@vueuse/core';
 import { capitalCase } from 'change-case';
+import { Link2 } from '@lucide/vue';
 import { Avatar } from '@dicebear/core';
 import useStore from '@theme/stores/playground';
 import { clonePlain, loadAvatarStyle } from '@theme/utils/avatar/style';
@@ -205,6 +206,7 @@ const FALLBACK_BACKGROUNDS = [
 type Tile =
   | { kind: 'variant'; id: string; label: string; value: string }
   | { kind: 'none'; id: string; label: string }
+  | { kind: 'derived'; id: string; label: string }
   | { kind: 'color'; id: string; label: string; value: string }
   | { kind: 'custom'; id: string; label: string; value: string };
 
@@ -239,7 +241,7 @@ const drawn = computedAsync<Drawn[]>(async () => {
   try {
     const style = await loadAvatarStyle(styleName);
     const draw = (extra: Record<string, unknown>) =>
-      new Avatar(style, { ...clonePlain(base), ...extra }).toDataUri();
+      new Avatar(style, clonePlain({ ...base, ...extra })).toDataUri();
     const resolved = new Avatar(style, clonePlain(base)).toJSON()
       .options as Record<string, unknown>;
 
@@ -281,7 +283,7 @@ const drawn = computedAsync<Drawn[]>(async () => {
       return result;
     }
 
-    const { key, name, defaultValues } = tab.info;
+    const { key, name, defaultValues, derivedFrom } = tab.info;
     const background = name === 'background';
     const values =
       background && defaultValues.length === 0
@@ -309,6 +311,17 @@ const drawn = computedAsync<Drawn[]>(async () => {
         active: own !== null,
       },
     ];
+
+    // Back to the color the style calculates. `draw` drops an undefined option.
+    if (derivedFrom) {
+      result.push({
+        kind: 'derived',
+        id: 'derived',
+        label: `Follow the ${capitalCase(derivedFrom).toLowerCase()} color`,
+        src: draw({ [key]: undefined }),
+        active: pinned === undefined,
+      });
+    }
 
     if (background) {
       result.push({
@@ -373,6 +386,8 @@ function pick(tile: Drawn) {
 
   if (tile.kind === 'none') {
     options[tab.info.key] = [];
+  } else if (tile.kind === 'derived') {
+    delete options[tab.info.key];
   } else if (tile.kind === 'color') {
     options[tab.info.key] = [tile.value];
   }
@@ -458,6 +473,13 @@ function onOwnColor(event: Event) {
               class="pg-editor-badge is-none"
               aria-hidden="true"
             />
+            <span
+              v-else-if="tile.kind === 'derived'"
+              class="pg-editor-badge is-derived"
+              aria-hidden="true"
+            >
+              <Link2 :size="12" :stroke-width="2.5" />
+            </span>
           </button>
         </template>
       </div>
@@ -540,8 +562,9 @@ function onOwnColor(event: Event) {
     }
   }
 
-  /* A mark in the corner for the two tiles that are not a value: the
-     color wheel of one's own color, the struck circle of none. */
+  /* A mark in the corner for the tiles that are not a value: the color wheel
+     of one's own color, the struck circle of none, the link of a color that
+     follows another one. */
   &-badge {
     position: absolute;
     right: 6px;
@@ -562,6 +585,14 @@ function onOwnColor(event: Event) {
         #d946ef,
         #ef4444
       );
+    }
+
+    &.is-derived {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--db-paper);
+      color: var(--db-ink);
     }
 
     &.is-none {

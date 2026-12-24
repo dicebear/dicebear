@@ -1,3 +1,4 @@
+import { getExportedColorGroups } from '@shared/derivedColors';
 import { errorMessage } from '@shared/errors';
 import { hasPendingChanges } from '@shared/normalize';
 import { Button } from '@/components/ui/button';
@@ -41,7 +42,7 @@ export function StyleFooter() {
 
   if (status === 'loaded' && data) {
     const components = Object.values(data.components).filter((group) => !group.extendsGroup).length;
-    const palettes = Object.values(data.colors).filter((group) => group.isUsedByComponents).length;
+    const palettes = getExportedColorGroups(data).size;
 
     statusText = `${components} component${components === 1 ? '' : 's'}, ${palettes} palette${palettes === 1 ? '' : 's'}`;
   }

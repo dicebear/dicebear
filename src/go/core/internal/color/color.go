@@ -1,9 +1,10 @@
 // Package color holds the color helpers used by the DiceBear renderer and the
 // option resolver: hex normalization, WCAG relative luminance, contrast sorting,
-// and exclusion and minimum contrast filtering.
+// exclusion and minimum contrast filtering, and derived tones.
 package color
 
 import (
+	"fmt"
 	"math"
 	"sort"
 	"strconv"
@@ -169,6 +170,125 @@ func FilterMinContrast(candidates []string, references []MinContrast) []string {
 	return passing
 }
 
+// Derive calculates a tone of a color: the hue stays, the lightness moves the
+// share lightness of the way to its target, the chroma is multiplied by chroma.
+// The target is the lightness of toward. When toward is empty, the target is
+// white for a positive and black for a negative lightness. A result outside
+// sRGB loses chroma until it fits. The alpha channel is carried over.
+//
+// It works in OKLab, with nothing but basic arithmetic and comparisons: those
+// are exactly specified, so every language port gets the same color. Do not
+// replace the cube root with math.Cbrt or reorder the terms, and keep the
+// float64 conversion around every product (see Luminance).
+//
+// See https://bottosson.github.io/posts/oklab/
+func Derive(color string, lightness, chroma float64, toward string) string {
+	hex := ToHex(color)
+	alpha := hex[min(7, len(hex)):]
+	source := toOklab(color)
+
+	target := 1.0
+	if toward != "" {
+		target = toOklab(toward)[0]
+	} else if lightness < 0 {
+		target = 0
+	}
+
+	l := source[0] + float64((target-source[0])*math.Abs(lightness))
+	a := float64(source[1] * chroma)
+	b := float64(source[2] * chroma)
+
+	if l <= 0 {
+		return "#000000" + alpha
+	}
+
+	if l >= 1 {
+		return "#ffffff" + alpha
+	}
+
+	rgb := fromOklab(l, a, b)
+
+	if !isInGamut(rgb) {
+		low, high := 0.0, 1.0
+
+		for i := 0; i < 20; i++ {
+			middle := (low + high) / 2
+
+			if isInGamut(fromOklab(l, float64(a*middle), float64(b*middle))) {
+				low = middle
+			} else {
+				high = middle
+			}
+		}
+
+		rgb = fromOklab(l, float64(a*low), float64(b*low))
+	}
+
+	return fmt.Sprintf(
+		"#%02x%02x%02x%s",
+		delinearize(rgb[0]), delinearize(rgb[1]), delinearize(rgb[2]), alpha,
+	)
+}
+
+// toOklab converts a hex color into OKLab.
+func toOklab(hex string) [3]float64 {
+	red, green, blue := ParseHex(hex)
+	r, g, b := linearize(red), linearize(green), linearize(blue)
+
+	l := cbrt(float64(0.4122214708*r) + float64(0.5363325363*g) + float64(0.0514459929*b))
+	m := cbrt(float64(0.2119034982*r) + float64(0.6806995451*g) + float64(0.1073969566*b))
+	s := cbrt(float64(0.0883024619*r) + float64(0.2817188376*g) + float64(0.6299787005*b))
+
+	return [3]float64{
+		float64(0.2104542553*l) + float64(0.793617785*m) - float64(0.0040720468*s),
+		float64(1.9779984951*l) - float64(2.428592205*m) + float64(0.4505937099*s),
+		float64(0.0259040371*l) + float64(0.7827717662*m) - float64(0.808675766*s),
+	}
+}
+
+// fromOklab converts an OKLab color into linear-light sRGB. Channels leave the
+// range from 0 to 1 when sRGB cannot show the color.
+func fromOklab(l, a, b float64) [3]float64 {
+	x := l + float64(0.3963377774*a) + float64(0.2158037573*b)
+	y := l - float64(0.1055613458*a) - float64(0.0638541728*b)
+	z := l - float64(0.0894841775*a) - float64(1.291485548*b)
+	x3 := float64(float64(x*x) * x)
+	y3 := float64(float64(y*y) * y)
+	z3 := float64(float64(z*z) * z)
+
+	return [3]float64{
+		float64(4.0767416621*x3) - float64(3.3077115913*y3) + float64(0.2309699292*z3),
+		float64(-1.2684380046*x3) + float64(2.6097574011*y3) - float64(0.3413193965*z3),
+		float64(-0.0041960863*x3) - float64(0.7034186147*y3) + float64(1.707614701*z3),
+	}
+}
+
+// isInGamut reports whether sRGB can show a linear-light color. The tolerance
+// keeps colors on the edge of the range, which the round trip moves by a tiny
+// amount.
+func isInGamut(rgb [3]float64) bool {
+	for _, v := range rgb {
+		if v < -0.0001 || v > 1.0001 {
+			return false
+		}
+	}
+	return true
+}
+
+// cbrt is the cube root by Newton's method with a fixed number of steps. 24 are
+// enough for the smallest value an 8-bit color leads to.
+func cbrt(x float64) float64 {
+	if x <= 0 {
+		return 0
+	}
+
+	y := 1.0
+	for i := 0; i < 24; i++ {
+		y = (float64(2*y) + x/float64(y*y)) / 3
+	}
+	return y
+}
+
 // contrastRatio returns the WCAG 2.1 contrast ratio between two relative
 // luminances, from 1 to 21.
 func contrastRatio(a, b float64) float64 {
@@ -237,4 +357,23 @@ var linearized = [256]float64{
 // linearize converts an 8-bit sRGB channel value into linear-light space.
 func linearize(c uint8) float64 {
 	return linearized[c]
+}
+
+// delinearize converts a linear-light value into the 8-bit sRGB channel value
+// with the nearest entry in the table. Values outside the range from 0 to 1 are
+// clamped.
+func delinearize(value float64) int {
+	low, high := 0, 255
+
+	for low < high {
+		middle := (low + high + 1) / 2
+
+		if value >= (linearized[middle-1]+linearized[middle])/2 {
+			low = middle
+		} else {
+			high = middle - 1
+		}
+	}
+
+	return low
 }

@@ -1,5 +1,7 @@
 import type { StyleDefinition } from '@dicebear/core';
 import type { AvatarUniqueCount } from '@theme/types';
+import { normalizeHex } from './colors.ts';
+import { deriveColor } from './deriveColor.ts';
 
 // Locally-mirrored granular pieces of @dicebear/core's `StyleDefinition` —
 // the core only re-exports the root type, but we need to address the nested
@@ -219,6 +221,10 @@ function addOutcome(target: Outcomes, mask: GroupMask, count: bigint): void {
 
 class GroupIndex {
   readonly #bits = new Map<string, GroupMask>();
+  // The bit of a group together with the bits of the groups it is calculated
+  // from. A derived color shows what they picked, on an avatar that does not
+  // draw them too.
+  readonly #shown = new Map<string, GroupMask>();
 
   // The renderer paints a `background` group behind every avatar without
   // any element referencing it (Renderer.ts, `#renderBackground`), so it
@@ -226,18 +232,31 @@ class GroupIndex {
   readonly always: GroupMask;
 
   constructor(definition: StyleDefinition) {
-    Object.keys(definition.colors ?? {}).forEach((name, i) => {
+    const entries = Object.entries(definition.colors ?? {});
+
+    entries.forEach(([name], i) => {
       this.#bits.set(name, 1n << BigInt(i));
     });
 
-    this.always = this.#bits.get('background') ?? 0n;
+    for (const [name, group] of entries) {
+      let mask = this.bitOf(name);
+
+      if (group.derivedFrom !== undefined) {
+        mask |= this.bitOf(group.derivedFrom);
+        mask |= group.toward === undefined ? 0n : this.bitOf(group.toward);
+      }
+
+      this.#shown.set(name, mask);
+    }
+
+    this.always = this.#shown.get('background') ?? 0n;
   }
 
   maskOf(node: unknown): GroupMask {
     let mask = this.always;
 
     for (const name of scanElements(node).colors) {
-      mask |= this.#bits.get(name) ?? 0n;
+      mask |= this.#shown.get(name) ?? 0n;
     }
 
     return mask;
@@ -559,27 +578,6 @@ function componentChoices(
   };
 }
 
-function normalizeHex(input: string): string {
-  let raw = input.trim();
-
-  if (raw.startsWith('#')) {
-    raw = raw.slice(1);
-  }
-
-  if (raw.length === 3) {
-    raw = raw
-      .split('')
-      .map((c) => c + c)
-      .join('');
-  }
-
-  if (raw.length === 8) {
-    raw = raw.slice(0, 6);
-  }
-
-  return '#' + raw.toLowerCase();
-}
-
 function linearizeChannel(channel: number): number {
   const s = channel / 255;
 
@@ -648,6 +646,8 @@ type Palette = {
   contrastTo: number | undefined;
   notEqualTo: number[];
   minContrast: { group: number; ratio: number }[];
+  /** The groups a derived color is calculated from. */
+  derived: { source: number; toward: number | undefined } | undefined;
   /** The groups the pick depends on, each once. */
   references: number[];
   /** The positions left to pick from, by what the references picked. */
@@ -685,7 +685,43 @@ class ColorCounter {
     const position = (name: string | undefined) =>
       name === undefined ? undefined : positions.get(name);
 
+    const paletteSwatches = (index: number | undefined): Swatch[] =>
+      index === undefined ? [] : (entries[index][1].values ?? []).map(toSwatch);
+
     this.#palettes = entries.map(([name, group]) => {
+      if (group.derivedFrom !== undefined) {
+        const source = position(group.derivedFrom);
+        const toward = position(group.toward);
+
+        // The core refuses a definition with an unknown source.
+        if (source === undefined) {
+          throw new RangeError(`The color ${name} has no source.`);
+        }
+
+        // One color for every pair of picks, the source counting first.
+        const targets = paletteSwatches(toward);
+        const swatches = paletteSwatches(source).flatMap(({ hex }) =>
+          (targets.length > 0 ? targets : [undefined]).map((target) =>
+            toSwatch(
+              deriveColor(hex, group.lightness, group.chroma, target?.hex),
+            ),
+          ),
+        );
+
+        return {
+          bit: groups.bitOf(name),
+          swatches,
+          contrastTo: undefined,
+          notEqualTo: [],
+          minContrast: [],
+          derived: { source, toward },
+          references: [
+            ...new Set(toward === undefined ? [source] : [source, toward]),
+          ],
+          candidates: new Map<number, readonly number[]>(),
+        };
+      }
+
       const contrastTo = position(group.contrastTo);
       const notEqualTo = (group.notEqualTo ?? [])
         .map(position)
@@ -704,6 +740,7 @@ class ColorCounter {
         contrastTo,
         notEqualTo,
         minContrast,
+        derived: undefined,
         references: [
           ...new Set([
             ...(contrastTo === undefined ? [] : [contrastTo]),
@@ -821,9 +858,23 @@ class ColorCounter {
     }
   }
 
-  // The rules apply in the order of Resolver.#resolveColor.
+  // The rules apply in the order of Resolver.#resolveColor. A derived color
+  // leaves nothing to pick: the picks it is calculated from decide.
   #candidates(group: number, picks: readonly number[]): readonly number[] {
     const palette = this.#palettes[group];
+
+    if (palette.derived) {
+      const { source, toward } = palette.derived;
+      const targets =
+        toward === undefined ? 1 : this.#palettes[toward].swatches.length;
+
+      return [
+        toward === undefined
+          ? picks[source]
+          : picks[source] * targets + picks[toward],
+      ];
+    }
+
     let key = 0;
 
     for (const ref of palette.references) {

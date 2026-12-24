@@ -11,8 +11,8 @@ use super::{check, collected, style_schema};
 use crate::error::Error;
 
 /// Validates a style definition against `definition.json`, then checks its
-/// aliases, its `hides` references, its component references for cycles, and
-/// its animation keyframe order.
+/// aliases, its `hides` references, its component references for cycles, the
+/// sources of its derived colors, and its animation keyframe order.
 pub(crate) fn style(instance: &Value) -> Result<(), Error> {
     check(&style_schema::VALIDATOR, instance)?;
 
@@ -21,6 +21,7 @@ pub(crate) fn style(instance: &Value) -> Result<(), Error> {
     validate_aliases(components)?;
     validate_hides(components)?;
     validate_component_cycles(components)?;
+    validate_derived_colors(instance.get("colors").and_then(Value::as_object))?;
     validate_animations(instance)
 }
 
@@ -279,6 +280,45 @@ fn validate_component_cycles(components: Option<&Map<String, Value>>) -> Result<
     for name in references.keys() {
         if !done.contains(name) {
             visit(name, &references, &mut on_stack, &mut done, &mut errors);
+        }
+    }
+
+    collected(errors)
+}
+
+/// Verifies that `derivedFrom` and `toward` name colors of the style that have a
+/// palette. A color derived from a derived one would need a rule for which step
+/// a user option replaces, so chains are not allowed. `toward` may name
+/// `background` without a declaration, since users can set that color for every
+/// style. Constraints of a palette can still close a circle with a derived
+/// color, which the resolver reports.
+fn validate_derived_colors(colors: Option<&Map<String, Value>>) -> Result<(), Error> {
+    let Some(colors) = colors else {
+        return Ok(());
+    };
+
+    let mut errors: Vec<String> = Vec::new();
+
+    for (name, color) in colors {
+        if color.get("derivedFrom").is_none() {
+            continue;
+        }
+
+        for field in ["derivedFrom", "toward"] {
+            let Some(target) = color.get(field).and_then(Value::as_str) else {
+                continue;
+            };
+
+            match colors.get(target) {
+                None if field == "toward" && target == "background" => {}
+                None => errors.push(format!(
+                    "/colors/{name}/{field} references unknown color \"{target}\""
+                )),
+                Some(color) if color.get("derivedFrom").is_some() => errors.push(format!(
+                    "/colors/{name}/{field} references derived color \"{target}\" — chains are not allowed"
+                )),
+                Some(_) => {}
+            }
         }
     }
 

@@ -29,7 +29,9 @@ fn options_descriptor_describes_components_and_colors() {
             "colors": {
                 "fill": { "values": ["#000000"] },
                 "outline": { "values": ["#111111", "#eeeeee"], "contrastTo": "fill", "notEqualTo": ["fill"] },
-                "brows": { "values": ["#111111", "#eeeeee"], "minContrast": { "fill": 1.4, "outline": 2 } }
+                "brows": { "values": ["#111111", "#eeeeee"], "minContrast": { "fill": 1.4, "outline": 2 } },
+                "light": { "derivedFrom": "fill", "toward": "background", "lightness": 0.5 },
+                "dark": { "derivedFrom": "outline", "lightness": -0.5 }
             }
         }"##,
     )
@@ -68,6 +70,16 @@ fn options_descriptor_describes_components_and_colors() {
     );
     assert!(descriptor["fillColor"].get("minContrast").is_none());
     assert!(descriptor["backgroundColor"].get("minContrast").is_none());
+    // A derived color names its source and target.
+    assert_eq!(
+        descriptor["lightColor"],
+        json!({ "type": "color", "list": true, "derivedFrom": "fill", "toward": "background" })
+    );
+    assert_eq!(
+        descriptor["darkColor"],
+        json!({ "type": "color", "list": true, "derivedFrom": "outline" })
+    );
+    assert!(descriptor["fillColor"].get("derivedFrom").is_none());
 }
 
 #[test]

@@ -201,6 +201,19 @@ public class PrimitiveParityTests
                 Strings(testCase["result"]).SequenceEqual(actual),
                 $"filterMinContrast {Text(testCase, "id")}: got {string.Join(" ", actual)}");
         }
+
+        foreach (var testCase in Cases(fixture["derive"]!))
+        {
+            var actual = Color.Derive(
+                Text(testCase, "color"),
+                Value<double>(testCase, "lightness"),
+                Value<double>(testCase, "chroma"),
+                testCase["toward"]?.GetValue<string>());
+
+            Assert.True(
+                Text(testCase, "result") == actual,
+                $"derive {testCase.ToJsonString()}: got {actual}");
+        }
     }
 
     /// <summary>

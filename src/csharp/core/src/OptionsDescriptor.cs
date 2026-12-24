@@ -147,6 +147,19 @@ namespace DiceBear
                     field["minContrast"] = minContrast;
                 }
 
+                var derivedFrom = hasColor ? color.DerivedFrom() : null;
+                var toward = hasColor ? color.Toward() : null;
+
+                if (derivedFrom is not null)
+                {
+                    field["derivedFrom"] = derivedFrom;
+                }
+
+                if (toward is not null)
+                {
+                    field["toward"] = toward;
+                }
+
                 descriptor[name + "Color"] = field;
                 descriptor[name + "ColorFill"] = new JsonObject
                 {

@@ -140,6 +140,141 @@ export class Color {
   }
 
   /**
+   * Calculates a tone of a color: the hue stays, the lightness moves the share
+   * `lightness` of the way to its target, the chroma is multiplied by `chroma`.
+   * The target is the lightness of `toward`. Without it, the target is white
+   * for a positive and black for a negative `lightness`. A result outside sRGB
+   * loses chroma until it fits. The alpha channel is carried over.
+   *
+   * Works in OKLab, with nothing but basic arithmetic and comparisons: those
+   * are exactly specified, so every language port gets the same color. Do not
+   * replace the cube root with `Math.cbrt` or reorder the terms.
+   *
+   * @see https://bottosson.github.io/posts/oklab/
+   */
+  static derive(
+    color: string,
+    lightness: number,
+    chroma: number,
+    toward?: string,
+  ): string {
+    const alpha = this.toHex(color).slice(7);
+    const [sourceL, sourceA, sourceB] = this.#toOklab(color);
+    const target =
+      toward === undefined ? (lightness < 0 ? 0 : 1) : this.#toOklab(toward)[0];
+
+    const l = sourceL + (target - sourceL) * Math.abs(lightness);
+    const a = sourceA * chroma;
+    const b = sourceB * chroma;
+
+    if (l <= 0) {
+      return '#000000' + alpha;
+    }
+
+    if (l >= 1) {
+      return '#ffffff' + alpha;
+    }
+
+    let rgb = this.#fromOklab(l, a, b);
+
+    if (!this.#isInGamut(rgb)) {
+      let low = 0;
+      let high = 1;
+
+      for (let i = 0; i < 20; i++) {
+        const middle = (low + high) / 2;
+
+        if (this.#isInGamut(this.#fromOklab(l, a * middle, b * middle))) {
+          low = middle;
+        } else {
+          high = middle;
+        }
+      }
+
+      rgb = this.#fromOklab(l, a * low, b * low);
+    }
+
+    return (
+      '#' +
+      rgb
+        .map((v) => this.#delinearize(v).toString(16).padStart(2, '0'))
+        .join('') +
+      alpha
+    );
+  }
+
+  /**
+   * Converts a hex color into OKLab.
+   */
+  static #toOklab(hex: string): [number, number, number] {
+    const rgb = this.parseHex(hex);
+    const r = this.#linearize(rgb[0]);
+    const g = this.#linearize(rgb[1]);
+    const b = this.#linearize(rgb[2]);
+
+    const l = this.#cbrt(
+      0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b,
+    );
+    const m = this.#cbrt(
+      0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b,
+    );
+    const s = this.#cbrt(
+      0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b,
+    );
+
+    return [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ];
+  }
+
+  /**
+   * Converts an OKLab color into linear-light sRGB. Channels leave the range
+   * from 0 to 1 when sRGB cannot show the color.
+   */
+  static #fromOklab(l: number, a: number, b: number): [number, number, number] {
+    const x = l + 0.3963377774 * a + 0.2158037573 * b;
+    const y = l - 0.1055613458 * a - 0.0638541728 * b;
+    const z = l - 0.0894841775 * a - 1.291485548 * b;
+    const x3 = x * x * x;
+    const y3 = y * y * y;
+    const z3 = z * z * z;
+
+    return [
+      4.0767416621 * x3 - 3.3077115913 * y3 + 0.2309699292 * z3,
+      -1.2684380046 * x3 + 2.6097574011 * y3 - 0.3413193965 * z3,
+      -0.0041960863 * x3 - 0.7034186147 * y3 + 1.707614701 * z3,
+    ];
+  }
+
+  /**
+   * Whether sRGB can show a linear-light color. The tolerance keeps colors on
+   * the edge of the range, which the round trip moves by a tiny amount.
+   */
+  static #isInGamut(rgb: readonly number[]): boolean {
+    return rgb.every((v) => v >= -0.0001 && v <= 1.0001);
+  }
+
+  /**
+   * Cube root by Newton's method with a fixed number of steps. 24 are enough
+   * for the smallest value an 8-bit color leads to.
+   */
+  static #cbrt(x: number): number {
+    if (x <= 0) {
+      return 0;
+    }
+
+    let y = 1;
+
+    for (let i = 0; i < 24; i++) {
+      y = (2 * y + x / (y * y)) / 3;
+    }
+
+    return y;
+  }
+
+  /**
    * WCAG 2.1 contrast ratio between two relative luminances, from 1 to 21.
    */
   static #contrastRatio(a: number, b: number): number {
@@ -248,5 +383,28 @@ export class Color {
    */
   static #linearize(channel: number): number {
     return Color.#LINEARIZED[channel];
+  }
+
+  /**
+   * Converts a linear-light value into the 8-bit sRGB channel value with the
+   * nearest entry in the table. Values outside the range from 0 to 1 are
+   * clamped.
+   */
+  static #delinearize(value: number): number {
+    const table = Color.#LINEARIZED;
+    let low = 0;
+    let high = 255;
+
+    while (low < high) {
+      const middle = (low + high + 1) >> 1;
+
+      if (value >= (table[middle - 1] + table[middle]) / 2) {
+        low = middle;
+      } else {
+        high = middle - 1;
+      }
+    }
+
+    return low;
   }
 }

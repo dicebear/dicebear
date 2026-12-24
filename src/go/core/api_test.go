@@ -61,7 +61,9 @@ func TestOptionsDescriptorDescribesComponentsAndColors(t *testing.T) {
 		"colors": {
 			"fill": { "values": ["#000000"] },
 			"outline": { "values": ["#111111", "#eeeeee"], "contrastTo": "fill", "notEqualTo": ["fill"] },
-			"brows": { "values": ["#111111", "#eeeeee"], "minContrast": { "fill": 1.4, "outline": 2 } }
+			"brows": { "values": ["#111111", "#eeeeee"], "minContrast": { "fill": 1.4, "outline": 2 } },
+			"light": { "derivedFrom": "fill", "toward": "background", "lightness": 0.5 },
+			"dark": { "derivedFrom": "outline", "lightness": -0.5 }
 		}
 	}`)
 
@@ -110,6 +112,20 @@ func TestOptionsDescriptorDescribesComponentsAndColors(t *testing.T) {
 	}
 	if _, ok := fillColor["minContrast"]; ok {
 		t.Errorf("fillColor = %v, want no minContrast", fillColor)
+	}
+
+	if _, ok := fillColor["derivedFrom"]; ok {
+		t.Errorf("fillColor = %v, want no derivedFrom", fillColor)
+	}
+
+	// A derived color names its source and target.
+	for key, want := range map[string]map[string]any{
+		"lightColor": {"type": "color", "list": true, "derivedFrom": "fill", "toward": "background"},
+		"darkColor":  {"type": "color", "list": true, "derivedFrom": "outline"},
+	} {
+		if got, _ := descriptor[key].(map[string]any); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s = %v, want %v", key, descriptor[key], want)
+		}
 	}
 
 	// A minimum keeps the notation of the definition in JSON, and the field is

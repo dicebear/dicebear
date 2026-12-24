@@ -9,7 +9,7 @@ use DiceBear\Error\StyleValidationError;
 /**
  * Validates style definitions. Runs {@see StyleSchemaValidator} first, then
  * the checks the schema cannot express: alias targets, `hides` references,
- * component cycles and keyframe order.
+ * component cycles, the sources of derived colors and keyframe order.
  *
  * @internal
  */
@@ -30,6 +30,7 @@ class StyleValidator
         self::validateAliases($definition);
         self::validateHides($definition);
         self::validateComponentCycles($definition);
+        self::validateDerivedColors($definition);
         self::validateAnimations($definition);
     }
 
@@ -265,6 +266,54 @@ class StyleValidator
         foreach (array_keys($references) as $name) {
             if (!isset($done[$name])) {
                 $visit((string) $name);
+            }
+        }
+
+        if (count($errors) > 0) {
+            throw new StyleValidationError($errors);
+        }
+    }
+
+    /**
+     * Verifies that `derivedFrom` and `toward` name colors of the style that
+     * have a palette. A color derived from a derived one would need a rule for
+     * which step a user option replaces, so chains are not allowed. `toward` may
+     * name `background` without a declaration, since users can set that color
+     * for every style. Constraints of a palette can still close a circle with a
+     * derived color, which the resolver reports.
+     *
+     * @param array<string, mixed> $definition
+     */
+    private static function validateDerivedColors(array $definition): void
+    {
+        $colors = $definition['colors'] ?? [];
+        $errors = [];
+
+        foreach ($colors as $name => $data) {
+            if (!isset($data['derivedFrom'])) {
+                continue;
+            }
+
+            foreach (['derivedFrom', 'toward'] as $field) {
+                $target = $data[$field] ?? null;
+
+                if ($target === null) {
+                    continue;
+                }
+
+                if (!isset($colors[$target])) {
+                    if ($field !== 'toward' || $target !== 'background') {
+                        $errors[] = [
+                            'instancePath' => "/colors/{$name}/{$field}",
+                            'message' => "references unknown color \"{$target}\"",
+                        ];
+                    }
+                } elseif (isset($colors[$target]['derivedFrom'])) {
+                    $errors[] = [
+                        'instancePath' => "/colors/{$name}/{$field}",
+                        'message' => "references derived color \"{$target}\" — chains are not allowed",
+                    ];
+                }
             }
         }
 

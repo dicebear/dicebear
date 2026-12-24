@@ -112,6 +112,14 @@ impl<'a> OptionsDescriptor<'a> {
                 field.insert("minContrast".into(), json!(min_contrast));
             }
 
+            if let Some(derived_from) = colors.get(&name).and_then(|c| c.derived_from()) {
+                field.insert("derivedFrom".into(), json!(derived_from));
+            }
+
+            if let Some(toward) = colors.get(&name).and_then(|c| c.toward()) {
+                field.insert("toward".into(), json!(toward));
+            }
+
             result.insert(format!("{name}Color"), Value::Object(field));
             result.insert(
                 format!("{name}ColorFill"),

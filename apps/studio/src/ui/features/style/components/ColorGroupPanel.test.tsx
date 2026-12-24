@@ -1,12 +1,12 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { ColorGroupSettings, ExportData } from '@shared/types';
+import type { ColorDerivation, ColorGroupSettings, ExportData } from '@shared/types';
 import { useAppStore } from '@/store';
 import { ColorGroupPanel } from './ColorGroupPanel';
 
 const group = (patch: Partial<ColorGroupSettings> = {}, isUsedByComponents = true) => ({
-  settings: { notEqualTo: {}, contrastTo: null, minContrast: {}, ...patch },
+  settings: { notEqualTo: {}, contrastTo: null, minContrast: {}, derivation: null, ...patch },
   isUsedByComponents,
   collection: {},
 });
@@ -161,7 +161,7 @@ describe('ColorGroupPanel and groups that depend on each other', () => {
     });
     // jsdom has no scrolling, the list scrolls to the chosen entry.
     Element.prototype.scrollIntoView ??= () => {};
-    screen.getByRole('combobox').focus();
+    screen.getByRole('combobox', { name: 'Strongest contrast to' }).focus();
     await user.keyboard('{Enter}');
 
     const enabled = screen
@@ -185,5 +185,171 @@ describe('ColorGroupPanel and groups that depend on each other', () => {
 
     expect(field('constructor')).toBeDisabled();
     expect(toggle('constructor')).toBeDisabled();
+  });
+});
+
+describe('ColorGroupPanel and calculated colors', () => {
+  afterEach(cleanup);
+
+  const palette = (...values: string[]) => ({
+    ...group(),
+    collection: Object.fromEntries(values.map((value, i) => [`0${i}`, { id: value, name: `0${i}`, value }])),
+  });
+  const derived = (patch: Partial<ColorDerivation> = {}) =>
+    group({ derivation: { derivedFrom: 'icon', toward: null, lightness: 0.5, chroma: 1, ...patch } });
+
+  function show(name: string, colors: ExportData['colors'], backgroundColorGroupName = '') {
+    useAppStore.getState().setStyleData({
+      frame: { id: 'frame', settings: { backgroundColorGroupName } as ExportData['frame']['settings'] },
+      components: {},
+      colors,
+    });
+    render(<ColorGroupPanel group={name} />);
+  }
+
+  const derivation = (name = 'light') => useAppStore.getState().style.data!.colors[name].settings.derivation;
+  const select = (name: string) => screen.getByRole('combobox', { name });
+
+  /** Opens a list and returns the entries that can be chosen. */
+  async function open(name: string) {
+    Element.prototype.scrollIntoView ??= () => {};
+    select(name).focus();
+    await userEvent.keyboard('{Enter}');
+
+    return screen
+      .getAllByRole('option')
+      .filter((option) => option.getAttribute('aria-disabled') !== 'true')
+      .map((option) => option.textContent);
+  }
+
+  async function choose(name: string, option: string) {
+    await open(name);
+    screen.getByRole('option', { name: option }).focus();
+    await userEvent.keyboard('{Enter}');
+  }
+
+  it('starts a calculation and takes the rules off the panel, but keeps them', async () => {
+    show('light', { icon: palette('a43b38'), light: group({ minContrast: { icon: 2 } }) });
+    await choose('Calculated from', 'icon');
+
+    expect(derivation()).toEqual({ derivedFrom: 'icon', toward: null, lightness: 0.5, chroma: 1 });
+    expect(screen.queryByText('Minimum contrast to')).toBeNull();
+
+    await choose('Calculated from', 'None');
+
+    expect(derivation()).toBeNull();
+    expect(field('icon')).toHaveDisplayValue('2');
+  });
+
+  it('keeps the numbers when another source is chosen', async () => {
+    show('light', { icon: palette(), other: palette(), light: derived({ lightness: 0.2, chroma: 0.75 }) });
+    await choose('Calculated from', 'other');
+
+    expect(derivation()).toEqual({ derivedFrom: 'other', toward: null, lightness: 0.2, chroma: 0.75 });
+  });
+
+  it('offers palettes no layer uses, and nothing that is calculated or depends on the group', async () => {
+    show('light', {
+      icon: palette(),
+      unused: group({}, false),
+      dark: derived(),
+      ring: group({ minContrast: { light: 2 } }),
+      light: group(),
+    });
+
+    expect(await open('Calculated from')).toEqual(['None', 'icon', 'unused']);
+    // Without a background in the style there is no color to start from.
+    expect(screen.queryByRole('option', { name: 'background' })).toBeNull();
+  });
+
+  it('can go toward a background the style does not have', async () => {
+    show('light', { icon: palette('a43b38'), dark: derived(), light: derived({ lightness: -0.5 }) });
+
+    expect(await open('Toward')).toEqual(['White or black', 'background', 'icon']);
+    await userEvent.keyboard('{Escape}');
+    await choose('Toward', 'background');
+
+    expect(derivation()).toMatchObject({ toward: 'background', lightness: 0.5 });
+    expect(screen.getByText(/has no background color/)).toBeInTheDocument();
+  });
+
+  it('has a direction only without a target', async () => {
+    show('light', { icon: palette(), light: derived() });
+    await userEvent.clear(field('Lightness'));
+    await userEvent.type(field('Lightness'), '-3{Enter}');
+
+    expect(derivation()!.lightness).toBe(-1);
+
+    cleanup();
+    show('light', { icon: palette(), light: derived({ toward: 'icon' }) });
+    await userEvent.clear(field('Lightness'));
+    await userEvent.type(field('Lightness'), '-3{Enter}');
+    await userEvent.clear(field('Chroma'));
+    await userEvent.type(field('Chroma'), '9{Enter}');
+
+    expect(derivation()).toMatchObject({ lightness: 0, chroma: 2 });
+  });
+
+  it('moves the slider in clean steps', async () => {
+    show('light', { icon: palette(), light: derived({ lightness: -0.9 }) });
+    screen.getAllByRole('slider')[0].focus();
+
+    for (let value = -85; value <= 100; value += 5) {
+      await userEvent.keyboard('{ArrowRight}');
+      expect(derivation()!.lightness).toBe(value / 100);
+    }
+  });
+
+  it('shows what becomes of every color, in the order of the definition', () => {
+    show('light', {
+      icon: {
+        ...group(),
+        collection: { '02': { id: 'b', name: '02', value: '1034b1' }, '01': { id: 'a', name: '01', value: 'a43b38' } },
+      },
+      light: derived({ lightness: 1 }),
+    });
+
+    expect(screen.getAllByRole('img').map((swatch) => swatch.getAttribute('aria-label'))).toEqual([
+      '#a43b38',
+      '#ffffff',
+      '#1034b1',
+      '#ffffff',
+    ]);
+  });
+
+  it('does not let a group be calculated that others are calculated from', async () => {
+    show('icon', { icon: palette(), other: palette(), light: derived() });
+
+    expect(screen.getByText(/is calculated with this group/)).toBeInTheDocument();
+    expect(await open('Calculated from')).toEqual(['None']);
+  });
+
+  it('treats a palette that serves as the background as the background', async () => {
+    const colors = {
+      icon: group({ minContrast: { background: 2 } }),
+      paper: group(),
+      light: derived({ derivedFrom: 'other', toward: 'background' }),
+      other: palette(),
+    };
+
+    // `light` goes toward it.
+    show('paper', colors, 'paper');
+    expect(await open('Calculated from')).toEqual(['None']);
+
+    // Without `light` only the icon is out, because its color depends on the background.
+    cleanup();
+    show('paper', { ...colors, light: group() }, 'paper');
+    expect(await open('Calculated from')).toEqual(['None', 'light', 'other']);
+  });
+
+  it('says why a stored calculation does not work and lets the user change it', async () => {
+    show('light', { icon: palette(), light: derived({ derivedFrom: 'gone' }) });
+
+    expect(screen.getByRole('alert')).toHaveTextContent('gone is not a color group of this style');
+    expect(select('Calculated from')).toHaveTextContent('gone');
+
+    await choose('Calculated from', 'icon');
+
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

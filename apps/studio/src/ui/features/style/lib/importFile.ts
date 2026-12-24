@@ -1,5 +1,6 @@
 import { errorMessage } from '@shared/errors';
 import { postEvent, request } from '@/lib/bridge';
+import { calculateDerivedColors } from '@/lib/derivedColors';
 import { computeThumbnailPicks } from '@/lib/thumbnailPicks';
 import { readDefinitionFile, titleFromFileName } from '@/lib/validateDefinition';
 import { useAppStore } from '@/store';
@@ -27,6 +28,7 @@ export async function importDefinitionFile(file: File): Promise<void> {
       name: titleFromFileName(file.name),
       definition,
       picksBySeed: computeThumbnailPicks(definition),
+      derivedColors: calculateDerivedColors(definition),
     });
 
     useAppStore.getState().setWarnings('import', warnings);

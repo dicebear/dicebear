@@ -83,3 +83,35 @@ func TestKeepsTheClosestCandidatesWhenNonePasses(t *testing.T) {
 		t.Errorf("FilterMinContrast = %v, want %v", got, want)
 	}
 }
+
+func TestDerive(t *testing.T) {
+	tests := []struct {
+		name, color       string
+		lightness, chroma float64
+		want              string
+	}{
+		{"no change", "#a43b38", 0, 1, "#a43b38"},
+		{"toward white", "#a43b38", 0.5, 1, "#fa8880"},
+		{"toward black", "#a43b38", -0.4, 1, "#5d0008"},
+		{"pure white at the end", "#ffff00", 1, 2, "#ffffff"},
+		{"pure black at the end", "#ffff00", -1, 2, "#000000"},
+		// Clipping a channel would give #398cff, #ff6954 and #42ff3b.
+		{"reduced chroma of blue", "#0000ff", 0.5, 1, "#79a4ff"},
+		{"reduced chroma of red", "#ff0000", 0.5, 1, "#ffa89b"},
+		{"reduced chroma of green", "#00ff00", 0.5, 1, "#b7ffb0"},
+		{"alpha", "#a43b3880", 0.5, 1, "#fa888080"},
+		{"alpha on white", "#a43b3880", 1, 1, "#ffffff80"},
+		{"alpha on black", "#a43b3880", -1, 1, "#00000080"},
+		{"short uppercase value without a prefix", "0AF8", 0, 1, "#00aaff88"},
+	}
+
+	for _, tt := range tests {
+		if got := Derive(tt.color, tt.lightness, tt.chroma, ""); got != tt.want {
+			t.Errorf("%s: Derive = %q, want %q", tt.name, got, tt.want)
+		}
+	}
+
+	if got, want := Derive("#a43b38", 0.5, 1, "#1a1a2e00"), Derive("#a43b38", 0.5, 1, "#1a1a2e"); got != want {
+		t.Errorf("the alpha channel of the target changed the result: %q, want %q", got, want)
+	}
+}

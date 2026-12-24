@@ -6,13 +6,14 @@ import { createTemplateString } from './createTemplateString';
 import { getLicenseAsText } from '../utils/getLicenseAsText';
 import { parse } from 'svgson';
 import { convertSvgsonToDefinition } from '../utils/convertSvgsonToDefinition';
-import { BACKGROUND_GROUP, createColorGraph, findCycle } from '@shared/colorCycles';
+import { createColorGraph, findCycle } from '@shared/colorCycles';
+import { BACKGROUND_GROUP, findDerivationProblem, getDerivation, getExportedColorGroups } from '@shared/derivedColors';
 import { hasOwn } from '@shared/hasOwn';
 import { findHideChain, toDefinitionHides } from '@shared/hideChains';
 import { SCHEMA_URL } from '@shared/schemaVersion';
 import { postProgress } from '../utils/postProgress';
 import { createSerializer } from '../serializer/serializeNode';
-import { toDefinitionConstraints } from '../settings/colorConstraints';
+import { toDefinitionConstraints, toDefinitionDerivedColor } from '../settings/colorConstraints';
 import { byCodepoint } from '../utils/byCodepoint';
 
 const byEntryKey = ([a]: [string, unknown], [b]: [string, unknown]): number => byCodepoint(a, b);
@@ -115,12 +116,16 @@ export async function createExportDefinition(exportData: Export, warn: (message:
 
   // Collect background color
   const { backgroundColorGroupName } = exportData.frame.settings;
-  const isExported = (group: string) => exportData.colors[group]?.isUsedByComponents ?? false;
+  const exportedGroups = getExportedColorGroups(exportData);
+  const isExported = (group: string) => exportedGroups.has(group);
 
   if (backgroundColorGroupName) {
     const colorGroup = exportData.colors[backgroundColorGroupName];
+    const derivation = colorGroup && getDerivation(exportData, backgroundColorGroupName);
 
-    if (colorGroup) {
+    if (derivation) {
+      colors[BACKGROUND_GROUP] = toDefinitionDerivedColor(derivation);
+    } else if (colorGroup) {
       colors[BACKGROUND_GROUP] = {
         // The rules of another palette that serves as the background stay with
         // that palette.
@@ -134,7 +139,16 @@ export async function createExportDefinition(exportData: Export, warn: (message:
 
   // Collect colors
   for (const [colorGroupKey, colorGroupValue] of Object.entries(exportData.colors).sort(byEntryKey)) {
-    if (!colorGroupValue.isUsedByComponents) {
+    if (!isExported(colorGroupKey)) {
+      continue;
+    }
+
+    const derivation = getDerivation(exportData, colorGroupKey);
+
+    if (derivation) {
+      // The color styles of the group are a stand-in for the layers in Figma.
+      colors[colorGroupKey] = toDefinitionDerivedColor(derivation);
+
       continue;
     }
 
@@ -142,6 +156,18 @@ export async function createExportDefinition(exportData: Export, warn: (message:
       ...toDefinitionConstraints(colorGroupValue.settings, isExported),
       values: toSortedHexValues(colorGroupValue.collection),
     };
+  }
+
+  for (const group of Object.keys(colors)) {
+    const name = group === BACKGROUND_GROUP && !isExported(group) ? backgroundColorGroupName : group;
+    const problem = findDerivationProblem(exportData, name);
+
+    if (problem) {
+      warn(
+        `The color group ${name} cannot be calculated from ${exportData.colors[name].settings.derivation?.derivedFrom} ` +
+          `(${problem}). It was exported with the colors of its color styles instead.`,
+      );
+    }
   }
 
   // The panel does not offer rules that close a circle, but an imported file

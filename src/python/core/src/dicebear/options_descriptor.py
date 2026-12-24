@@ -92,6 +92,15 @@ class OptionsDescriptor:
             if min_contrast:
                 color_field["minContrast"] = dict(min_contrast)
 
+            derived_from = colors[name].derived_from() if name in colors else None
+            toward = colors[name].toward() if name in colors else None
+
+            if derived_from is not None:
+                color_field["derivedFrom"] = derived_from
+
+            if toward is not None:
+                color_field["toward"] = toward
+
             result[f"{name}Color"] = color_field
             result[f"{name}ColorFill"] = {
                 "type": "enum",

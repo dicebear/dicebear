@@ -11,10 +11,11 @@ export class Color {
   }
 
   /**
-   * Returns the candidate color values, in definition order.
+   * Returns the candidate color values, in definition order, or an empty list
+   * for a color that is calculated from another one.
    */
   values(): readonly string[] {
-    return this.#data.values;
+    return this.#data.values ?? [];
   }
 
   /**
@@ -39,5 +40,36 @@ export class Color {
    */
   minContrast(): Readonly<Record<string, number>> {
     return this.#data.minContrast ?? {};
+  }
+
+  /**
+   * Returns the name of the color this one is calculated from, or `undefined`
+   * when it has a palette of its own.
+   */
+  derivedFrom(): string | undefined {
+    return this.#data.derivedFrom;
+  }
+
+  /**
+   * Returns the name of the color whose lightness a derived color moves to, or
+   * `undefined` when the target is white or black.
+   */
+  toward(): string | undefined {
+    return this.#data.derivedFrom === undefined ? undefined : this.#data.toward;
+  }
+
+  /**
+   * Returns how far the lightness of a derived color moves to its target, 0
+   * for a color with a palette.
+   */
+  lightness(): number {
+    return this.#data.derivedFrom === undefined ? 0 : this.#data.lightness;
+  }
+
+  /**
+   * Returns the factor for the chroma of a derived color, 1 when unset.
+   */
+  chroma(): number {
+    return this.#data.derivedFrom === undefined ? 1 : (this.#data.chroma ?? 1);
   }
 }

@@ -1,4 +1,4 @@
-import { Style, type StyleOptions } from '@dicebear/core/lite';
+import { Avatar, Style, type StyleOptions } from '@dicebear/core/lite';
 import type { Style as ValidatedStyle } from '@dicebear/core';
 
 import { sweep, type SweepCase } from './sweep.js';
@@ -156,6 +156,45 @@ function pinnedColor(
 }
 
 /**
+ * The value a derived color gets from the pinned colors. Both sides render
+ * with it, so a changed derivation stays out of the variant sweep like a
+ * changed palette does. The "after" side decides, as in {@link pinnedColor}.
+ */
+function pinnedDerivedColor(
+  before: ValidatedStyle,
+  after: ValidatedStyle,
+  name: string,
+  pinned: Record<string, unknown>,
+): string | undefined {
+  const style = [after, before].find(
+    (side) => side.colors().get(name)?.derivedFrom() !== undefined,
+  );
+
+  if (!style) {
+    return undefined;
+  }
+
+  // Only a color that is drawn shows up in the resolved options.
+  const swatch = new Style({
+    canvas: {
+      width: 1,
+      height: 1,
+      elements: [
+        {
+          type: 'element',
+          name: 'rect',
+          attributes: { fill: { type: 'color', name } },
+        },
+      ],
+    },
+    colors: style.definition().colors,
+  });
+  const { options } = new Avatar(swatch, pinned as StyleOptions).toJSON();
+
+  return (options as Record<string, string[]>)[`${name}Color`]?.[0];
+}
+
+/**
  * Wraps a definition so that its canvas shows one component and nothing
  * else. Many components are only reached from inside another component's
  * variant, so hiding the rest of the avatar would hide them too. A canvas of
@@ -215,8 +254,26 @@ export async function sweepVariants(
     'background',
   ]);
 
+  const derivedNames: string[] = [];
+
   for (const name of colorNames) {
-    pinned[`${name}Color`] = [pinnedColor(before, after, name) ?? '#ffffff'];
+    const color = pinnedColor(before, after, name);
+    const derived = [before, after].some(
+      (side) => side.colors().get(name)?.derivedFrom() !== undefined,
+    );
+
+    if (color === undefined && derived) {
+      derivedNames.push(name);
+    } else {
+      pinned[`${name}Color`] = [color ?? '#ffffff'];
+    }
+  }
+
+  // Derived colors come last, their sources have to be pinned.
+  for (const name of derivedNames) {
+    pinned[`${name}Color`] = [
+      pinnedDerivedColor(before, after, name, pinned) ?? '#ffffff',
+    ];
   }
 
   const result: SweepResult = { total: 0, different: [] };

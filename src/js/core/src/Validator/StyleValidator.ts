@@ -10,8 +10,8 @@ import { StyleSchemaValidator } from './StyleSchemaValidator.js';
 /**
  * Validates a style definition: the nesting depth, the `definition.json`
  * schema, and what the schema cannot express, namely that every alias points
- * at a base component, that no component renders itself and that keyframes
- * are listed in order. Throws a {@link StyleValidationError} on the first
+ * at a base component, that no component renders itself, that every derived
+ * color points at a palette and that keyframes are listed in order. Throws a {@link StyleValidationError} on the first
  * check that fails.
  *
  * The package root runs it before a {@link Style} is built. The lite entry
@@ -30,6 +30,7 @@ export class StyleValidator {
     StyleValidator.#validateAliases(definition);
     StyleValidator.#validateHides(definition);
     StyleValidator.#validateComponentCycles(definition);
+    StyleValidator.#validateDerivedColors(definition);
     StyleValidator.#validateAnimations(definition);
   }
 
@@ -265,6 +266,59 @@ export class StyleValidator {
     for (const name of references.keys()) {
       if (!done.has(name)) {
         visit(name);
+      }
+    }
+
+    if (errors.length > 0) {
+      throw new StyleValidationError(errors);
+    }
+  }
+
+  /**
+   * Verifies that `derivedFrom` and `toward` name colors of the style that have
+   * a palette. A color derived from a derived one would need a rule for which
+   * step a user option replaces, so chains are not allowed. `toward` may name
+   * `background` without a declaration, since users can set that color for
+   * every style. Constraints of a palette can still close a circle with a
+   * derived color, which the resolver reports.
+   */
+  static #validateDerivedColors(definition: StyleDefinition): void {
+    const colors = definition.colors;
+
+    if (!colors) {
+      return;
+    }
+
+    const errors: { instancePath: string; message: string }[] = [];
+
+    for (const [name, data] of Object.entries(colors)) {
+      if (data.derivedFrom === undefined) {
+        continue;
+      }
+
+      for (const field of ['derivedFrom', 'toward'] as const) {
+        const target = data[field];
+
+        if (target === undefined) {
+          continue;
+        }
+
+        const instancePath = `/colors/${name}/${field}`;
+
+        // Own keys only, as in #validateAliases.
+        if (!Object.prototype.hasOwnProperty.call(colors, target)) {
+          if (field !== 'toward' || target !== 'background') {
+            errors.push({
+              instancePath,
+              message: `references unknown color "${target}"`,
+            });
+          }
+        } else if (colors[target].derivedFrom !== undefined) {
+          errors.push({
+            instancePath,
+            message: `references derived color "${target}" — chains are not allowed`,
+          });
+        }
       }
     }
 

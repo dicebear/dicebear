@@ -110,6 +110,17 @@ class OptionsDescriptor
                 $colorField['minContrast'] = $minContrast;
             }
 
+            $derivedFrom = isset($colors[$name]) ? $colors[$name]->derivedFrom() : null;
+            $toward = isset($colors[$name]) ? $colors[$name]->toward() : null;
+
+            if ($derivedFrom !== null) {
+                $colorField['derivedFrom'] = $derivedFrom;
+            }
+
+            if ($toward !== null) {
+                $colorField['toward'] = $toward;
+            }
+
             $result["{$name}Color"] = $colorField;
             $result["{$name}ColorFill"] = [
                 'type' => 'enum',

@@ -610,6 +610,7 @@ schema 3.2.
 ## `colors`
 
 Named color palettes. The PRNG picks a color from the palette based on the seed.
+A color can also be [calculated from another one](#derived-colors).
 
 ```json
 {
@@ -640,7 +641,7 @@ Named color palettes. The PRNG picks a color from the palette based on the seed.
 | `notEqualTo`  | string[] | Optional. Filter out colors already picked by these groups (up to 64 refs)                                                                                                        |
 | `minContrast` | object   | Optional. Minimum contrast ratio to keep to these groups, more than 1 and up to 21 (up to 64 refs)                                                                                |
 
-A definition may declare up to 512 color groups.
+A definition may declare up to 512 color groups, derived ones included.
 
 ### Color constraints
 
@@ -683,6 +684,70 @@ Older versions reject it, or ignore the field and pick other colors.
 
 The schema does not detect cycles (`a` ⇄ `b` constraints). Renderers throw at
 render time when they run into one.
+
+### Derived colors
+
+A color with `derivedFrom` has no palette. It is calculated from the color that
+was picked for another group, so a style can use lighter and darker tones of one
+color:
+
+```json
+{
+  "colors": {
+    "background": {
+      "values": ["#def8e8", "#e3e8fe"]
+    },
+    "icon": {
+      "values": ["#a43b38", "#1034b1"],
+      "minContrast": { "background": 4 }
+    },
+    "iconLight": {
+      "derivedFrom": "icon",
+      "toward": "background",
+      "lightness": 0.5,
+      "chroma": 0.75
+    },
+    "iconShade": {
+      "derivedFrom": "icon",
+      "lightness": -0.3
+    }
+  }
+}
+```
+
+| Property      | Type   | Description                                                                                                                 |
+| ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `derivedFrom` | string | **Required.** The group the color comes from. It needs a palette of its own                                                 |
+| `lightness`   | number | **Required.** How far the lightness moves to its target, −1 to 1, or 0 to 1 with `toward`                                   |
+| `toward`      | string | Optional. The group whose lightness is the target. It needs a palette, or is `background`, which the style need not declare |
+| `chroma`      | number | Optional. Factor for how colorful the result is, 0 to 2, default 1. `0` gives a gray                                        |
+
+Without `toward` the target is white for a positive `lightness` and black for a
+negative one: `0.5` is halfway to white, `-0.3` is 30 percent of the way to
+black. With `toward` it is the lightness of that group, so `iconLight` sits
+halfway between the icon and the background. That also works when a user sets a
+white icon on a dark background: the tone becomes a gray between the two, where
+a move to white would leave it as white as the icon.
+
+Only the lightness comes from `toward`, the hue stays that of the source. A
+transparent layer mixes with whatever is below it instead and often turns gray.
+The calculation uses the [OKLab](https://bottosson.github.io/posts/oklab/) color
+space. If the result is too colorful for sRGB, its chroma is lowered until it
+fits.
+
+- A derived color changes with its source. If a user sets `iconColor`,
+  `iconLight` and `iconShade` follow.
+- If the source is a gradient, every stop is calculated. The fill, the number of
+  stops, the angle and the order are those of the source.
+- Every option of a derived color can still be set. With an `iconLightColor`,
+  the group behaves like a palette of these colors.
+- An alpha channel of the source is kept, one of `toward` is ignored.
+- `derivedFrom` and `toward` cannot name a derived color, and a derived color
+  cannot have constraints. Other groups can refer to it in `contrastTo`,
+  `notEqualTo` and `minContrast`.
+
+Renderers reject a definition whose `derivedFrom` or `toward` names an unknown
+or a derived color. The field needs core 12 in every language and schema 3.3.
 
 ## Color references in attributes
 

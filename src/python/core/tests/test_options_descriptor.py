@@ -191,6 +191,38 @@ def test_does_not_hand_out_the_min_contrast_of_the_definition() -> None:
     assert style.colors()["brows"].min_contrast()["skin"] == 1.4
 
 
+def test_exposes_the_source_of_derived_colors() -> None:
+    style = Style(
+        {
+            "canvas": {"width": 100, "height": 100, "elements": []},
+            "colors": {
+                "icon": {"values": ["#a43b38"]},
+                "light": {
+                    "derivedFrom": "icon",
+                    "toward": "background",
+                    "lightness": 0.5,
+                },
+                "dark": {"derivedFrom": "icon", "lightness": -0.5},
+            },
+        }
+    )
+    schema = OptionsDescriptor(style).to_json()
+
+    assert schema["lightColor"] == {
+        "type": "color",
+        "list": True,
+        "derivedFrom": "icon",
+        "toward": "background",
+    }
+    assert schema["darkColor"] == {
+        "type": "color",
+        "list": True,
+        "derivedFrom": "icon",
+    }
+    assert "lightColorFill" in schema
+    assert "derivedFrom" not in schema["iconColor"]
+
+
 # ---------------------------------------------------------------------------
 # caching
 # ---------------------------------------------------------------------------

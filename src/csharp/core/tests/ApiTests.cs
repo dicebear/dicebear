@@ -140,7 +140,9 @@ public class ApiTests
               "colors": {
                 "ink": { "values": ["#000000"], "contrastTo": "paper" },
                 "paper": { "values": ["#ffffff"], "notEqualTo": ["ink"] },
-                "brows": { "values": ["#111111"], "minContrast": { "paper": 1.4, "ink": 2 } }
+                "brows": { "values": ["#111111"], "minContrast": { "paper": 1.4, "ink": 2 } },
+                "light": { "derivedFrom": "ink", "toward": "background", "lightness": 0.5 },
+                "dark": { "derivedFrom": "paper", "lightness": -0.5 }
               }
             }
             """);
@@ -162,6 +164,15 @@ public class ApiTests
             descriptor["browsColor"]!["minContrast"]!.ToJsonString());
         Assert.False(descriptor["paperColor"]!.AsObject().ContainsKey("minContrast"));
         Assert.False(descriptor["backgroundColor"]!.AsObject().ContainsKey("minContrast"));
+
+        // A derived color names its source and target.
+        Assert.Equal(
+            """{"type":"color","list":true,"derivedFrom":"ink","toward":"background"}""",
+            descriptor["lightColor"]!.ToJsonString());
+        Assert.Equal(
+            """{"type":"color","list":true,"derivedFrom":"paper"}""",
+            descriptor["darkColor"]!.ToJsonString());
+        Assert.False(descriptor["inkColor"]!.AsObject().ContainsKey("derivedFrom"));
 
         // Every style gets the implicit background color, tags only when used.
         Assert.True(descriptor.ContainsKey("backgroundColor"));

@@ -48,6 +48,7 @@ export function OptionField({ spec, value, onChange }: Props) {
         <span className="flex h-5 w-20 shrink-0 items-center">{label}</span>
         <ColorListField
           palette={spec.palette ?? []}
+          follows={spec.follows}
           selected={asList(value)}
           allowTransparent={spec.name === 'backgroundColor'}
           onChange={onChange}

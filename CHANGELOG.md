@@ -8,6 +8,22 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- **Core:** A style can calculate a color from another one with `derivedFrom`.
+  `lightness` moves it toward white, toward black or toward the lightness of the
+  color in `toward`, and `chroma` scales how colorful it is. The hue stays the
+  same, so a light tone does not turn gray the way a transparent one does. When
+  a user sets the source color, the derived colors follow, including the stops
+  and the angle of a gradient. Every option of a derived color can still be set
+  on its own.
+- **CLI:** `dicebear compare` reports changes to `derivedFrom`, `toward`,
+  `lightness` and `chroma`.
+- **Docs:** The playground and the style pages name the color a calculated color
+  follows, and the playground shows what comes out for the current seed. The
+  schema reference, the guides and the core specification describe
+  `derivedFrom`.
+
 ### Changed
 
 - Updated to `@dicebear/styles` 11.2.1 with the wrapped turban in Jonna and

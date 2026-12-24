@@ -51,15 +51,21 @@ export type DefinitionComponentAlias = {
 
 export type DefinitionComponents = Record<string, DefinitionComponentBase | DefinitionComponentAlias>;
 
-export type DefinitionColors = Record<
-  string,
-  {
-    values: string[];
-    notEqualTo?: string[];
-    contrastTo?: string;
-    minContrast?: Record<string, number>;
-  }
->;
+export type DefinitionPalette = {
+  values: string[];
+  notEqualTo?: string[];
+  contrastTo?: string;
+  minContrast?: Record<string, number>;
+};
+
+export type DefinitionDerivedColor = {
+  derivedFrom: string;
+  toward?: string;
+  lightness: number;
+  chroma?: number;
+};
+
+export type DefinitionColors = Record<string, DefinitionPalette | DefinitionDerivedColor>;
 
 export type DefinitionMeta = {
   license?: { name?: string; url?: string; text?: string };

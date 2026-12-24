@@ -29,6 +29,7 @@ void validateStyle(Object? data) {
   _validateAliases(definition);
   _validateHides(definition);
   _validateComponentCycles(definition);
+  _validateDerivedColors(definition);
   _validateAnimations(definition);
 }
 
@@ -265,6 +266,55 @@ void _validateComponentCycles(Map<Object?, Object?> definition) {
   for (final name in references.keys) {
     if (!done.contains(name)) {
       visit(name);
+    }
+  }
+
+  if (errors.isNotEmpty) {
+    throw StyleValidationError(errors);
+  }
+}
+
+/// Verifies that `derivedFrom` and `toward` name colors of the style that have a
+/// palette. A color derived from a derived one would need a rule for which step
+/// a user option replaces, so chains are not allowed. `toward` may name
+/// `background` without a declaration, since users can set that color for every
+/// style. Constraints of a palette can still close a circle with a derived
+/// color, which the resolver reports. All failures are collected (in definition
+/// order, like the JS port), then one [StyleValidationError] is thrown.
+void _validateDerivedColors(Map<Object?, Object?> definition) {
+  final colors = definition['colors'] as Map<Object?, Object?>? ?? const {};
+  final errors = <ValidationErrorDetail>[];
+
+  for (final entry in colors.entries) {
+    final data = entry.value as Map<Object?, Object?>;
+
+    if (!data.containsKey('derivedFrom')) {
+      continue;
+    }
+
+    for (final field in ['derivedFrom', 'toward']) {
+      final target = data[field] as String?;
+
+      if (target == null) {
+        continue;
+      }
+
+      final targetData = colors[target] as Map<Object?, Object?>?;
+
+      if (targetData == null) {
+        if (field != 'toward' || target != 'background') {
+          errors.add(ValidationErrorDetail(
+            instancePath: '/colors/${entry.key}/$field',
+            message: 'references unknown color "$target"',
+          ));
+        }
+      } else if (targetData.containsKey('derivedFrom')) {
+        errors.add(ValidationErrorDetail(
+          instancePath: '/colors/${entry.key}/$field',
+          message: 'references derived color "$target" — '
+              'chains are not allowed',
+        ));
+      }
     }
   }
 

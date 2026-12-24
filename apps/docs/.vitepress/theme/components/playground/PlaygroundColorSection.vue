@@ -4,11 +4,14 @@
  * fill for gradients, and a note when it is tied to another color.
  */
 import { computed, inject, watch } from 'vue';
+import { computedAsync } from '@vueuse/core';
 import { X } from '@lucide/vue';
+import { Avatar } from '@dicebear/core';
 import SiteSegmented from '@theme/components/site/SiteSegmented.vue';
 import { capitalCase } from 'change-case';
 import useStore from '@theme/stores/playground';
 import { stripHash } from '@theme/utils/avatar/colors';
+import { clonePlain, loadAvatarStyle } from '@theme/utils/avatar/style';
 import { listSeparator } from '@theme/utils/listSeparator';
 import { navigateToColorKey } from '@theme/components/styles/styleOptionsKeys';
 import PlaygroundColorPicker from './PlaygroundColorPicker.vue';
@@ -29,6 +32,12 @@ const props = defineProps<{
   minContrast?: { name: string; ratio: number }[];
   // The colors that keep a minimum contrast ratio to this one.
   minContrastBy?: string[];
+  // The color this one is calculated from while it has no value of its own,
+  // and the color its lightness moves to.
+  derivedFrom?: string | null;
+  toward?: string | null;
+  // The colors that are calculated from this one, or toward it.
+  derivedBy?: string[];
 }>();
 
 const navigateToColor = inject(navigateToColorKey, null);
@@ -80,6 +89,50 @@ function removeColor(hex: string) {
   colors.value = colors.value.filter((c) => c !== hex);
 }
 
+const isDerived = computed(
+  () => !!props.derivedFrom && !store.isOptionSet(colorKey),
+);
+
+// What the style calculates for the seed at hand, one value for every stop.
+const calculated = computedAsync<string[]>(async () => {
+  if (!isDerived.value) return [];
+
+  const styleName = store.avatarStyleName;
+  const options = clonePlain({
+    ...store.avatarStyleOptionsWithoutDefaults,
+    seed: store.seed,
+  });
+
+  try {
+    const style = await loadAvatarStyle(styleName);
+    const resolved = new Avatar(style, options).toJSON().options as Record<
+      string,
+      unknown
+    >;
+    const value = resolved[colorKey];
+
+    return Array.isArray(value) ? value.map(stripHash) : [];
+  } catch {
+    return [];
+  }
+}, []);
+
+// A derived color takes what is not set for it from its source.
+function inherited(suffix: string): unknown {
+  return props.derivedFrom
+    ? store.avatarStyleOptions[`${props.derivedFrom}Color${suffix}`]
+    : undefined;
+}
+
+function firstOr<T>(value: unknown, fallback: T): T {
+  return ((Array.isArray(value) ? value[0] : value) as T) ?? fallback;
+}
+
+const defaultFill = computed(() => firstOr(inherited('Fill'), 'solid'));
+const defaultAngle = computed(() => firstOr(inherited('Angle'), 0));
+const defaultFillStops = computed(() => firstOr(inherited('FillStops'), 2));
+const defaultOrder = computed(() => firstOr(inherited('Order'), 'random'));
+
 const fillOptions = [
   { label: 'Solid', value: 'solid' },
   { label: 'Linear', value: 'linear' },
@@ -90,12 +143,12 @@ const fill = computed({
   get: () => {
     const val = store.avatarStyleOptions[fillKey];
 
-    if (Array.isArray(val)) return val[0] ?? 'solid';
+    if (Array.isArray(val)) return val[0] ?? defaultFill.value;
 
-    return typeof val === 'string' ? val : 'solid';
+    return typeof val === 'string' ? val : defaultFill.value;
   },
   set: (val: string) => {
-    if (val === 'solid') {
+    if (val === defaultFill.value) {
       delete store.avatarStyleOptions[fillKey];
     } else {
       store.avatarStyleOptions[fillKey] = [val];
@@ -114,10 +167,10 @@ const order = computed({
   get: () => {
     const val = store.avatarStyleOptions[orderKey];
 
-    return typeof val === 'string' ? val : 'random';
+    return typeof val === 'string' ? val : defaultOrder.value;
   },
   set: (val: string) => {
-    if (val === 'random') {
+    if (val === defaultOrder.value) {
       delete store.avatarStyleOptions[orderKey];
     } else {
       store.avatarStyleOptions[orderKey] = val;
@@ -146,6 +199,13 @@ function resetFill() {
 
 const contrastedNames = computed(() =>
   (props.contrastedBy ?? []).map((name) => ({
+    name,
+    label: capitalCase(name),
+  })),
+);
+
+const derivedByNames = computed(() =>
+  (props.derivedBy ?? []).map((name) => ({
     name,
     label: capitalCase(name),
   })),
@@ -186,6 +246,19 @@ const minContrastByNames = computed(() =>
             <X :size="14" aria-hidden="true" />
           </button>
         </div>
+        <div
+          v-for="(hex, index) in calculated"
+          :key="index"
+          class="pg-color-value"
+        >
+          <span
+            class="pg-color-value-swatch"
+            :style="{ '--swatch': `#${hex}` }"
+            aria-hidden="true"
+          />
+          <span class="pg-color-value-hex">#{{ hex }}</span>
+          <span class="pg-color-value-note">Calculated</span>
+        </div>
         <PlaygroundColorPicker
           :preset-colors="props.defaultValues"
           :colors="colors"
@@ -193,10 +266,42 @@ const minContrastByNames = computed(() =>
           @add="addColor"
         />
       </div>
-      <p class="pg-help">The seed picks one of these. One value pins it.</p>
+      <p v-if="derivedFrom && isDerived" class="pg-help">
+        Calculated from
+        <button
+          type="button"
+          class="pg-color-link hv-link"
+          @click="goTo(derivedFrom)"
+        >
+          {{ capitalCase(derivedFrom) }}</button><template v-if="toward">
+          and the lightness of
+          <button
+            type="button"
+            class="pg-color-link hv-link"
+            @click="goTo(toward)"
+          >
+            {{ capitalCase(toward) }}
+          </button></template
+        >. Add a color to set it yourself.
+      </p>
+      <p v-else class="pg-help">
+        The seed picks one of these. One value pins it.
+        <template v-if="derivedFrom">
+          Without any, the color is calculated from
+          <button
+            type="button"
+            class="pg-color-link hv-link"
+            @click="goTo(derivedFrom)"
+          >
+            {{ capitalCase(derivedFrom) }}</button>.
+        </template>
+      </p>
     </div>
 
-    <div v-if="hasFill && colors.length > 0" class="pg-group">
+    <div
+      v-if="hasFill && (colors.length > 0 || (isDerived && fillSet))"
+      class="pg-group"
+    >
       <div class="pg-group-head">
         <h3 class="pg-group-title">Fill</h3>
         <PlaygroundFieldReset v-if="fillSet" @click="resetFill" />
@@ -221,7 +326,7 @@ const minContrastByNames = computed(() =>
             :max="360"
             :step="1"
             unit="°"
-            :default-single="0"
+            :default-single="defaultAngle"
           />
           <PlaygroundRangeField
             v-if="hasFillStops"
@@ -230,7 +335,7 @@ const minContrastByNames = computed(() =>
             :min="2"
             :max="5"
             :step="1"
-            :default-single="2"
+            :default-single="defaultFillStops"
           />
         </div>
 
@@ -303,6 +408,21 @@ const minContrastByNames = computed(() =>
       {{ minContrastByNames.length > 1 ? 'keep' : 'keeps' }} a minimum contrast
       to this color.
     </p>
+    <p v-if="derivedByNames.length > 0" class="pg-help">
+      <template v-for="(item, index) in derivedByNames" :key="item.name">
+        <template v-if="index > 0">{{
+          index === derivedByNames.length - 1 ? ' and ' : ', '
+        }}</template>
+        <button
+          type="button"
+          class="pg-color-link hv-link"
+          @click="goTo(item.name)"
+        >
+          {{ item.label }}
+        </button>
+      </template>
+      {{ derivedByNames.length > 1 ? 'follow' : 'follows' }} this color.
+    </p>
   </div>
 </template>
 
@@ -354,6 +474,13 @@ const minContrastByNames = computed(() =>
   font-size: 13px;
   line-height: 18px;
   color: var(--db-ink);
+}
+
+.pg-color-value-note {
+  margin-left: auto;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--db-ink-2);
 }
 
 .pg-color-value-remove {

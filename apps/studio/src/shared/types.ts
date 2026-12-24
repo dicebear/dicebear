@@ -35,11 +35,22 @@ export type ComponentGroupSettings = {
   translateY: RangeValue;
 };
 
+/** How a color group is calculated from another one, as `derivedFrom` in the definition. */
+export type ColorDerivation = {
+  derivedFrom: string;
+  /** The group whose lightness is the target, null for white or black. */
+  toward: string | null;
+  lightness: number;
+  chroma: number;
+};
+
 export type ColorGroupSettings = {
   notEqualTo: Record<string, boolean>;
   contrastTo: string | null;
   /** Minimum contrast ratio to other color groups. A group without an entry has no minimum. */
   minContrast: Record<string, number>;
+  /** Null for a group DiceBear picks from. A calculated group has no use for the rules above. */
+  derivation: ColorDerivation | null;
 };
 
 export type ExportComponent = {

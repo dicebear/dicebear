@@ -55,6 +55,7 @@ namespace DiceBear.Internal
             ValidateAliases(data);
             ValidateHides(data);
             ValidateComponentCycles(data);
+            ValidateDerivedColors(data);
             ValidateAnimations(data);
         }
 
@@ -356,6 +357,68 @@ namespace DiceBear.Internal
                 if (!done.Contains(name))
                 {
                     Visit(name);
+                }
+            }
+
+            if (errors.Count > 0)
+            {
+                throw new StyleValidationException(errors);
+            }
+        }
+
+        /// <summary>
+        /// Verifies that <c>derivedFrom</c> and <c>toward</c> name colors of the
+        /// style that have a palette.
+        /// </summary>
+        /// <remarks>
+        /// A color derived from a derived one would need a rule for which step a
+        /// user option replaces, so chains are not allowed. <c>toward</c> may
+        /// name <c>background</c> without a declaration, since users can set that
+        /// color for every style. Constraints of a palette can still close a
+        /// circle with a derived color, which the resolver reports.
+        /// </remarks>
+        private static void ValidateDerivedColors(JsonObject definition)
+        {
+            var colors = JsonRead.Obj(definition, "colors");
+
+            if (colors is null)
+            {
+                return;
+            }
+
+            var errors = new List<ValidationErrorDetail>();
+
+            foreach (var entry in colors)
+            {
+                if (entry.Value is not JsonObject data || !data.ContainsKey("derivedFrom"))
+                {
+                    continue;
+                }
+
+                foreach (var field in new[] { "derivedFrom", "toward" })
+                {
+                    var target = JsonRead.Str(data, field);
+
+                    if (target is null)
+                    {
+                        continue;
+                    }
+
+                    if (!colors.TryGetPropertyValue(target, out var targetData))
+                    {
+                        if (field != "toward" || target != "background")
+                        {
+                            errors.Add(new ValidationErrorDetail(
+                                message: $"references unknown color \"{target}\"",
+                                instancePath: $"/colors/{entry.Key}/{field}"));
+                        }
+                    }
+                    else if (targetData is JsonObject targetObj && targetObj.ContainsKey("derivedFrom"))
+                    {
+                        errors.Add(new ValidationErrorDetail(
+                            message: $"references derived color \"{target}\" — chains are not allowed",
+                            instancePath: $"/colors/{entry.Key}/{field}"));
+                    }
                 }
             }
 
