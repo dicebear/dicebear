@@ -125,7 +125,8 @@ namespace DiceBear.Internal
 
             if (step > 0.0)
             {
-                var buckets = Math.Floor((max - min) / step) + 1.0;
+                // (max - min) / step is a float division: 0.3 / 0.1 gives 2.9999999999999996, and flooring it would drop the bucket that reaches max.
+                var buckets = Math.Floor((max - min) / step + 1e-9) + 1.0;
                 var i = Math.Floor(GetValue(key) * buckets);
 
                 value = min + (i * step);

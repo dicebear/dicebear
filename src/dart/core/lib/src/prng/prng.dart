@@ -118,7 +118,8 @@ class Prng {
     double value;
 
     if (step > 0) {
-      final buckets = ((max - min) / step).floorToDouble() + 1;
+      // (max - min) / step is a float division: 0.3 / 0.1 gives 2.9999999999999996, and flooring it would drop the bucket that reaches max.
+      final buckets = ((max - min) / step + 1e-9).floorToDouble() + 1;
       final i = (getValue(key) * buckets).floorToDouble();
       value = min + i * step;
     } else {

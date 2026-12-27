@@ -111,7 +111,8 @@ class Prng:
         step = range.get("step", 0)
 
         if step > 0:
-            buckets = math.floor((high - low) / step) + 1
+            # (high - low) / step is a float division: 0.3 / 0.1 gives 2.9999999999999996, and flooring it would drop the bucket that reaches max.
+            buckets = math.floor((high - low) / step + 1e-9) + 1
             i = math.floor(self.get_value(key) * buckets)
             value = low + i * step
         else:

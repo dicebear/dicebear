@@ -15,6 +15,10 @@ and this project adheres to
 
 ### Fixed
 
+- **Core:** A stepped `float` range whose length is a whole number of steps can
+  reach its maximum in every port. `(max - min) / step` lands just under the
+  whole number for ranges such as `0..0.3` step `0.1`, so the top value was
+  never drawn.
 - **Docs:** Stats and sizes that round up to the next unit show in that unit, so
   999,950 reads 1M or 1.0M and not 1000K, and 999.95 GB reads 1.00 TB.
 

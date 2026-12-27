@@ -125,7 +125,8 @@ func (p *Prng) Float(key string, r *Range) float64 {
 
 	var value float64
 	if step > 0 {
-		buckets := math.Floor((max-min)/step) + 1
+		// (max-min)/step is a float division: 0.3 / 0.1 gives 2.9999999999999996, and flooring it would drop the bucket that reaches max.
+		buckets := math.Floor((max-min)/step+1e-9) + 1
 		i := math.Floor(p.GetValue(key) * buckets)
 		value = min + i*step
 	} else {
