@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace DiceBear;
 
+use DiceBear\Validator\OptionsValidator;
+
 /**
  * Top-level entry point for rendering an avatar from a style and options.
  *
@@ -24,6 +26,8 @@ class Avatar
     public function __construct(Style $style, array $optionsInput = [])
     {
         $options = new Options($optionsInput);
+        OptionsValidator::validateNames($optionsInput, $style);
+
         $resolver = new Resolver($style, $options);
 
         $this->svg = (new Renderer($style, $resolver))->render();

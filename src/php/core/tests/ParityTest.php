@@ -393,6 +393,28 @@ class ParityTest extends TestCase
         }
     }
 
+    public static function optionNamesProvider(): array
+    {
+        $fixture = self::loadFixture('validation.json')['optionNames'];
+
+        $cases = [];
+        foreach ($fixture['cases'] as $entry) {
+            $cases[$entry['id']] = [$fixture['style'], $entry];
+        }
+        return $cases;
+    }
+
+    #[DataProvider('optionNamesProvider')]
+    public function testOptionNames(array $style, array $entry): void
+    {
+        if ($entry['valid']) {
+            $this->assertInstanceOf(Avatar::class, new Avatar(new Style($style), $entry['options']));
+        } else {
+            $this->expectException(ValidationError::class);
+            new Avatar(new Style($style), $entry['options']);
+        }
+    }
+
     public static function circularColorProvider(): array
     {
         $cases = [];

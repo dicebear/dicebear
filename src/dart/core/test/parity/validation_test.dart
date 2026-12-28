@@ -4,6 +4,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:dicebear_core/src/avatar.dart';
 import 'package:dicebear_core/src/error/options_validation_error.dart';
 import 'package:dicebear_core/src/error/style_validation_error.dart';
 import 'package:dicebear_core/src/style.dart';
@@ -58,9 +59,9 @@ void main() {
     }
   });
 
-  // The fixture generator validated these against the `minimal` style, but
-  // options validation is style-independent in every port — validateOptions
-  // is the exact equivalent. Avatar-level coverage lands with wave 2.
+  // The fixture generator validated these against the `minimal` style, but the
+  // schema step does not depend on the style in any port — validateOptions is
+  // the exact equivalent. Avatar-level coverage lands with wave 2.
   group('options', () {
     for (final c in optionCases) {
       final id = c['id'] as String;
@@ -73,6 +74,31 @@ void main() {
         } else {
           expect(
             () => validateOptions(options),
+            throwsA(isA<OptionsValidationError>()),
+          );
+        }
+      });
+    }
+  });
+
+  // The step that does depend on the style: the component, variant and color
+  // names in the options.
+  group('option names', () {
+    final names = cases['optionNames'] as Map<String, Object?>;
+    final style = Style(names['style'] as Map<String, Object?>);
+
+    for (final c
+        in (names['cases'] as List<Object?>).cast<Map<String, Object?>>()) {
+      final id = c['id'] as String;
+      final options = c['options'] as Map<String, Object?>;
+      final valid = c['valid'] as bool;
+
+      test(id, () {
+        if (valid) {
+          expect(() => Avatar(style, options), returnsNormally);
+        } else {
+          expect(
+            () => Avatar(style, options),
             throwsA(isA<OptionsValidationError>()),
           );
         }

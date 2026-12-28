@@ -5,14 +5,15 @@
 //! Each schema lives in its own submodule (`style_schema`, `options_schema`).
 //! The entry points [`style`] and [`options`] run the shared depth check and
 //! the schema validation; [`style`] then adds the cross-key checks on the
-//! definition that the JSON Schema cannot express.
+//! definition that the JSON Schema cannot express. [`option_names`] is a step of
+//! its own, because it needs the style the options are for.
 
 mod options;
 mod options_schema;
 mod style;
 mod style_schema;
 
-pub(crate) use options::options;
+pub(crate) use options::{option_names, options};
 pub(crate) use style::style;
 
 use jsonschema::Validator;

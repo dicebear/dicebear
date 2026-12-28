@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DiceBear\Tests;
 
 use DiceBear\Avatar;
+use DiceBear\Error\OptionsValidationError;
 use DiceBear\Style;
 use PHPUnit\Framework\TestCase;
 
@@ -41,6 +42,67 @@ class AvatarTest extends TestCase
         $style = new Style(self::minimalStyleData());
         $avatar = new Avatar($style);
         $this->assertInstanceOf(Avatar::class, $avatar);
+    }
+
+    // names in the options
+
+    /** @return list<string> */
+    private static function nameErrors(array $options): array
+    {
+        $style = new Style([
+            ...self::minimalStyleData(),
+            'components' => [
+                'eyes' => [
+                    'width' => 10,
+                    'height' => 10,
+                    'variants' => ['open' => ['elements' => []], 'closed' => ['elements' => []]],
+                ],
+                'eyesRight' => ['extends' => 'eyes'],
+            ],
+            'colors' => ['hair' => ['values' => ['#000000']]],
+        ]);
+
+        try {
+            new Avatar($style, $options);
+        } catch (OptionsValidationError $e) {
+            return array_map(static fn (array $d) => "{$d['instancePath']} {$d['message']}", $e->details);
+        }
+
+        return [];
+    }
+
+    public function testNamesTheOptionAndTheUnknownVariant(): void
+    {
+        $this->assertSame(
+            ['/eyesVariant references unknown variant "nope"'],
+            self::nameErrors(['eyesVariant' => 'nope']),
+        );
+        $this->assertSame(
+            ['/eyesVariant/1 references unknown variant "nope"'],
+            self::nameErrors(['eyesVariant' => ['open', 'nope']]),
+        );
+        $this->assertSame(
+            ['/eyesVariant/nope references unknown variant "nope"'],
+            self::nameErrors(['eyesVariant' => ['open' => 1, 'nope' => 0]]),
+        );
+    }
+
+    public function testListsEveryUnknownNameInOneError(): void
+    {
+        $this->assertSame(
+            [
+                '/eyesVariant/0 references unknown variant "nope"',
+                '/noseProbability references unknown component "nose"',
+                '/eyesRightProbability references alias "eyesRight" — use "eyesProbability" instead',
+                '/skinColor references unknown color "skin"',
+            ],
+            self::nameErrors([
+                'eyesVariant' => ['nope'],
+                'noseProbability' => 50,
+                'eyesRightProbability' => 50,
+                'skinColor' => '#ffffff',
+            ]),
+        );
     }
 
     // toString

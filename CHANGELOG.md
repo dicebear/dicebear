@@ -10,6 +10,14 @@ and this project adheres to
 
 ### Changed
 
+- **Core:** Component, variant and color names in the options are checked
+  against the style. `eyesVariant: ['nope']` drew an avatar without eyes, and
+  `nopeVariant` and `nopeColor` were ignored. All of them are a validation error
+  now that names the option and the value, and so is an option named after a
+  component alias, which had no effect either. `@dicebear/core/lite` skips the
+  check as it skips the schemas.
+- **Docs:** The playground shows the message of the core when it rejects an
+  option.
 - Updated to `@dicebear/styles` 11.2.1 with the wrapped turban in Jonna and
   Jonna Kids.
 

@@ -397,6 +397,72 @@ void main() {
     expect(avatar.resolvedOptions['backgroundColor'], ['#ff0000']);
   });
 
+  group('names in the options', () {
+    final style = Style(_decode('''
+{
+  "canvas": { "width": 100, "height": 100, "elements": [] },
+  "components": {
+    "eyes": {
+      "width": 10,
+      "height": 10,
+      "variants": { "open": { "elements": [] }, "closed": { "elements": [] } }
+    },
+    "eyesRight": { "extends": "eyes" }
+  },
+  "colors": { "hair": { "values": ["#000000"] } }
+}
+'''));
+
+    List<String> errors(Map<String, Object?> options) {
+      try {
+        Avatar(style, options);
+      } on OptionsValidationError catch (error) {
+        return [
+          for (final detail in error.details)
+            '${detail.instancePath} ${detail.message}',
+        ];
+      }
+
+      return const [];
+    }
+
+    test('names the option and the unknown variant', () {
+      expect(errors({'eyesVariant': 'nope'}), [
+        '/eyesVariant references unknown variant "nope"',
+      ]);
+      expect(
+        errors({
+          'eyesVariant': ['open', 'nope'],
+        }),
+        ['/eyesVariant/1 references unknown variant "nope"'],
+      );
+      expect(
+        errors({
+          'eyesVariant': {'open': 1, 'nope': 0},
+        }),
+        ['/eyesVariant/nope references unknown variant "nope"'],
+      );
+    });
+
+    test('lists every unknown name in one error', () {
+      expect(
+        errors({
+          'eyesVariant': ['nope'],
+          'noseProbability': 50,
+          'eyesRightProbability': 50,
+          'skinColor': '#ffffff',
+        }),
+        [
+          '/eyesVariant/0 references unknown variant "nope"',
+          '/noseProbability references unknown component "nose"',
+          '/eyesRightProbability references alias "eyesRight" — '
+              'use "eyesProbability" instead',
+          '/skinColor references unknown color "skin"',
+        ],
+      );
+    });
+  });
+
   // The Ajv-compiled validators of the JS reference reject NaN/Infinity
   // wherever a number is allowed; the other ports cannot even represent them
   // in their JSON values. Without the finiteness walk in the validators, a

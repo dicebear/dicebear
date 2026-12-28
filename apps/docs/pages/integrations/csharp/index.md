@@ -95,12 +95,13 @@ after their own conventions.
 | Exception                             | Thrown when                                                   |
 | ------------------------------------- | ------------------------------------------------------------- |
 | `StyleValidationException`            | A style definition violates the schema                        |
-| `OptionsValidationException`          | The options violate the schema                                |
+| `OptionsValidationException`          | The options violate the schema or the style                   |
 | `CircularColorReferenceException`     | A color in the definition references itself                   |
 | `CircularComponentReferenceException` | Backstop only: `Style` rejects component cycles when it loads |
 
 Both validation exceptions carry the individual field failures in `Details`,
-each with the failing JSON pointer and the schema keyword that rejected it.
+each with the failing JSON pointer and the schema keyword that rejected it. An
+unknown component, variant or color name carries only the pointer and a message.
 
 ## Core options
 

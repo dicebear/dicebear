@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from dicebear import Avatar, Style
+from dicebear import Avatar, OptionsValidationError, Style
 
 
 def _minimal_style_data() -> dict[str, Any]:
@@ -35,6 +35,65 @@ def test_accepts_raw_options_dict() -> None:
 def test_works_without_options() -> None:
     style = Style(_minimal_style_data())
     assert isinstance(Avatar(style), Avatar)
+
+
+# ---------------------------------------------------------------------------
+# names in the options
+# ---------------------------------------------------------------------------
+
+
+def _name_errors(options: dict[str, Any]) -> list[str]:
+    style = Style(
+        {
+            **_minimal_style_data(),
+            "components": {
+                "eyes": {
+                    "width": 10,
+                    "height": 10,
+                    "variants": {
+                        "open": {"elements": []},
+                        "closed": {"elements": []},
+                    },
+                },
+                "eyesRight": {"extends": "eyes"},
+            },
+            "colors": {"hair": {"values": ["#000000"]}},
+        }
+    )
+    with pytest.raises(OptionsValidationError) as exc_info:
+        Avatar(style, options)
+    return [f"{d['instancePath']} {d['message']}" for d in exc_info.value.details]
+
+
+@pytest.mark.parametrize(
+    ("value", "path"),
+    [
+        ("nope", "/eyesVariant"),
+        (["open", "nope"], "/eyesVariant/1"),
+        ({"open": 1, "nope": 0}, "/eyesVariant/nope"),
+    ],
+)
+def test_names_the_option_and_the_unknown_variant(value: Any, path: str) -> None:
+    assert _name_errors({"eyesVariant": value}) == [
+        f'{path} references unknown variant "nope"'
+    ]
+
+
+def test_lists_every_unknown_name_in_one_error() -> None:
+    assert _name_errors(
+        {
+            "eyesVariant": ["nope"],
+            "noseProbability": 50,
+            "eyesRightProbability": 50,
+            "skinColor": "#ffffff",
+        }
+    ) == [
+        '/eyesVariant/0 references unknown variant "nope"',
+        '/noseProbability references unknown component "nose"',
+        '/eyesRightProbability references alias "eyesRight" — '
+        'use "eyesProbability" instead',
+        '/skinColor references unknown color "skin"',
+    ]
 
 
 # ---------------------------------------------------------------------------

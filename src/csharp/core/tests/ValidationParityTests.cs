@@ -61,6 +61,32 @@ public class ValidationParityTests
     }
 
     [Fact]
+    public void AcceptsAndRejectsTheSameOptionNames()
+    {
+        var fixture = Fixture()["optionNames"]!;
+        var style = new Style(fixture["style"]!.DeepClone());
+
+        foreach (var testCase in fixture["cases"]!.AsArray())
+        {
+            var id = testCase!["id"]!.GetValue<string>();
+            var valid = testCase["valid"]!.GetValue<bool>();
+            var options = testCase["options"]!.DeepClone().AsObject();
+            var exception = Record.Exception(() => new Avatar(style, options));
+
+            if (valid)
+            {
+                Assert.True(exception is null, $"option names {id}: expected valid, got {exception}");
+            }
+            else
+            {
+                Assert.True(
+                    exception is OptionsValidationException,
+                    $"option names {id}: expected an OptionsValidationException");
+            }
+        }
+    }
+
+    [Fact]
     public void ReportsTheCircularColorChain()
     {
         foreach (var testCase in Fixture()["circularColors"]!.AsArray())

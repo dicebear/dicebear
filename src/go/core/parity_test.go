@@ -338,6 +338,14 @@ func TestValidationParity(t *testing.T) {
 			Options map[string]any `json:"options"`
 			Valid   bool           `json:"valid"`
 		} `json:"options"`
+		OptionNames struct {
+			Style json.RawMessage `json:"style"`
+			Cases []struct {
+				ID      string         `json:"id"`
+				Options map[string]any `json:"options"`
+				Valid   bool           `json:"valid"`
+			} `json:"cases"`
+		} `json:"optionNames"`
 		CircularColors []struct {
 			ID      string          `json:"id"`
 			Style   json.RawMessage `json:"style"`
@@ -378,6 +386,24 @@ func TestValidationParity(t *testing.T) {
 			var ve *ValidationError
 			if !errors.As(err, &ve) {
 				t.Errorf("options %s: error %T is not a *ValidationError", c.ID, err)
+			}
+		}
+	}
+
+	named, err := NewStyle(f.OptionNames.Style)
+	if err != nil {
+		t.Fatalf("option names style: %v", err)
+	}
+	for _, c := range f.OptionNames.Cases {
+		_, err := NewAvatar(named, c.Options)
+		if c.Valid != (err == nil) {
+			t.Errorf("option names %s: err = %v, want valid = %v", c.ID, err, c.Valid)
+			continue
+		}
+		if !c.Valid {
+			var ve *ValidationError
+			if !errors.As(err, &ve) {
+				t.Errorf("option names %s: error %T is not a *ValidationError", c.ID, err)
 			}
 		}
 	}

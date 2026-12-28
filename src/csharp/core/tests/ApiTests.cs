@@ -416,6 +416,57 @@ public class ApiTests
         Assert.Contains(exception.Details, detail => detail.InstancePath == "/size");
     }
 
+    [Fact]
+    public void NamesTheOptionAndTheUnknownVariant()
+    {
+        Assert.Equal(
+            new[] { "/eyesVariant references unknown variant \"nope\"" },
+            NameErrors(("eyesVariant", "nope")));
+        Assert.Equal(
+            new[] { "/eyesVariant/1 references unknown variant \"nope\"" },
+            NameErrors(("eyesVariant", new[] { "open", "nope" })));
+        Assert.Equal(
+            new[] { "/eyesVariant/nope references unknown variant \"nope\"" },
+            NameErrors(("eyesVariant", new Dictionary<string, int> { ["open"] = 1, ["nope"] = 0 })));
+    }
+
+    [Fact]
+    public void ListsEveryUnknownNameInOneError() =>
+        Assert.Equal(
+            new[]
+            {
+                "/eyesVariant/0 references unknown variant \"nope\"",
+                "/noseProbability references unknown component \"nose\"",
+                "/eyesRightProbability references alias \"eyesRight\" — use \"eyesProbability\" instead",
+                "/skinColor references unknown color \"skin\"",
+            },
+            NameErrors(
+                ("eyesVariant", new[] { "nope" }),
+                ("noseProbability", 50),
+                ("eyesRightProbability", 50),
+                ("skinColor", "#ffffff")));
+
+    private static IEnumerable<string> NameErrors(params (string Key, object Value)[] entries)
+    {
+        var style = Style.Parse("""
+            {
+              "canvas": { "width": 100, "height": 100, "elements": [] },
+              "components": {
+                "eyes": {
+                  "width": 10,
+                  "height": 10,
+                  "variants": { "open": { "elements": [] }, "closed": { "elements": [] } }
+                },
+                "eyesRight": { "extends": "eyes" }
+              },
+              "colors": { "hair": { "values": ["#000000"] } }
+            }
+            """);
+
+        return Assert.Throws<OptionsValidationException>(() => new Avatar(style, Options(entries)))
+            .Details.Select(detail => detail.InstancePath + " " + detail.Message);
+    }
+
     /// <remarks>
     /// JSON Schema counts code points. JsonSchema.Net counts text elements, so
     /// 129 decomposed accents passed as 129 characters, where every other port
@@ -854,7 +905,7 @@ public class ApiTests
             Style.Parse(MinimalStyle),
             Options(
                 ("fontFamily", new[] { "Foo Bar, Baz" }),
-                ("eyesColor", new[] { "#ff0000" })))));
+                ("eyesAnimation", true)))));
 
     /// <summary>
     /// A definition whose canvas draws a single element carrying one

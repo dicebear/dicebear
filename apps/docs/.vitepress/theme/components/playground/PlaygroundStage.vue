@@ -12,7 +12,7 @@
  */
 import { computed, ref } from 'vue';
 import { computedAsync, useStorage, useResizeObserver } from '@vueuse/core';
-import { Avatar } from '@dicebear/core';
+import { Avatar, OptionsValidationError } from '@dicebear/core';
 import { clonePlain, loadAvatarStyle } from '@theme/utils/avatar/style';
 import { safeStorage } from '@theme/utils/safeStorage';
 import useStore from '@theme/stores/playground';
@@ -42,7 +42,15 @@ const styleOptions = computed(() => ({
   seed: props.seed,
 }));
 
-const failed = ref(false);
+// Why the avatar is missing. The core names the option and the value it
+// rejects. Anything else that fails is not meant for the reader.
+const failure = ref<string>();
+
+function failureText(error: unknown): string {
+  return error instanceof OptionsValidationError
+    ? error.message
+    : 'This style could not be drawn.';
+}
 
 // The style is loaded once and drawn seven times. The options are cloned
 // before the first await, so every nested value counts as a dependency.
@@ -63,7 +71,7 @@ const rendered = computedAsync(async () => {
       })),
     };
 
-    failed.value = false;
+    failure.value = undefined;
 
     return result;
   } catch (e) {
@@ -71,7 +79,7 @@ const rendered = computedAsync(async () => {
       console.warn('Avatar render failed:', e);
     }
 
-    failed.value = true;
+    failure.value = failureText(e);
 
     return undefined;
   }
@@ -156,10 +164,10 @@ function pickSeed(seed: string) {
           role="img"
           v-html="rendered.main"
         />
-        <span v-else-if="!failed" class="pg-stage-loading">Loading style…</span>
-        <span v-else class="pg-stage-loading"
-          >This style could not be drawn.</span
+        <span v-else-if="!failure" class="pg-stage-loading"
+          >Loading style…</span
         >
+        <span v-else class="pg-stage-loading" role="alert">{{ failure }}</span>
       </div>
 
       <slot name="controls">
@@ -271,6 +279,8 @@ function pickSeed(seed: string) {
   &-loading {
     font-size: 15px;
     line-height: 24px;
+    text-align: center;
+    overflow-wrap: anywhere;
     color: var(--db-muted);
   }
 

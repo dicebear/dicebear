@@ -52,6 +52,13 @@ describe('lite entry', () => {
     assert.ok(new LiteAvatar(style, { scale: 999 }));
   });
 
+  it('should skip the check of the names in the options', () => {
+    const style = new LiteStyle(definition);
+
+    assert.throws(() => new Avatar(style, { nopeVariant: 'a' }));
+    assert.ok(new LiteAvatar(style, { nopeVariant: 'a' }));
+  });
+
   it('should accept a root style in a lite avatar and the other way round', () => {
     assert.ok(new LiteAvatar(new Style(definition), { seed: 'x' }));
     assert.ok(new Avatar(new LiteStyle(definition), { seed: 'x' }));

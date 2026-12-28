@@ -90,12 +90,13 @@ options:
 | Error                         | Thrown when                                 |
 | ----------------------------- | ------------------------------------------- |
 | `StyleValidationError`        | A style definition violates the schema      |
-| `OptionsValidationError`      | The options violate the schema              |
+| `OptionsValidationError`      | The options violate the schema or the style |
 | `CircularColorReferenceError` | A color in the definition references itself |
 
 Both validation errors extend `ValidationError` and carry the individual field
 failures in `details`, each with the failing JSON pointer (`instancePath`), the
-schema rule (`schemaPath`) and the keyword that rejected it.
+schema rule (`schemaPath`) and the keyword that rejected it. An unknown
+component, variant or color name carries only the pointer and a message.
 
 ```js
 import { Avatar, OptionsValidationError } from '@dicebear/core';

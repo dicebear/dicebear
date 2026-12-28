@@ -3,6 +3,7 @@ package dicebear
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"reflect"
 	"regexp"
@@ -342,24 +343,81 @@ func TestColorOrderValidation(t *testing.T) {
 
 	// Accepts the two known values.
 	for _, value := range []string{"random", "fixed"} {
-		if _, err := NewAvatar(style, map[string]any{"skinColorOrder": value}); err != nil {
-			t.Errorf("skinColorOrder: %q rejected: %v", value, err)
+		if _, err := NewAvatar(style, map[string]any{"backgroundColorOrder": value}); err != nil {
+			t.Errorf("backgroundColorOrder: %q rejected: %v", value, err)
 		}
 	}
 
 	// Rejects an unknown value.
-	if _, err := NewAvatar(style, map[string]any{"skinColorOrder": "sorted"}); err == nil {
-		t.Error(`skinColorOrder: "sorted" must fail validation`)
+	if _, err := NewAvatar(style, map[string]any{"backgroundColorOrder": "sorted"}); err == nil {
+		t.Error(`backgroundColorOrder: "sorted" must fail validation`)
 	} else if _, ok := err.(*ValidationError); !ok {
 		t.Errorf("error type = %T, want *ValidationError", err)
 	}
 
 	// Rejects an array value. The option takes a single value, since a list
 	// would reintroduce the PRNG pick that "fixed" exists to avoid.
-	if _, err := NewAvatar(style, map[string]any{"skinColorOrder": []string{"fixed"}}); err == nil {
-		t.Error(`skinColorOrder: ["fixed"] must fail validation`)
+	if _, err := NewAvatar(style, map[string]any{"backgroundColorOrder": []string{"fixed"}}); err == nil {
+		t.Error(`backgroundColorOrder: ["fixed"] must fail validation`)
 	} else if _, ok := err.(*ValidationError); !ok {
 		t.Errorf("error type = %T, want *ValidationError", err)
+	}
+}
+
+func TestOptionNamesValidation(t *testing.T) {
+	style := mustStyle(t, `{
+		"canvas": { "width": 100, "height": 100, "elements": [] },
+		"components": {
+			"eyes": {
+				"width": 10, "height": 10,
+				"variants": { "open": { "elements": [] }, "closed": { "elements": [] } }
+			},
+			"eyesRight": { "extends": "eyes" }
+		},
+		"colors": { "hair": { "values": ["#000000"] } }
+	}`)
+
+	for name, c := range map[string]struct {
+		options map[string]any
+		want    []string
+	}{
+		"a single name": {
+			map[string]any{"eyesVariant": "nope"},
+			[]string{`/eyesVariant references unknown variant "nope"`},
+		},
+		"a list": {
+			map[string]any{"eyesVariant": []string{"open", "nope"}},
+			[]string{`/eyesVariant/1 references unknown variant "nope"`},
+		},
+		"weights": {
+			map[string]any{"eyesVariant": map[string]float64{"open": 1, "nope": 0}},
+			[]string{`/eyesVariant/nope references unknown variant "nope"`},
+		},
+		"every unknown name at once": {
+			map[string]any{
+				"eyesVariant":          []string{"nope"},
+				"noseProbability":      50,
+				"eyesRightProbability": 50,
+				"skinColor":            "#ffffff",
+			},
+			[]string{
+				`/eyesRightProbability references alias "eyesRight" — use "eyesProbability" instead`,
+				`/eyesVariant/0 references unknown variant "nope"`,
+				`/noseProbability references unknown component "nose"`,
+				`/skinColor references unknown color "skin"`,
+			},
+		},
+	} {
+		_, err := NewAvatar(style, c.options)
+
+		var ve *ValidationError
+		if !errors.As(err, &ve) {
+			t.Errorf("%s: err = %v, want *ValidationError", name, err)
+			continue
+		}
+		if !equalStrings(ve.Details, c.want) {
+			t.Errorf("%s: details = %q, want %q", name, ve.Details, c.want)
+		}
 	}
 }
 

@@ -624,18 +624,16 @@ describe('Renderer', () => {
       assert.ok(!svg.includes('<circle'));
     });
 
-    it('should silently ignore options keyed against an alias component', () => {
-      const svgWithoutAliasKey = new Avatar(aliasStyle, {
-        seed: 'ignore-alias-key',
-        eyesVariant: 'a',
-      }).toString();
-      const svgWithAliasKey = new Avatar(aliasStyle, {
-        seed: 'ignore-alias-key',
-        eyesVariant: 'a',
-        eyesRightVariant: 'd',
-      }).toString();
-
-      assert.equal(svgWithoutAliasKey, svgWithAliasKey);
+    it('should reject options keyed against an alias component', () => {
+      assert.throws(
+        () =>
+          new Avatar(aliasStyle, {
+            seed: 'reject-alias-key',
+            eyesVariant: 'a',
+            eyesRightVariant: 'd',
+          }),
+        /\/eyesRightVariant references alias "eyesRight" — use "eyesVariant" instead/,
+      );
     });
   });
 

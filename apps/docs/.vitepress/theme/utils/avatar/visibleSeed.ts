@@ -101,6 +101,10 @@ function quietOptions(
 ): Record<string, unknown> {
   const options: Record<string, unknown> = {};
   for (const [name, other] of style.components()) {
+    // An alias has no options of its own, it follows its source.
+    if (other.extendsName() !== undefined) {
+      continue;
+    }
     if (name !== component && other.probability() < 100) {
       options[`${name}Probability`] = 0;
     }

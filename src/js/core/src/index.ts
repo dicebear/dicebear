@@ -17,7 +17,8 @@ export class Style<D = unknown> extends StyleBase<D> {
 }
 
 /**
- * An avatar whose options pass {@link OptionsValidator} before it renders.
+ * An avatar whose options pass {@link OptionsValidator} before it renders,
+ * including the component, variant and color names against the style.
  * `@dicebear/core/lite` exports the same class without the validation, for
  * options that come from your own code.
  */
@@ -27,6 +28,12 @@ export class Avatar<D = unknown> extends AvatarBase<D> {
     optionsInput?: StyleOptions<NoInferStyle<D>>,
   ) {
     OptionsValidator.validate(optionsInput);
+
+    // Anything else is no style to check against. The base class rejects it.
+    if (style instanceof StyleBase) {
+      OptionsValidator.validateNames(optionsInput, style);
+    }
+
     super(style, optionsInput);
   }
 }

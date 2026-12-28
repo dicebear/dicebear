@@ -140,13 +140,11 @@ function pickedNames(value: unknown): string[] {
  * renders it once, so that a file which cannot work says why instead of
  * leaving the reader in front of a preview that did not change.
  *
- * The core's schema only knows the shape of an option: `hairColor` passes it
- * whether or not the style has hair, and `hairVariant: ["long01"]` passes it
- * whether or not that variant exists. Neither throws. The first is ignored and
- * the second matches no variant at all, which renders an avatar with the
- * component missing. So both are read off the style's own descriptor here.
- * What the core answers after that is the rest: a size beyond the limit, a
- * color that is not a color.
+ * The core rejects a name the style does not have as well, but its message
+ * cannot say where such a name tends to come from: a file made with another
+ * avatar style. So both kinds, an unknown option and an unknown variant, are
+ * read off the style's own descriptor first. What the core answers after that
+ * is the rest: a size beyond the limit, a color that is not a color.
  */
 export async function checkPlaygroundConfig(
   styleName: string,

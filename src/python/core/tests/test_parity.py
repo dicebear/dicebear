@@ -316,6 +316,21 @@ def test_validation_options(entry: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize(
     "entry",
+    _VALIDATION["optionNames"]["cases"],
+    ids=[e["id"] for e in _VALIDATION["optionNames"]["cases"]],
+)
+def test_validation_option_names(entry: dict[str, Any]) -> None:
+    style = Style(_VALIDATION["optionNames"]["style"])
+
+    if entry["valid"]:
+        Avatar(style, entry["options"])
+    else:
+        with pytest.raises(ValidationError):
+            Avatar(style, entry["options"])
+
+
+@pytest.mark.parametrize(
+    "entry",
     _VALIDATION["circularColors"],
     ids=[e["id"] for e in _VALIDATION["circularColors"]],
 )

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { Style, Avatar } from '../lib/index.js';
+import { Style, Avatar, OptionsValidationError } from '../lib/index.js';
 
 const minimalStyleData = {
   canvas: { width: 100, height: 100, elements: [] },
@@ -35,6 +35,76 @@ describe('Avatar', () => {
       const avatar = new Avatar(minimalStyle);
 
       assert.ok(avatar instanceof Avatar);
+    });
+  });
+
+  describe('names in the options', () => {
+    const style = new Style({
+      ...minimalStyleData,
+      components: {
+        eyes: {
+          width: 10,
+          height: 10,
+          variants: { open: { elements: [] }, closed: { elements: [] } },
+        },
+        eyesRight: { extends: 'eyes' },
+      },
+      colors: { hair: { values: ['#000000'] } },
+    });
+
+    const details = (options) => {
+      try {
+        new Avatar(style, options);
+      } catch (error) {
+        assert.ok(error instanceof OptionsValidationError);
+
+        return error.details.map((d) => `${d.instancePath} ${d.message}`);
+      }
+
+      return [];
+    };
+
+    it('should name the option and the unknown variant', () => {
+      assert.deepEqual(details({ eyesVariant: 'nope' }), [
+        '/eyesVariant references unknown variant "nope"',
+      ]);
+      assert.deepEqual(details({ eyesVariant: ['open', 'nope'] }), [
+        '/eyesVariant/1 references unknown variant "nope"',
+      ]);
+      assert.deepEqual(details({ eyesVariant: { open: 1, nope: 0 } }), [
+        '/eyesVariant/nope references unknown variant "nope"',
+      ]);
+    });
+
+    it('should name the unknown component and the unknown color', () => {
+      assert.deepEqual(details({ nopeVariant: 'open' }), [
+        '/nopeVariant references unknown component "nope"',
+      ]);
+      assert.deepEqual(details({ nopeColorFill: 'linear' }), [
+        '/nopeColorFill references unknown color "nope"',
+      ]);
+    });
+
+    it('should point from an alias to the option of its source', () => {
+      assert.deepEqual(details({ eyesRightProbability: 50 }), [
+        '/eyesRightProbability references alias "eyesRight" — use "eyesProbability" instead',
+      ]);
+    });
+
+    it('should list every unknown name in one error', () => {
+      assert.deepEqual(
+        details({
+          eyesVariant: ['nope', 'gone'],
+          noseProbability: 50,
+          skinColor: '#ffffff',
+        }),
+        [
+          '/eyesVariant/0 references unknown variant "nope"',
+          '/eyesVariant/1 references unknown variant "gone"',
+          '/noseProbability references unknown component "nose"',
+          '/skinColor references unknown color "skin"',
+        ],
+      );
     });
   });
 

@@ -5,7 +5,9 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from dicebear import Avatar, Style
+import pytest
+
+from dicebear import Avatar, OptionsValidationError, Style
 
 
 def _minimal_style() -> Style:
@@ -1143,15 +1145,18 @@ def test_alias_propagates_eyes_probability() -> None:
     assert "<circle" not in svg
 
 
-def test_alias_silently_ignores_alias_keyed_options() -> None:
-    without = Avatar(
-        _alias_style(), {"seed": "ignore-alias-key", "eyesVariant": "a"}
-    ).to_string()
-    with_ = Avatar(
-        _alias_style(),
-        {"seed": "ignore-alias-key", "eyesVariant": "a", "eyesRightVariant": "d"},
-    ).to_string()
-    assert without == with_
+def test_rejects_alias_keyed_options() -> None:
+    with pytest.raises(OptionsValidationError) as exc_info:
+        Avatar(
+            _alias_style(),
+            {"seed": "reject-alias-key", "eyesVariant": "a", "eyesRightVariant": "d"},
+        )
+    assert exc_info.value.details == [
+        {
+            "instancePath": "/eyesRightVariant",
+            "message": 'references alias "eyesRight" — use "eyesVariant" instead',
+        }
+    ]
 
 
 # ---------------------------------------------------------------------------

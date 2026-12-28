@@ -1990,6 +1990,91 @@ const optionsValidationCases = [
   { id: 'animation-motion-query-removed', options: { animationMotionQuery: false } },
 ];
 
+// A style with a component, an alias of it and a color, for the check of the
+// names inside the options. `constructor` is a variant here and nowhere else,
+// so a port that looks names up on a host object is caught both ways.
+const optionNamesStyle = {
+  canvas: {
+    width: 100,
+    height: 100,
+    elements: [
+      { type: 'component', name: 'eyes' },
+      { type: 'component', name: 'eyesRight' },
+      {
+        type: 'element',
+        name: 'rect',
+        attributes: { fill: { type: 'color', name: 'hair' } },
+      },
+    ],
+  },
+  components: {
+    eyes: {
+      width: 100,
+      height: 100,
+      variants: {
+        open: { elements: [] },
+        closed: { elements: [] },
+        constructor: { elements: [] },
+      },
+    },
+    eyesRight: { extends: 'eyes' },
+  },
+  colors: { hair: { values: ['#000000', '#ffffff'] } },
+};
+
+const optionNameCases = [
+  { id: 'variant-string', options: { eyesVariant: 'open' } },
+  { id: 'variant-string-unknown', options: { eyesVariant: 'nope' } },
+  { id: 'variant-list', options: { eyesVariant: ['open', 'closed'] } },
+  { id: 'variant-list-empty', options: { eyesVariant: [] } },
+  { id: 'variant-list-unknown', options: { eyesVariant: ['nope'] } },
+  { id: 'variant-list-one-unknown', options: { eyesVariant: ['open', 'nope'] } },
+  { id: 'variant-weights', options: { eyesVariant: { open: 1, closed: 0 } } },
+  { id: 'variant-weights-unknown', options: { eyesVariant: { open: 1, nope: 1 } } },
+  // A weight of zero does not excuse the name.
+  { id: 'variant-weights-unknown-zero', options: { eyesVariant: { open: 1, nope: 0 } } },
+  // Names are compared as they are, without folding the case.
+  { id: 'variant-other-case', options: { eyesVariant: 'oPen' } },
+  { id: 'variant-host-object-name', options: { eyesVariant: ['constructor'] } },
+  { id: 'variant-host-object-name-unknown', options: { eyesVariant: ['toString'] } },
+
+  { id: 'component-probability', options: { eyesProbability: 50 } },
+  { id: 'component-unknown-variant', options: { nopeVariant: ['open'] } },
+  { id: 'component-unknown-variant-empty', options: { nopeVariant: [] } },
+  { id: 'component-unknown-probability', options: { nopeProbability: 50 } },
+  { id: 'component-host-object-name', options: { constructorProbability: 50 } },
+  // A color is no component.
+  { id: 'component-named-like-a-color', options: { hairProbability: 50 } },
+  // An alias shares the options of its source and has none of its own.
+  { id: 'alias-variant', options: { eyesRightVariant: 'open' } },
+  { id: 'alias-probability', options: { eyesRightProbability: 50 } },
+
+  { id: 'color', options: { hairColor: ['#ff0000'] } },
+  { id: 'color-fill', options: { hairColorFill: 'linear' } },
+  { id: 'color-fill-stops', options: { hairColorFillStops: 2 } },
+  { id: 'color-angle', options: { hairColorAngle: 45 } },
+  { id: 'color-order', options: { hairColorOrder: 'fixed' } },
+  { id: 'color-unknown', options: { nopeColor: ['#ff0000'] } },
+  { id: 'color-unknown-fill', options: { nopeColorFill: 'linear' } },
+  { id: 'color-unknown-fill-stops', options: { nopeColorFillStops: 2 } },
+  { id: 'color-unknown-angle', options: { nopeColorAngle: 45 } },
+  { id: 'color-unknown-order', options: { nopeColorOrder: 'fixed' } },
+  { id: 'color-host-object-name', options: { constructorColor: ['#ff0000'] } },
+  { id: 'color-named-like-a-component', options: { eyesColor: ['#ff0000'] } },
+  // Every style has a background color, listed in its definition or not.
+  { id: 'color-background', options: { backgroundColor: ['#ff0000'] } },
+  { id: 'color-background-fill', options: { backgroundColorFill: 'linear' } },
+  { id: 'color-background-fill-stops', options: { backgroundColorFillStops: 2 } },
+  { id: 'color-background-angle', options: { backgroundColorAngle: 45 } },
+  { id: 'color-background-order', options: { backgroundColorOrder: 'fixed' } },
+
+  // Animation names stay unchecked: one options object may switch a timeline
+  // that only some styles carry.
+  { id: 'animation-unknown', options: { nopeAnimation: true } },
+  { id: 'animation-unknown-speed', options: { nopeAnimationSpeed: 2 } },
+  { id: 'animation-unknown-delay', options: { nopeAnimationDelay: 1 } },
+];
+
 // A style whose canvas uses color `a`, so resolving it walks the (circular)
 // `contrastTo` chain.
 function circularStyle(colors) {
@@ -2066,6 +2151,8 @@ const circularColorCases = [
   },
 ];
 
+const optionNamesStyleParsed = new Style(optionNamesStyle);
+
 const validationFixtures = {
   styles: styleValidationCases.map((c) => {
     let valid = true;
@@ -2088,6 +2175,25 @@ const validationFixtures = {
 
     return { ...c, valid };
   }),
+  // Validated against the style next to the cases. All of them pass the options
+  // schema, so a rejection always comes from the check of the names.
+  optionNames: {
+    style: optionNamesStyle,
+    cases: optionNameCases.map((c) => {
+      let valid = true;
+      try {
+        new Avatar(optionNamesStyleParsed, c.options);
+      } catch (e) {
+        if (!e.details?.every((d) => d.message.startsWith('references '))) {
+          throw new Error(`${c.id}: not rejected for a name`, { cause: e });
+        }
+
+        valid = false;
+      }
+
+      return { ...c, valid };
+    }),
+  },
   circularColors: circularColorCases.map((c) => {
     try {
       new Avatar(new Style(c.style), { seed: 'x' });
@@ -2216,11 +2322,11 @@ const avatarFixtures = {
     },
     {
       id: 'variant-double',
-      options: { seed: 'AB CD', initialsVariant: ['double'] },
+      options: { seed: 'AB CD', lettersVariant: ['double'] },
     },
     {
       id: 'variant-single',
-      options: { seed: 'AB CD', initialsVariant: ['single'] },
+      options: { seed: 'AB CD', lettersVariant: ['single'] },
     },
   ]),
   thumbs: avatarCases([
@@ -2228,8 +2334,8 @@ const avatarFixtures = {
       id: 'eyes-mouth-variant',
       options: {
         seed: 'parity-1',
-        eyesVariant: ['variant1W10'],
-        mouthVariant: ['variant1'],
+        eyesVariant: ['variant01'],
+        mouthVariant: ['variant01'],
       },
     },
     {
@@ -2247,13 +2353,12 @@ const avatarFixtures = {
       id: 'shape-variants',
       options: {
         seed: 'parity-1',
-        shape1Variant: ['a'],
-        shape2Variant: ['g'],
+        shapeVariant: ['a', 'g'],
       },
     },
     {
-      id: 'shape1-probability-zero',
-      options: { seed: 'parity-1', shape1Probability: 0 },
+      id: 'shape-probability-zero',
+      options: { seed: 'parity-1', shapeProbability: 0 },
     },
   ]),
   notionists: avatarCases([

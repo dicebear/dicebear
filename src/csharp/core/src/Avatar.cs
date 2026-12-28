@@ -24,7 +24,8 @@ namespace DiceBear
         /// object.
         /// </summary>
         /// <exception cref="OptionsValidationException">
-        /// The options violate the options schema.
+        /// The options violate the options schema, or name a component, variant
+        /// or color the style does not have.
         /// </exception>
         /// <exception cref="CircularColorReferenceException">
         /// A color in the style definition references itself.
@@ -39,7 +40,10 @@ namespace DiceBear
                 throw new ArgumentNullException(nameof(style));
             }
 
-            var resolver = new Resolver(style, new Options(options));
+            var parsedOptions = new Options(options);
+            OptionsValidator.ValidateNames(options, style);
+
+            var resolver = new Resolver(style, parsedOptions);
 
             _svg = new Renderer(style, resolver).Render();
             _resolvedOptions = resolver.Resolved();
@@ -49,7 +53,8 @@ namespace DiceBear
         /// Renders an avatar from options given as JSON text.
         /// </summary>
         /// <exception cref="OptionsValidationException">
-        /// The text is not valid JSON, or the options violate the schema.
+        /// The text is not valid JSON, or the options are invalid, as in the
+        /// constructor.
         /// </exception>
         public static Avatar FromJson(Style style, string optionsJson)
         {

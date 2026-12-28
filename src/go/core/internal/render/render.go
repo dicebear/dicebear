@@ -23,7 +23,8 @@ type Result struct {
 
 // Generate validates options, resolves them against the style, and renders the
 // SVG. A nil options map is treated as empty. Returns an error on invalid
-// options or a circular color reference.
+// options, on a component, variant or color name the style does not have, or on
+// a circular color reference.
 //
 // Options are normalized through a JSON round-trip, so passing a Go int such as
 // map[string]any{"size": 128} behaves the same as the JSON 128.
@@ -47,6 +48,10 @@ func Generate(s *style.Style, opts map[string]any) (*Result, error) {
 	var normalized map[string]any
 	if err := json.Unmarshal(optionsJSON, &normalized); err != nil {
 		return nil, invalidOptions(err)
+	}
+
+	if err := checkOptionNames(s, normalized); err != nil {
+		return nil, err
 	}
 
 	res := newResolver(s, newOptions(normalized))

@@ -233,6 +233,21 @@ describe('Parity / Validation', () => {
     });
   }
 
+  const optionNamesStyle = new Style(validation.optionNames.style);
+
+  for (const entry of validation.optionNames.cases) {
+    it(`option names ${entry.id}`, () => {
+      if (entry.valid) {
+        new Avatar(optionNamesStyle, entry.options);
+      } else {
+        assert.throws(
+          () => new Avatar(optionNamesStyle, entry.options),
+          ValidationError,
+        );
+      }
+    });
+  }
+
   for (const entry of validation.circularColors) {
     it(`circular colors ${entry.id}`, () => {
       assert.throws(

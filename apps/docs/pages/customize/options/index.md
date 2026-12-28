@@ -69,6 +69,10 @@ A component alias (declared with `extends` in the style definition) has no
 options of its own. It shares `{source}Variant` and `{source}Probability` with
 the component it extends.
 
+A component or a variant the style does not have is a validation error, and so
+is an option named after an alias. The message names the option and the value,
+for example `Invalid options: /eyesVariant/0 references unknown variant "nope"`.
+
 ## Dynamic color options
 
 For each color group in a style (e.g. `skin`, `hair`) and `background`, the
@@ -88,6 +92,9 @@ color. Gradient fills use the colors as stops from first to last, with as many
 stops as colors unless you set `{color}ColorFillStops`. The style's `contrastTo`
 constraint is skipped, but `notEqualTo` and `minContrast` still apply, so the
 result can still depend on the seed through the referenced color groups.
+
+As with components, an option for a color group the style does not have is a
+validation error. `background` works with every style.
 
 A style can keep a minimum contrast between two color groups (`minContrast`).
 The rule also applies to the colors you pass: those with too little contrast are

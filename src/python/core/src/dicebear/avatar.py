@@ -10,6 +10,7 @@ from .options import Options
 from .renderer import Renderer
 from .resolver import Resolver
 from .style import Style
+from .validator import OptionsValidator
 
 # encodeURIComponent leaves A-Za-z0-9 and -_.!~*'() unescaped. Python's quote
 # always keeps letters, digits, and _.-~; adding !*'() to ``safe`` reproduces
@@ -36,7 +37,10 @@ class Avatar:
                 "Wrap it first: Avatar(Style(definition), options)."
             )
 
-        resolver = Resolver(style, Options(options))
+        parsed_options = Options(options)
+        OptionsValidator.validate_names(options, style)
+
+        resolver = Resolver(style, parsed_options)
 
         self._svg = Renderer(style, resolver).render()
         self._resolved_options = resolver.resolved()

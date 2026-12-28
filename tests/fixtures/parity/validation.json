@@ -5080,6 +5080,377 @@
       "valid": false
     }
   ],
+  "optionNames": {
+    "style": {
+      "canvas": {
+        "width": 100,
+        "height": 100,
+        "elements": [
+          {
+            "type": "component",
+            "name": "eyes"
+          },
+          {
+            "type": "component",
+            "name": "eyesRight"
+          },
+          {
+            "type": "element",
+            "name": "rect",
+            "attributes": {
+              "fill": {
+                "type": "color",
+                "name": "hair"
+              }
+            }
+          }
+        ]
+      },
+      "components": {
+        "eyes": {
+          "width": 100,
+          "height": 100,
+          "variants": {
+            "open": {
+              "elements": []
+            },
+            "closed": {
+              "elements": []
+            },
+            "constructor": {
+              "elements": []
+            }
+          }
+        },
+        "eyesRight": {
+          "extends": "eyes"
+        }
+      },
+      "colors": {
+        "hair": {
+          "values": [
+            "#000000",
+            "#ffffff"
+          ]
+        }
+      }
+    },
+    "cases": [
+      {
+        "id": "variant-string",
+        "options": {
+          "eyesVariant": "open"
+        },
+        "valid": true
+      },
+      {
+        "id": "variant-string-unknown",
+        "options": {
+          "eyesVariant": "nope"
+        },
+        "valid": false
+      },
+      {
+        "id": "variant-list",
+        "options": {
+          "eyesVariant": [
+            "open",
+            "closed"
+          ]
+        },
+        "valid": true
+      },
+      {
+        "id": "variant-list-empty",
+        "options": {
+          "eyesVariant": []
+        },
+        "valid": true
+      },
+      {
+        "id": "variant-list-unknown",
+        "options": {
+          "eyesVariant": [
+            "nope"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "id": "variant-list-one-unknown",
+        "options": {
+          "eyesVariant": [
+            "open",
+            "nope"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "id": "variant-weights",
+        "options": {
+          "eyesVariant": {
+            "open": 1,
+            "closed": 0
+          }
+        },
+        "valid": true
+      },
+      {
+        "id": "variant-weights-unknown",
+        "options": {
+          "eyesVariant": {
+            "open": 1,
+            "nope": 1
+          }
+        },
+        "valid": false
+      },
+      {
+        "id": "variant-weights-unknown-zero",
+        "options": {
+          "eyesVariant": {
+            "open": 1,
+            "nope": 0
+          }
+        },
+        "valid": false
+      },
+      {
+        "id": "variant-other-case",
+        "options": {
+          "eyesVariant": "oPen"
+        },
+        "valid": false
+      },
+      {
+        "id": "variant-host-object-name",
+        "options": {
+          "eyesVariant": [
+            "constructor"
+          ]
+        },
+        "valid": true
+      },
+      {
+        "id": "variant-host-object-name-unknown",
+        "options": {
+          "eyesVariant": [
+            "toString"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "id": "component-probability",
+        "options": {
+          "eyesProbability": 50
+        },
+        "valid": true
+      },
+      {
+        "id": "component-unknown-variant",
+        "options": {
+          "nopeVariant": [
+            "open"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "id": "component-unknown-variant-empty",
+        "options": {
+          "nopeVariant": []
+        },
+        "valid": false
+      },
+      {
+        "id": "component-unknown-probability",
+        "options": {
+          "nopeProbability": 50
+        },
+        "valid": false
+      },
+      {
+        "id": "component-host-object-name",
+        "options": {
+          "constructorProbability": 50
+        },
+        "valid": false
+      },
+      {
+        "id": "component-named-like-a-color",
+        "options": {
+          "hairProbability": 50
+        },
+        "valid": false
+      },
+      {
+        "id": "alias-variant",
+        "options": {
+          "eyesRightVariant": "open"
+        },
+        "valid": false
+      },
+      {
+        "id": "alias-probability",
+        "options": {
+          "eyesRightProbability": 50
+        },
+        "valid": false
+      },
+      {
+        "id": "color",
+        "options": {
+          "hairColor": [
+            "#ff0000"
+          ]
+        },
+        "valid": true
+      },
+      {
+        "id": "color-fill",
+        "options": {
+          "hairColorFill": "linear"
+        },
+        "valid": true
+      },
+      {
+        "id": "color-fill-stops",
+        "options": {
+          "hairColorFillStops": 2
+        },
+        "valid": true
+      },
+      {
+        "id": "color-angle",
+        "options": {
+          "hairColorAngle": 45
+        },
+        "valid": true
+      },
+      {
+        "id": "color-order",
+        "options": {
+          "hairColorOrder": "fixed"
+        },
+        "valid": true
+      },
+      {
+        "id": "color-unknown",
+        "options": {
+          "nopeColor": [
+            "#ff0000"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "id": "color-unknown-fill",
+        "options": {
+          "nopeColorFill": "linear"
+        },
+        "valid": false
+      },
+      {
+        "id": "color-unknown-fill-stops",
+        "options": {
+          "nopeColorFillStops": 2
+        },
+        "valid": false
+      },
+      {
+        "id": "color-unknown-angle",
+        "options": {
+          "nopeColorAngle": 45
+        },
+        "valid": false
+      },
+      {
+        "id": "color-unknown-order",
+        "options": {
+          "nopeColorOrder": "fixed"
+        },
+        "valid": false
+      },
+      {
+        "id": "color-host-object-name",
+        "options": {
+          "constructorColor": [
+            "#ff0000"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "id": "color-named-like-a-component",
+        "options": {
+          "eyesColor": [
+            "#ff0000"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "id": "color-background",
+        "options": {
+          "backgroundColor": [
+            "#ff0000"
+          ]
+        },
+        "valid": true
+      },
+      {
+        "id": "color-background-fill",
+        "options": {
+          "backgroundColorFill": "linear"
+        },
+        "valid": true
+      },
+      {
+        "id": "color-background-fill-stops",
+        "options": {
+          "backgroundColorFillStops": 2
+        },
+        "valid": true
+      },
+      {
+        "id": "color-background-angle",
+        "options": {
+          "backgroundColorAngle": 45
+        },
+        "valid": true
+      },
+      {
+        "id": "color-background-order",
+        "options": {
+          "backgroundColorOrder": "fixed"
+        },
+        "valid": true
+      },
+      {
+        "id": "animation-unknown",
+        "options": {
+          "nopeAnimation": true
+        },
+        "valid": true
+      },
+      {
+        "id": "animation-unknown-speed",
+        "options": {
+          "nopeAnimationSpeed": 2
+        },
+        "valid": true
+      },
+      {
+        "id": "animation-unknown-delay",
+        "options": {
+          "nopeAnimationDelay": 1
+        },
+        "valid": true
+      }
+    ]
+  },
   "circularColors": [
     {
       "id": "self-reference",

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DiceBear\Tests;
 
 use DiceBear\Avatar;
+use DiceBear\Error\OptionsValidationError;
 use DiceBear\Style;
 use PHPUnit\Framework\TestCase;
 
@@ -961,19 +962,18 @@ class RendererTest extends TestCase
         $this->assertStringNotContainsString('<circle', $svg);
     }
 
-    public function testAliasSilentlyIgnoresAliasKeyedOptions(): void
+    public function testRejectsAliasKeyedOptions(): void
     {
-        $without = (new Avatar(self::aliasStyle(), [
-            'seed' => 'ignore-alias-key',
-            'eyesVariant' => 'a',
-        ]))->toString();
-        $with = (new Avatar(self::aliasStyle(), [
-            'seed' => 'ignore-alias-key',
+        $this->expectException(OptionsValidationError::class);
+        $this->expectExceptionMessage(
+            '/eyesRightVariant references alias "eyesRight" — use "eyesVariant" instead',
+        );
+
+        new Avatar(self::aliasStyle(), [
+            'seed' => 'reject-alias-key',
             'eyesVariant' => 'a',
             'eyesRightVariant' => 'd',
-        ]))->toString();
-
-        $this->assertSame($without, $with);
+        ]);
     }
 
     // per-name animation speed

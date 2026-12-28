@@ -5,12 +5,14 @@ import 'options.dart';
 import 'renderer.dart';
 import 'resolver.dart';
 import 'style.dart';
+import 'validator/options_validator.dart';
 
 /// Top-level entry point for rendering an avatar from a style and options.
 ///
 /// Construction immediately resolves and renders the SVG; the various
 /// accessors return different serializations of that result. Throws an
-/// `OptionsValidationError` on invalid options and a
+/// `OptionsValidationError` on invalid options, including a component, variant
+/// or color name the style does not have, and a
 /// `CircularColorReferenceError` when the style's colors reference each other
 /// in a cycle.
 class Avatar {
@@ -20,7 +22,10 @@ class Avatar {
   /// Resolves and renders an avatar for [style]. A `null` options map is
   /// treated as empty.
   factory Avatar(Style style, [Map<String, Object?>? options]) {
-    final resolver = Resolver(style, Options(options));
+    final parsedOptions = Options(options);
+    validateOptionNames(options, style);
+
+    final resolver = Resolver(style, parsedOptions);
     final svg = Renderer(style, resolver).render();
 
     return Avatar._(svg, resolver.resolved());

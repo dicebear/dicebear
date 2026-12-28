@@ -20,7 +20,8 @@ pub struct Avatar {
 impl Avatar {
     /// Validates `options`, then resolves and renders an avatar for `style`.
     /// `null` options are treated as empty; any other non-object value fails
-    /// validation. Returns an error on invalid options or a circular color
+    /// validation, and so does a component, variant or color name the style does
+    /// not have. Returns an error on invalid options or a circular color
     /// reference.
     pub fn new(style: &Style, options: Value) -> Result<Self, Error> {
         let options = if options.is_null() {
@@ -30,6 +31,7 @@ impl Avatar {
         };
 
         crate::validate::options(&options)?;
+        crate::validate::option_names(&options, style)?;
 
         let options = Options::new(options);
         let resolver = Resolver::new(style, &options);

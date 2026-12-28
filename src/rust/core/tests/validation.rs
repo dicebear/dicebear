@@ -41,7 +41,7 @@ fn rejects_options_with_a_wrong_type() {
 fn rejects_a_color_order_with_an_unknown_value() {
     let style = Style::from_str(MINIMAL_STYLE).unwrap();
 
-    assert!(Avatar::new(&style, json!({ "skinColorOrder": "sorted" })).is_err());
+    assert!(Avatar::new(&style, json!({ "backgroundColorOrder": "sorted" })).is_err());
 }
 
 #[test]
@@ -49,7 +49,7 @@ fn rejects_a_color_order_array() {
     let style = Style::from_str(MINIMAL_STYLE).unwrap();
 
     // `${name}ColorOrder` takes a single value, never a list.
-    assert!(Avatar::new(&style, json!({ "skinColorOrder": ["fixed"] })).is_err());
+    assert!(Avatar::new(&style, json!({ "backgroundColorOrder": ["fixed"] })).is_err());
 }
 
 /// Cross-language validation parity: every port must accept and reject the
@@ -89,6 +89,20 @@ fn validation_parity() {
         );
     }
 
+    let names = &f["optionNames"];
+    let style = Style::from_value(names["style"].clone()).expect("option names style");
+
+    for c in names["cases"].as_array().unwrap() {
+        let id = c["id"].as_str().unwrap();
+        let result = Avatar::new(&style, c["options"].clone());
+
+        assert_eq!(
+            result.is_ok(),
+            c["valid"].as_bool().unwrap(),
+            "option names {id}"
+        );
+    }
+
     for c in f["circularColors"].as_array().unwrap() {
         let id = c["id"].as_str().unwrap();
         let style_json = serde_json::to_string(&c["style"]).unwrap();
@@ -109,6 +123,65 @@ fn validation_parity() {
             Err(other) => panic!("circular {id}: expected CircularColorReference, got {other}"),
         }
     }
+}
+
+/// Returns the errors a style with a component, an alias of it and a color
+/// reports for the names in `options`.
+fn name_errors(options: Value) -> Vec<String> {
+    let style = Style::from_value(json!({
+        "canvas": { "width": 100, "height": 100, "elements": [] },
+        "components": {
+            "eyes": {
+                "width": 10,
+                "height": 10,
+                "variants": { "open": { "elements": [] }, "closed": { "elements": [] } },
+            },
+            "eyesRight": { "extends": "eyes" },
+        },
+        "colors": { "hair": { "values": ["#000000"] } },
+    }))
+    .unwrap();
+
+    match Avatar::new(&style, options) {
+        Err(Error::Validation(details)) => details.split("; ").map(String::from).collect(),
+        Ok(_) => panic!("expected a validation error"),
+        Err(other) => panic!("expected a validation error, got {other}"),
+    }
+}
+
+#[test]
+fn names_the_option_and_the_unknown_variant() {
+    for (value, path) in [
+        (json!("nope"), "/eyesVariant"),
+        (json!(["open", "nope"]), "/eyesVariant/1"),
+        (json!({ "open": 1, "nope": 0 }), "/eyesVariant/nope"),
+    ] {
+        assert_eq!(
+            name_errors(json!({ "eyesVariant": value })),
+            [format!("{path} references unknown variant \"nope\"")]
+        );
+    }
+}
+
+#[test]
+fn lists_every_unknown_name_in_one_error() {
+    let mut errors = name_errors(json!({
+        "eyesVariant": ["nope"],
+        "noseProbability": 50,
+        "eyesRightProbability": 50,
+        "skinColor": "#ffffff",
+    }));
+    errors.sort();
+
+    assert_eq!(
+        errors,
+        [
+            "/eyesRightProbability references alias \"eyesRight\" — use \"eyesProbability\" instead",
+            "/eyesVariant/0 references unknown variant \"nope\"",
+            "/noseProbability references unknown component \"nose\"",
+            "/skinColor references unknown color \"skin\"",
+        ]
+    );
 }
 
 /// A one-keyframe opacity track, the smallest animation the schema accepts.
