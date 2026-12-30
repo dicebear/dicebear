@@ -149,19 +149,20 @@ using discontinued versions after their End of Life.
 
 ## Self-Hosted Avatar API
 
-Need a private or commercial setup? You can [host the Avatar API yourself](/guides/host-the-http-api-yourself/) for full control over availability, rate limits, and data privacy.
+Do you expect a lot of traffic or need guaranteed availability? You can [host the Avatar API yourself](/guides/host-the-http-api-yourself/) for full control over availability, rate limits, and data privacy.
 
 ## Fair Use & Rate Limits
 
-Our API is free to use for non-commercial purposes, but please use it
-responsibly. We reserve the right to block abusive users.
+Our API is free for private and commercial projects. Everyone shares it, so
+please use it responsibly. The [terms of use](https://www.dicebear.com/terms/)
+list what is not allowed, and we reserve the right to block access.
 
 We currently limit requests per second to **50 for SVG** and **10 for PNG,
 JPG, WebP, and AVIF**. Exceeding the limit returns HTTP `429 Too Many
 Requests`. We reserve the right to change these limits at any time without
 notice.
 
-For commercial use or higher limits, please
+For a lot of traffic or higher limits, please
 [set up your own instance](/guides/host-the-http-api-yourself/).
 We're happy to answer questions — open a
 [discussion](https://github.com/orgs/dicebear/discussions) on GitHub.
