@@ -69,7 +69,7 @@ const cc0 = computed(
           <h3 class="site-heading">No paid tier</h3>
           <p class="site-body home-project-text">
             There is no company behind DiceBear. bunny.net sponsors the CDN, so
-            the hosted API costs nothing for non-commercial use.
+            the hosted API costs nothing for private and commercial projects.
           </p>
         </li>
         <li class="site-row">

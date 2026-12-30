@@ -1,16 +1,17 @@
 ---
 title: Self-Hosted Avatar API – Host DiceBear Yourself
 description: >
-  Self-host the DiceBear avatar API for privacy-by-design and commercial use.
-  Docker and Node.js deployment options available.
+  Self-host the DiceBear avatar API for data control, your own rate limits and
+  high traffic. Docker and Node.js deployment options available.
 ---
 
 # Self-hosted avatar API: host DiceBear yourself
 
-The public HTTP API is free for non-commercial use and needs no signup, and for
-most projects that is all you ever use. Hosting it yourself becomes interesting
-when avatar requests should stay on your own infrastructure, be it for data
-control, for your own rate limits, or because your app runs in a closed network.
+The public HTTP API is free for private and commercial projects under the
+[terms of use](/terms/) and needs no signup, and for most projects that is all
+you ever use. Hosting it yourself becomes interesting when avatar requests
+should stay on your own infrastructure, be it for data control, for a lot of
+traffic, for your own rate limits, or because your app runs in a closed network.
 The source code is on [GitHub](https://github.com/dicebear/api).
 
 ## With Docker

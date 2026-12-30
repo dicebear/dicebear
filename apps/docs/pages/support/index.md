@@ -48,7 +48,7 @@ answered by anyone who has used DiceBear in a real project.
 <template #sponsor>
 
 bunny.net supports DiceBear with CDN infrastructure. It sits in front of the
-hosted API, so the API stays free for non-commercial use.
+hosted API, so the API stays free for private and commercial projects.
 
 </template>
 

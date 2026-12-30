@@ -12,11 +12,12 @@ browser-based editor, and as a plugin for Figma. All of them render the same
 avatar for the same seed, so you can switch later without your avatars changing.
 
 **Can you point an `<img>` tag at a URL?** Then the
-[HTTP API](/integrations/http-api/) is the shortest path. It's free for
-non-commercial use, needs no installation, and works from any language and
-platform. If you're unsure, start here. For a commercial project, use a library
-or [host the API yourself](/recipes/self-host-the-http-api/) instead. Both cost
-nothing.
+[HTTP API](/integrations/http-api/) is the shortest path. It's free for private
+and commercial projects under the [terms of use](/terms/), needs no
+installation, and works from any language and platform. If you're unsure, start
+here. If you expect a lot of traffic or need guaranteed availability, use a
+library or [host the API yourself](/recipes/self-host-the-http-api/) instead.
+Both cost nothing.
 
 **Do you work with an AI assistant?** Connect the
 [MCP server](/integrations/mcp/) to Claude, ChatGPT, Cursor or another
