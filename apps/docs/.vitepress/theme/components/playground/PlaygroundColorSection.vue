@@ -14,6 +14,7 @@ import { navigateToColorKey } from '@theme/components/styles/styleOptionsKeys';
 import PlaygroundColorPicker from './PlaygroundColorPicker.vue';
 import PlaygroundRangeField from './PlaygroundRangeField.vue';
 import PlaygroundFieldReset from './PlaygroundFieldReset.vue';
+import PlaygroundSceneHint from './PlaygroundSceneHint.vue';
 
 const props = defineProps<{
   colorName: string;
@@ -194,6 +195,7 @@ const minContrastByNames = computed(() =>
         />
       </div>
       <p class="pg-help">The seed picks one of these. One value pins it.</p>
+      <PlaygroundSceneHint v-if="colorName === 'background'" />
     </div>
 
     <div v-if="hasFill && colors.length > 0" class="pg-group">

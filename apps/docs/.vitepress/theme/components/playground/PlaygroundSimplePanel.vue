@@ -21,6 +21,7 @@ import {
 import SiteSegmented from '../site/SiteSegmented.vue';
 import PlaygroundActions from './PlaygroundActions.vue';
 import PlaygroundModeSketch from './PlaygroundModeSketch.vue';
+import PlaygroundSceneHint from './PlaygroundSceneHint.vue';
 import PlaygroundThumb from './PlaygroundThumb.vue';
 
 withDefaults(
@@ -230,6 +231,7 @@ const shape = usePlaygroundShape();
             />
           </label>
         </div>
+        <PlaygroundSceneHint />
       </section>
 
       <section class="pg-simple-section">
