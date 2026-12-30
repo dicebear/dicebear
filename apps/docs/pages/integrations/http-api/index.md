@@ -203,14 +203,15 @@ date the API shuts them down and the URLs stop working. See the
 
 ## Fair use & rate limits
 
-Our API is free for non-commercial use, but please use it responsibly. We
-reserve the right to block abusive users.
+Our API is free for private and commercial projects. Everyone shares it, so
+please use it responsibly. The [terms of use](/terms/) list what is not allowed,
+and we reserve the right to block access.
 
 Requests are limited to **50 per second for SVG** and **10 per second for PNG,
 JPG, WebP, and AVIF**. Above that, the API answers `429 Too Many Requests`. We
 may change these limits at any time without notice.
 
-For commercial use, higher limits, or full control over availability and data
+For a lot of traffic, higher limits, or full control over availability and data
 privacy, [host the API yourself](/recipes/self-host-the-http-api/) or use one of
 the [libraries](/start/pick-your-integration/). Both are free, and every avatar
 style may be used commercially, some with attribution (see

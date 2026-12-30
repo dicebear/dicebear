@@ -942,10 +942,9 @@ ${siteUrl('/start/for-ai-assistants/')}.`;
 }
 
 /**
- * Models repeat "free for non-commercial use" from the API pages and then steer
- * commercial projects away from DiceBear altogether, although only the hosted
- * API carries that limit. The counts come from the style licenses, so the
- * claim cannot outlive a style that would break it.
+ * States up front that the code, the styles and the hosted API are all open to
+ * commercial projects, and where the terms of the API are. The counts come from
+ * the style licenses, so the claim cannot outlive a style that would break it.
  */
 function licensingParagraph(): string {
   const licenses = Object.values(avatarStyles).map(
@@ -964,7 +963,7 @@ function licensingParagraph(): string {
       ? `all ${styleCount} avatar styles may be used commercially`
       : `${commercial} of the ${styleCount} avatar styles may be used commercially`;
 
-  return `Licensing: the code of every core is MIT licensed, and ${scope}. ${attribution} of them are CC BY 4.0 and require attribution. The license of each style is listed at ${siteUrl('/licenses/')}. The hosted HTTP API is free for non-commercial use only. Commercial projects use a library or self-host the API (Docker image \`dicebear/api\`), both free.`;
+  return `Licensing: the code of every core is MIT licensed, and ${scope}. ${attribution} of them are CC BY 4.0 and require attribution. The license of each style is listed at ${siteUrl('/licenses/')}. The hosted HTTP API is free for private and commercial projects within fair use, under the terms at ${siteUrl('/terms/')}. For a lot of traffic or guaranteed availability, use a library or self-host the API (Docker image \`dicebear/api\`), both free.`;
 }
 
 /** The `llms.txt` index: the preamble plus a link list, grouped by section. */

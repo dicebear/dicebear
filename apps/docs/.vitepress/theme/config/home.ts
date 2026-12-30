@@ -46,6 +46,7 @@ export const LINKS = {
   everyone: '/avatars-for-everyone/',
   httpApi: '/integrations/http-api/',
   selfHost: '/recipes/self-host-the-http-api/',
+  terms: '/terms/',
   stats: '/stats/',
   studio: '/studio/',
   figmaGuide: '/create-styles/with-figma/',

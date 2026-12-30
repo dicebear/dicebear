@@ -118,10 +118,11 @@ const label = computed(() =>
     <div class="home-api-intro">
       <p class="site-lead home-api-lead">
         <template v-if="last">That was {{ last.long }}. </template>
-        The hosted API answers every URL with an image and is free for
-        non-commercial use. bunny.net sponsors the CDN behind it. Commercial
-        projects can use a library or host the API themselves, which is free as
-        well.
+        The hosted API answers every URL with an image and is free for private
+        and commercial projects under the
+        <a :href="withBase(LINKS.terms)" class="site-link">terms of use</a>.
+        bunny.net sponsors the CDN behind it. For a lot of traffic, use a
+        library or host the API yourself, which is free as well.
       </p>
       <div class="site-links home-api-links">
         <a :href="withBase(LINKS.httpApi)" class="site-link-arrow"

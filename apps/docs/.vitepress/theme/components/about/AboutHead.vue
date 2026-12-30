@@ -57,7 +57,7 @@ const facts = computed(() => {
     <p>
       DiceBear is an open source avatar library. It draws avatars from a seed,
       in {{ theme.styleCount }} styles, from your own code or through an HTTP
-      API that is free for non-commercial use.
+      API that is free for private and commercial projects.
     </p>
     <template #actions>
       <a href="/playground/" class="site-btn site-btn-lg site-btn-primary">

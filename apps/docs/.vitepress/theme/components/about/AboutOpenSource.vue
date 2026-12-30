@@ -57,7 +57,7 @@ const rows = computed<AboutRow[]>(() => [
   },
   {
     title: 'A free hosted API',
-    text: 'bunny.net sponsors the CDN behind the hosted API, so it stays free for non-commercial use.',
+    text: 'bunny.net sponsors the CDN behind the hosted API, so it stays free for private and commercial projects.',
     link: 'Visit bunny.net',
     href: 'https://bunny.net/',
     sponsored: true,

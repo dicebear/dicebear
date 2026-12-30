@@ -157,13 +157,14 @@ client, the request and the error message.
 ## Terms
 
 The links point at the [HTTP API](/integrations/http-api/), which is free for
-non-commercial use. Commercial projects use a
+private and commercial projects under the [terms of use](/terms/). For a lot of
+traffic or guaranteed availability, use a
 [library](/start/pick-your-integration/) or
-[host the API themselves](/recipes/self-host-the-http-api/#mcp-server), both
-free, and a self-hosted API can run the MCP server too. The assistant gets this
-note with every link, together with a credit line for every style that is
-neither DiceBear's own work nor CC0. Every style lists its license on the
-[licenses page](/licenses/).
+[host the API yourself](/recipes/self-host-the-http-api/#mcp-server). Both are
+free, and a self-hosted API can run the MCP server too. The assistant gets a
+short version of this with every link, together with a credit line for every
+style that is neither DiceBear's own work nor CC0. Every style lists its license
+on the [licenses page](/licenses/).
 
 To have your assistant write DiceBear code from current documentation, see
 [DiceBear for AI assistants](/start/for-ai-assistants/).

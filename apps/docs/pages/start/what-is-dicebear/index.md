@@ -23,9 +23,9 @@ shows what happens under the hood.
 ## Where it runs
 
 Libraries for JavaScript, PHP, Python, Rust, Go, Dart, and C# generate avatars
-in your own code. The HTTP API, free for non-commercial use, serves them by URL,
-the CLI exports files in batches, and the [Editor](/playground/?mode=editor)
-needs no code at all. All of them render the same avatar for the same seed. The
+in your own code. The free HTTP API serves them by URL, the CLI exports files in
+batches, and the [Editor](/playground/?mode=editor) needs no code at all. All of
+them render the same avatar for the same seed. The
 [integration picker](/start/pick-your-integration/) helps you choose.
 
 ## Privacy
@@ -39,6 +39,7 @@ your users leaves your systems. The HTTP API is open source too, and you can
 The DiceBear code is MIT licensed, so you can use the libraries in commercial
 projects. Each avatar style carries the license its artist chose, and all of
 them allow commercial use, some with attribution. The
-[license overview](/licenses/) lists them. The hosted HTTP API is the one
-exception: it is free for non-commercial use only. For a commercial project, use
-a library or [host the API yourself](/recipes/self-host-the-http-api/).
+[license overview](/licenses/) lists them. The hosted HTTP API is free for
+private and commercial projects under its [terms of use](/terms/). For a lot of
+traffic or guaranteed availability, use a library or
+[host the API yourself](/recipes/self-host-the-http-api/).
