@@ -1,8 +1,8 @@
 ---
 title: Self-Hosted Avatar API – Host DiceBear Yourself
 description: >
-  Self-host the DiceBear avatar API for privacy-by-design and commercial use.
-  Docker and Node.js deployment options available.
+  Self-host the DiceBear avatar API for data control, your own rate limits and
+  high traffic. Docker and Node.js deployment options available.
 ---
 
 # Self-Hosted Avatar API – Host DiceBear Yourself
