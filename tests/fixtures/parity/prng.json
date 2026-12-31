@@ -377,6 +377,16 @@
       "result": 5
     },
     {
+      "seed": "parity-step-1",
+      "key": "k",
+      "range": {
+        "min": 0,
+        "max": 0.3,
+        "step": 0.1
+      },
+      "result": 0.3
+    },
+    {
       "seed": "test",
       "key": "k",
       "range": {

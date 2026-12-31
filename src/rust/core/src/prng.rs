@@ -117,7 +117,8 @@ impl Prng {
         let step = range.step.unwrap_or(0.0);
 
         let value = if step > 0.0 {
-            let buckets = ((max - min) / step).floor() + 1.0;
+            // (max - min) / step is a float division: 0.3 / 0.1 gives 2.9999999999999996, and flooring it would drop the bucket that reaches max.
+            let buckets = ((max - min) / step + 1e-9).floor() + 1.0;
             let i = (self.get_value(key) * buckets).floor();
             min + i * step
         } else {

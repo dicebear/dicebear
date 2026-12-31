@@ -867,6 +867,7 @@ const floatCases = [
   { seed: 'test', key: 'k', range: { min: 0, max: 100, step: 5 } }, // stepped
   { seed: 'test', key: 'k', range: { min: 3, max: 23, step: 5 } }, // stepped, min not on step grid
   { seed: 'parity-step', key: 'k', range: { min: -10, max: 10, step: 2.5 } }, // stepped, float step
+  { seed: 'parity-step-1', key: 'k', range: { min: 0, max: 0.3, step: 0.1 } }, // stepped, (max - min) / step falls just short of 3
   { seed: 'test', key: 'k', range: { min: 10, max: 20, step: 0 } }, // step 0 → continuous
   { seed: 'hello', key: 'scale', range: { min: 0.5, max: 1.5 } },
   { seed: 'test', key: 'k', range: { min: 42, max: 42 } }, // fixed

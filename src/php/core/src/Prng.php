@@ -133,7 +133,8 @@ class Prng
         $step = $range['step'] ?? 0;
 
         if ($step > 0) {
-            $buckets = (int) floor(($max - $min) / $step) + 1;
+            // ($max - $min) / $step is a float division: 0.3 / 0.1 gives 2.9999999999999996, and flooring it would drop the bucket that reaches max.
+            $buckets = (int) floor(($max - $min) / $step + 1e-9) + 1;
             $i = (int) floor($this->getValue($key) * $buckets);
             $value = $min + $i * $step;
         } else {

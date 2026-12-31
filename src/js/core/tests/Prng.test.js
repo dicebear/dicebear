@@ -205,6 +205,23 @@ describe('Prng', () => {
       assert.ok(maxSeen, 'Expected 90 to appear at least once across 500 seeds');
     });
 
+    it('should reach the max endpoint when the float division of the range by the step falls short', () => {
+      // (0.3 - 0) / 0.1 is 2.9999999999999996 and (0.7 - 0.1) / 0.2 is 2.9999999999999996
+      for (const range of [
+        { min: 0, max: 0.3, step: 0.1 },
+        { min: 0.1, max: 0.7, step: 0.2 },
+      ]) {
+        const seen = new Set();
+
+        for (let i = 0; i < 500; i++) {
+          seen.add(new Prng(`seed-${i}`).float('key', range));
+        }
+
+        const expected = [0, 1, 2, 3].map((n) => Math.round((range.min + n * range.step) * 10000) / 10000);
+        assert.deepEqual([...seen].sort((a, b) => a - b), expected);
+      }
+    });
+
     it('should distribute stepped values roughly uniformly across buckets', () => {
       const buckets = { 0: 0, 45: 0, 90: 0, 135: 0, 180: 0 };
       const samples = 2000;
